@@ -44,7 +44,12 @@
   {
     "span": 41,
     "step": 43,
-    "parts": ["Full disclosure: I made up this part."]
+    "parts": [
+      "Full disclosure: I made up this part.",
+      "Not out of thin air, though. It had to work within some limits:",
+      "The gantry can’t tip over. Kind of important.",
+      "And the supports have to end up set for a four-support leapfrog that repeats all the way across the steel girders."
+    ]
   },
   {
     "span": 41,
