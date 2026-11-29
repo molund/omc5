@@ -8,6 +8,7 @@ import { SPEED, pause, setFilling } from "./clock.js";
 import { between, screen, halfLength, centreIn, reachIn } from "./measure.js";
 import { clearHangers, fillIn, followFill, FILL_TROLLEY_TIME } from "./fill.js";
 import { holders } from "./holders.js"; // TEMP
+import { followLetters, lettersOf, longSupportsAt } from "./letters.js"; // TEMP
 import { GANTRY_DEBUG, debugLog } from "./debug.js";
 import { markStep } from "../../lib/animationMark.js";
 
@@ -919,14 +920,18 @@ async function step28SnapToNextSpan(m) {
   // put on the next span, and the spans behind it are drawn as hung (gantryProgress, with complete = false). Only the
   // drawing changes: the progress card still shows status.yaml's span. It's a sudden snap, not an animation: cancelling
   // drops every animation at once, and placeGantry() sets the new positions straight onto the drawing.
+  // TEMP: where each long support stands before the snap, so its letter stays with it (letters.js)
+  const before = longSupportsAt(svg);
   gantry.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   gantry.dataset.span = nextSpan(S);
   placeGantry(svg);
+  followLetters(svg, before); // TEMP
   gantryProgress(svg, false);
 }
 
 /**
- * TEMP: draws the letters A, B and C over the supports so they can be told apart while the animation is worked on. They are
+ * TEMP: draws the letters A, B and C over the supports so they can be told apart while the animation is worked on. Each
+ * letter stays with its support from move to move, whatever job it does (letters.js). They are
  * in a group of their own at the top of the map, outside the gantry (so nothing that measures the gantry sees them), and
  * every frame each letter is put on the middle of its beam, upright. Remove this function and its call in startMove.
  */
@@ -937,10 +942,11 @@ function addSupportLetters(svg, els) {
   const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
   layer.setAttribute("id", "temp-support-letters");
   layer.setAttribute("pointer-events", "none");
+  const named = lettersOf(els.gantry);
   const letters = [
-    ["A", els.secondBeam],
-    ["B", els.thirdBeam],
-    ["C", els.beam],
+    [named.second, els.secondBeam],
+    [named.rear, els.thirdBeam],
+    [named.fourth, els.beam],
   ].map(([letter, beam]) => {
     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
     text.setAttribute("text-anchor", "middle");

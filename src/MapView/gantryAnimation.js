@@ -12,6 +12,7 @@ import { startWalk } from "./gantryAnimation/walkStart.js";
 import { playNormalMove } from "./gantryAnimation/normalMove.js";
 import { hasWalk, walkPartWay, walkStartAt } from "./gantryAnimation/walk.js";
 import { setCurrentSpan } from "../lib/animationMark.js";
+import { resetLetters } from "./gantryAnimation/letters.js"; // TEMP
 
 export { holdGantry, resumeGantry };
 
@@ -214,6 +215,7 @@ export async function startFrom(svg, n, { pose = true } = {}) {
   const styles = finishPrecast(svg);
   before.styles ??= styles;
   gantry.dataset.span = n;
+  resetLetters(gantry); // TEMP
   gantry.dataset.start = "true";
   delete gantry.dataset.halfway;
   delete gantry.dataset.stayed;
@@ -250,6 +252,7 @@ export function stopGantry(svg) {
   delete gantry.dataset.halfway;
   delete gantry.dataset.start;
   delete gantry.dataset.stayed;
+  resetLetters(gantry); // TEMP
   placeGantry(svg);
   // on a span part way through a walk, back where the walk has it (a frame later, once a view or layer change shows)
   requestAnimationFrame(() => poseGantry(svg));

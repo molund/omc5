@@ -5,13 +5,14 @@
 import { between, centreIn } from "./measure.js";
 import { GANTRY_DEBUG } from "./debug.js";
 import { UNITS_PER_METRE } from "../../lib/layerSwitches.js";
+import { lettersOf } from "./letters.js";
 
 const NS = "http://www.w3.org/2000/svg";
 /** The beam of each support, by its data-anchor, as the steps' shared object (m) names it. */
 const BEAMS = { second: "secondBeam", rear: "thirdBeam", fourth: "beam", front: "frontBeam" };
 
-/** The supports' names on the screen, by data-anchor. */
-const NAMES = { second: "A", rear: "B", fourth: "C", front: "short" };
+/** The supports' names on the screen, by data-anchor: the letters that follow the supports (letters.js). */
+let NAMES = lettersOf(null);
 /**
  * The weights for the moment panel, in long supports, as Mike guesses them: a long support 1.3 times the short one, the
  * trolley 3.5 long supports, and the trusses TRUSSES_SHARE of the whole gantry's weight (trusses, trolley and the four
@@ -47,6 +48,7 @@ export function holders(m, ...anchors) {
   shownAnchors = anchors.filter((a) => m[BEAMS[a]]);
   ahead = m.ahead;
   truss = m.truss;
+  NAMES = lettersOf(m.gantry);
   parts = {
     trolley: m.trolley,
     tips: [...m.gantry.querySelectorAll(".clipper-tip")],

@@ -24,6 +24,7 @@ import { between, centreIn } from "./measure.js";
 import { slideC, swingC } from "./supports.js";
 import { step0FillSpan } from "./normalMove.js";
 import { holders } from "./holders.js"; // TEMP
+import { followLetters, longSupportsAt } from "./letters.js"; // TEMP
 import { debugLog } from "./debug.js";
 import { STEPS, markStep } from "../../lib/animationMark.js";
 import { walkSpanAt } from "./walk.js";
@@ -776,7 +777,12 @@ export async function playSteps(
     .map((el) => [el, between(el, el.parentNode)]);
   gantry.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   for (const [el, t] of settled) el.setAttribute("transform", `matrix(${t.a} ${t.b} ${t.c} ${t.d} ${t.e} ${t.f})`);
-  if (swap) swapPlaces(svg, gantry, sups, swap);
+  if (swap) {
+    // TEMP: the letters stay with the supports standing on each place (letters.js)
+    const at = longSupportsAt(svg);
+    swapPlaces(svg, gantry, sups, swap);
+    followLetters(svg, at);
+  }
   gantry.dataset.span = last;
   gantryProgress(svg, false);
   // the last span turns to the progress colour only once two supports are at or past its far joint: in the normal move,
