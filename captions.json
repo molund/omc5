@@ -44,14 +44,7 @@
   {
     "span": 41,
     "step": 43,
-    "parts": [
-      "Full disclosure: I made up this part.",
-      "Not out of thin air, though. It had to work within these limits:",
-      "The front support’s beam is too short for the angles, so it can’t be the first support onto the double girders.",
-      "The gantry can’t tip over. Kind of important.",
-      "On the concrete girders, the supports holding up the gantry have to stand over a hammerhead pillar.",
-      "And the supports have to end up set for a four-support leapfrog that repeats all the way across the steel girders."
-    ]
+    "parts": ["Full disclosure: I made up this part."]
   },
   {
     "span": 41,
