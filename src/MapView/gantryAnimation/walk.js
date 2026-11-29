@@ -202,6 +202,10 @@ const WALKS = {
     // where the walk has the gantry for a span, in steps made, where that isn't when two supports stand past its far
     // joint: on span 43, the trusses centred between C and B (Mike's photo at 4:26 p.m. on Nov. 28)
     partWay: { 43: 11 },
+    // where an animation that starts on a span (+1, −1) starts, where that isn't walkStartAt()'s rule (just after 42's
+    // fill would still be on span 42): span 43 from the 4:26 p.m. photo on Nov. 28, span 44 once B and the short support
+    // stand past the 43/44 joint
+    startAt: { 43: 11, 44: 12 },
     // the span 43 and 44 girders are precast concrete: they bear the trusses only over a hammerhead (Mike)
     concrete: { from: 82.1, to: 152.1, hammers: [82.1, 111.8, 152.1] },
     // the leapfrog is in the entry (a prediction, from the layouts in Mike's photos), so no loop
@@ -292,6 +296,7 @@ export function walkStartAt(S) {
   for (const [from, c] of Object.entries(WALKS)) {
     if (S <= +from || S < c.built || S > c.last) continue;
     if (S === c.built) return { from: +from, done: walkSteps(c).findIndex((st) => st.op === "fill") };
+    if (c.startAt?.[S] != null) return { from: +from, done: c.startAt[S] };
     if (c.ends) return null;
     if (S === c.built + 1 && c.loop) return { from: +from, done: c.entry.length };
     return { from: +from, done: walkPartWay(S - 1)?.done ?? 0 };
