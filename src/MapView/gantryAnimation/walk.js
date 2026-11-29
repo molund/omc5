@@ -202,10 +202,10 @@ const WALKS = {
     // where the walk has the gantry for a span, in steps made, where that isn't when two supports stand past its far
     // joint: on span 43, the trusses centred between C and B (Mike's photo at 4:26 p.m. on Nov. 28)
     partWay: { 43: 11 },
-    // where an animation that starts on a span (+1, −1) starts, where that isn't walkStartAt()'s rule (just after 42's
-    // fill would still be on span 42): span 43 from the 4:26 p.m. photo on Nov. 28, span 44 once B and the short support
-    // stand past the 43/44 joint
-    startAt: { 43: 11, 44: 12 },
+    // where an animation that starts on a span (+1, −1) starts, in steps made, where that isn't walkStartAt()'s rule
+    // (Mike): span 43 from the 4:26 p.m. photo on Nov. 28; 44 as the trusses go forward onto the short support at 44/45;
+    // 45 as they go back after the rear jacks set A down; 46 as they go on with C at 245.19 m; 47 as the exit starts
+    startAt: { 43: 11, 44: 19, 45: 29, 46: 35, 47: 41 },
     // the span 43 and 44 girders are precast concrete: they bear the trusses only over a hammerhead (Mike)
     concrete: { from: 82.1, to: 152.1, hammers: [82.1, 111.8, 152.1] },
     // the leapfrog is in the entry (a prediction, from the layouts in Mike's photos), so no loop
