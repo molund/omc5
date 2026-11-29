@@ -50,25 +50,27 @@ const ENTRY_41 = [
   // then the front lifting jacks take it on to the 44/45 joint (152.1 m), the east end of span 45, with A on the rear
   // lifting jacks as counter-ballast: the trusses go back until the front jacks are over the short support (102.2 m past
   // the rear end), pick it up and carry it forward; the rear jacks pick up A when they reach it (just behind the rear
-  // end), and both are set down once the short support is at the joint. The trolley stays parked over C. Going back, the
+  // end), and both are set down once the short support is at the joint. The trolley is parked over C. Going back, the
   // trusses still ride on the short support's wheel assemblies, so they slide straight back, not lined up (nothing across)
   { op: "trusses", R: 36.8, anchor: "C", align: false },
   { op: "trusses", R: 40.5, anchor: "C", pick: { who: "S", jacks: "front" }, align: false },
-  { op: "trusses", R: 49.9, anchor: "C", pick: { who: "A", jacks: "rear" }, drop: ["S"] },
+  // the trolley parked over B while they carry the short support on to the joint (Mike)
+  { op: "trusses", R: 49.9, anchor: "B", pick: { who: "A", jacks: "rear" }, drop: ["S"] },
   // A, still on the rear jacks, is brought close enough for the trolley to pick it up (Mike): the trusses go on forward
   // 12 m and set it down (61.3 m), then go back to where they were, leaving A 11.4 m ahead of their rear end, where the
-  // trolley reaches it (8.9 m or more), and 18.8 m behind C, room to turn it lengthwise
-  { op: "trusses", R: 61.9, anchor: "C", drop: ["A"] },
-  { op: "trusses", R: 49.9, anchor: "C" },
+  // trolley reaches it (8.9 m or more), and 18.8 m behind C, room to turn it lengthwise. The trolley stays parked over B
+  // for both (Mike)
+  { op: "trusses", R: 61.9, anchor: "B", drop: ["A"] },
+  { op: "trusses", R: 49.9, anchor: "B" },
   // the trolley carries A, lengthwise over C, to right behind B (Mike), so A stands on the west end of span 43 and B on the
   // east end of span 44, both at the 43/44 pillar; as with C behind B, it is spun across 15.5 m short of B, where its
   // turn clears B's beam, then eased in (109.8 m, the same 2 m gap)
   { op: "carry", who: "A", to: 96.3, turnFirst: true, turnLast: true },
   { op: "carry", who: "A", to: 109.8 },
-  // the trolley parked over C, the trusses forward as far as that lets them (Mike): until the trolley is as close to the
-  // rear tip as it may come (8.93 m in from the rear end, the same margin as at the front), so the rear end is at
-  // 80.1 − 8.93 m; the front end (175.1 m) rests on the short support at the 44/45 pillar
-  { op: "trusses", R: 71.17, anchor: "C" },
+  // the trusses forward, the trolley parked over B (Mike), as far as a trolley over C would let them: until C is as close
+  // to the rear tip as the trolley may come (8.93 m in from the rear end, the same margin as at the front), so the rear
+  // end is at 80.1 − 8.93 m; the front end (175.1 m) rests on the short support at the 44/45 pillar
+  { op: "trusses", R: 71.17, anchor: "B" },
   // the rear lifting jacks bring C forward as far as they can while leaving it room to spin (Mike): the trolley to A, the
   // trusses forward until the rear jacks (just behind the rear end) are over C, and on with C until it is 15.5 m behind
   // A (94.3 m); A and the short support hold the trusses throughout, the trusses' middle well ahead of A
