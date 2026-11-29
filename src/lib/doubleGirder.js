@@ -75,6 +75,17 @@ export function prevSpan(s) {
 }
 
 /**
+ * Whether the move from the gantry's stop `s` is an A/C swap (Mike, from span 45 on): on the steel double girders, the
+ * second support (A) is already standing where the rear support goes for the next stop, so it never moves, and the
+ * trolley carries the fourth support (C) over the others to the second support's place instead, where it takes A's job.
+ * Steps 1 to 4 of the normal move are left out, and steps 5 to 10 carry C. The moves from 44.6, 45.2, 45.8 and 46.4; not
+ * the one from 44 (handed over from the walk half way through) or from 47 (onto span 48, a normal span).
+ * @param {number} s
+ * @returns {boolean}
+ */
+export const acSwap = (s) => isStandIn(standIn(s)) && standIn(s) < STAND_IN.to;
+
+/**
  * Whether the gantry's span `s` has two girders: DOUBLE_GIRDER, or a stand-in span.
  * @param {number} s
  * @returns {boolean}

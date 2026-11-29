@@ -43,3 +43,13 @@ molund/omc5-admin). `src/MapView/gantryProgress.js` marks the spans the gantry h
 `gantryMoves()` places the fourth support across a double girder span, centred across its two girders, and the normal
 move's steps 2, 7, 19 and 20 turn supports to and from across on those spans. These stay: the snaps onto the last double
 girder spans and the spans after them use them, and so do the normal moves around span 31.
+
+## The A/C swap on the steel double girders
+
+On the moves from the stand-in stops 44.6, 45.2, 45.8 and 46.4 (`acSwap()` in `doubleGirder.js`), A never moves (Mike):
+it already stands where the rear support goes for the next stop. So the normal move leaves out steps 1 to 4, and steps
+5 and 6 (the A/C swap) send the trolley to C instead of A; steps 6 to 10 carry C to the second support's place, where it
+takes A's job. In `normalMove.js`, `m.carried` is the support steps 5 to 10 carry and `m.left` the one on the rear
+support's place from step 11 on. `placeGantry()` puts the rear support on a stop a swap arrives at where the second
+support stood on the stop before, so A doesn't jump at the snap. The debug letters follow the supports themselves
+(`letters.js`), so the shuffle shows.

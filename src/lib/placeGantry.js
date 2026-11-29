@@ -1,4 +1,4 @@
-import { STAND_IN, cAcross, isDoubleGirder, isStandIn, prevSpan, standIn } from "./doubleGirder.js";
+import { STAND_IN, acSwap, cAcross, isDoubleGirder, isStandIn, prevSpan, standIn } from "./doubleGirder.js";
 
 /**
  * Where each support of the gantry goes on its span, keyed by the anchor's name. `span`: S plus this; `end`: which end of
@@ -16,6 +16,10 @@ const SUPPORTS = {
   fourth: { span: -1, lies: -1, along: true },
 };
 
+/** The rear support on a stop an A/C swap arrives at (acSwap()): where the second support stood on the stop before, its
+ * front edge flush with that stop's back end, as A, which never moves, is left standing. */
+const REAR_AFTER_SWAP = { span: -1, lies: -1, cap: "back", end: "back", edge: "front" };
+
 /**
  * Anchors the Clayton Clipper gantry to the span it is working on. #clayton-clipper is drawn for span data-drawn-at; this
  * moves each of its data-anchor groups to span data-span (the ccnumber span numbers, 1-105). Spans are found from the
@@ -29,7 +33,8 @@ const SUPPORTS = {
  * Anchors (S is the working span):
  * - front: just ahead of S, its rear edge flush with S's front end
  * - second: just behind S, its front edge flush with S's back end
- * - rear: fully on S-1, its rear edge a third of its width in from S-1's back end
+ * - rear: fully on S-1, its rear edge a third of its width in from S-1's back end; on a stop an A/C swap arrives at
+ *   (acSwap() in doubleGirder.js), where the second support stood on S-1, its front edge flush with S-1's back end
  * - fourth: on S-1, at the same fraction of the way along it as drawn (the supports keep the across offsets they are drawn
  *   with, and the fourth its along offset too, turned with the span); on a double girder S-1 it is turned across the span and
  *   centred across the double girder, and on any S-1 before span 32 turned across too (cAcross in doubleGirder.js)
@@ -318,7 +323,8 @@ export function gantryMoves(root, D, S) {
   };
   // the canvas-space move for each anchor: turn by `turn` degrees about `from`, then move `from` onto `to`
   const moves = {};
-  Object.entries(SUPPORTS).forEach(([a, rule]) => {
+  const rules = acSwap(prevSpan(S)) ? { ...SUPPORTS, rear: REAR_AFTER_SWAP } : SUPPORTS;
+  Object.entries(rules).forEach(([a, rule]) => {
     const key = gantry.querySelector(`:scope > [data-anchor="${a}"] > *`);
     if (!key) return;
     const from = centre(key),

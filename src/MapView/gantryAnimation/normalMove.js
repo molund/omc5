@@ -2,7 +2,7 @@
 // by one, the trusses going back for the front support, and the trusses sliding forward onto the next span.
 
 import { gantryMoves, placeGantry, placesOn, stackSupports } from "../../lib/placeGantry.js";
-import { cAcross, isDoubleGirder, nextSpan, prevSpan, standIn } from "../../lib/doubleGirder.js";
+import { acSwap, cAcross, isDoubleGirder, nextSpan, prevSpan, standIn } from "../../lib/doubleGirder.js";
 import { gantryProgress, markReached } from "../gantryProgress.js";
 import { SPEED, pause, setFilling } from "./clock.js";
 import { between, screen, halfLength, centreIn, reachIn } from "./measure.js";
@@ -288,6 +288,26 @@ function prepare(svg, els, unseen) {
   const FOURTH_TURNS_AT = 0.5;
   // PICKUP: a nudge, in truss units along y, to where the front tip stops when the trusses go back for the front support
   const PICKUP = -8;
+
+  // THE A/C SWAP (acSwap() in doubleGirder.js): on the steel double girders the second support (A) stays where it is, on
+  // the rear support's place for the next stop, and steps 5 to 10 carry the fourth support (C) to the second support's
+  // place instead. `carried` is the support steps 5 to 10 carry: its beam, data-anchor, mover, middle on the map, angle
+  // and place in the truss frame at the start. `left` is the one standing on the rear support's place from step 11 on:
+  // its beam and its place in the truss frame at the start (it hasn't moved since, past the fourth support's own moves in
+  // steps 1 to 4, fourthAlong). `job` gives, for a support's job in a normal move, the data-anchor of the one doing it.
+  const swap = acSwap(S),
+    carried = swap
+      ? {
+          beam,
+          anchor: "fourth",
+          mover: slider("fourth"),
+          start: centreIn(beam, svg),
+          angle: fourthAngle,
+          at: beamAt,
+        }
+      : { beam: secondBeam, anchor: "second", mover: second, start: secondStart, angle: secondAngle, at: secondAt },
+    left = swap ? { beam: secondBeam, at: secondAt } : { beam, at: beamAt },
+    job = (a) => (swap ? ({ second: "fourth", fourth: "second" }[a] ?? a) : a);
   return {
     svg,
     gantry,
@@ -332,6 +352,10 @@ function prepare(svg, els, unseen) {
     trussesMiddle,
     FOURTH_TURNS_AT,
     PICKUP,
+    swap,
+    carried,
+    left,
+    job,
     along,
     middle,
     get trolleyY() {
@@ -426,25 +450,28 @@ async function step4SetFourthSupportDown(m) {
   await pause(500);
 }
 
-/** Step 5: the trolley slides to stop over the second support. */
+/** Step 5: the trolley slides to stop over the second support (in the A/C swap, over the fourth). */
 async function step5TrolleyToSecondSupport(m) {
-  debugLog("[gantry] step 5: TrolleyToSecondSupport"); // TEMP
+  debugLog(`[gantry] step 5: TrolleyToSecondSupport${m.swap ? " (the A/C swap: to C)" : ""}`); // TEMP
   markStep(m.S, 5);
-  const { trolleyAt, secondAt, moveTrolley } = m;
-  // 5. the trolley slides to stop over the middle of the second support (the trusses haven't moved yet, so this is
-  // measured the same way as step 1)
-  await moveTrolley(secondAt.y - trolleyAt.y, 3000);
+  const { trolleyAt, carried, moveTrolley } = m;
+  // 5. the trolley slides to stop over the middle of the second support, or in the A/C swap the fourth (m.carried; the
+  // trusses haven't moved yet, so this is measured the same way as step 1)
+  await moveTrolley(carried.at.y - trolleyAt.y, 3000);
   await pause(500);
 }
 
-/** Step 6: the trolley lifts the second support and backs up with it a little. */
+/** Step 6: the trolley lifts the second support (in the A/C swap, the fourth) and backs up with it a little. */
 async function step6LiftSecondSupportAndBackUp(m) {
-  debugLog("[gantry] step 6: LiftSecondSupportAndBackUp"); // TEMP
+  debugLog(`[gantry] step 6: LiftSecondSupportAndBackUp${m.swap ? " (the A/C swap: C)" : ""}`); // TEMP
   markStep(m.S, 6);
-  const { svg, ahead, moveTrolley, second, secondStart, along } = m;
+  const { svg, ahead, moveTrolley, along } = m,
+    { mover: second, start: secondStart, anchor } = m.carried;
   // THE SECOND SUPPORT'S TRIP (steps 6 to 10): the trolley does with it what step 2 to 4 first had it do with the fourth:
   // it lifts it, backs up a little, turns it lengthwise, and carries it to the second support's place on the next span
-  // (N.second.to), turning it to the angle it has there half way. aMid is where its middle is as it goes, on the map.
+  // (N.second.to), turning it to the angle it has there half way. aMid is where its middle is as it goes, on the map. In
+  // the A/C swap it is the fourth support that makes this trip (m.carried), and "the second support" in steps 6 to 10
+  // means it.
   // BACK_UP: how far, in truss units, it backs up before it turns
   const BACK_UP = 20;
   m.aMid = { x: secondStart.x, y: secondStart.y };
@@ -452,7 +479,7 @@ async function step6LiftSecondSupportAndBackUp(m) {
   // 6. the trolley lifts the second support and backs up with it a little
   const backUp = -ahead * BACK_UP,
     backStep = along(backUp);
-  stackSupports(svg, ["second"]);
+  stackSupports(svg, [anchor]);
   await Promise.all([moveTrolley(m.trolleyY + backUp, 1500), second.by(backUp, 1500)]);
   m.aMid = { x: m.aMid.x + backStep.x, y: m.aMid.y + backStep.y };
   await pause(500);
@@ -463,7 +490,8 @@ async function step6LiftSecondSupportAndBackUp(m) {
 async function step7TurnSecondSupportLengthwise(m) {
   debugLog("[gantry] step 7: TurnSecondSupportLengthwise"); // TEMP
   markStep(m.S, 7);
-  const { second, S, nearest, fourthAngle, secondAngle } = m;
+  const { S, nearest, fourthAngle } = m,
+    { mover: second, angle: secondAngle } = m.carried;
   // 7. the second support turns about its own middle to lie lengthwise, the way the fourth support lies when it is carried
   // (a quarter turn across from the way it lies when set down across, cAcross); of the ways round, the one nearest a quarter
   // turn
@@ -478,7 +506,8 @@ async function step7TurnSecondSupportLengthwise(m) {
 async function step8CarrySecondSupportForward(m) {
   debugLog("[gantry] step 8: CarrySecondSupportForward"); // TEMP
   markStep(m.S, 8);
-  const { moveTrolley, second, N, alongOf, FOURTH_TURNS_AT, along } = m;
+  const { moveTrolley, N, alongOf, FOURTH_TURNS_AT, along } = m,
+    second = m.carried.mover;
   // 8. the trolley carries it forward, the first part of its trip: the same share of it as step 2 (FOURTH_TURNS_AT)
   const secondGap = { x: N.second.to.x - m.aMid.x, y: N.second.to.y - m.aMid.y },
     secondTrip = alongOf(secondGap),
@@ -494,11 +523,11 @@ async function step8CarrySecondSupportForward(m) {
 async function step9TurnSecondSupportToItsAngle(m) {
   debugLog("[gantry] step 9: TurnSecondSupportToItsAngle"); // TEMP
   markStep(m.S, 9);
-  const { svg, second, N, nearest, secondSideways } = m;
-  // 9. the second support turns to the angle it has on the next span: its angle now plus its turn on the move
-  // (N.second.turn), from its angle now (where it started plus the turn in step 7); of the ways round, the one nearest a
-  // quarter turn back, as in step 3
-  await second.swing(m.aMid, nearest(N.second.turn - secondSideways, -90), 2000);
+  const { svg, N, nearest, secondSideways, secondAngle, carried } = m;
+  // 9. the second support turns to the angle it has on the next span: the second support's angle now plus its turn on the
+  // move (N.second.turn), from the angle of the support carried now (where it started plus the turn in step 7); of the
+  // ways round, the one nearest a quarter turn back, as in step 3
+  await carried.mover.swing(m.aMid, nearest(secondAngle + N.second.turn - (carried.angle + secondSideways), -90), 2000);
   stackSupports(svg);
   await pause(500);
 }
@@ -507,7 +536,8 @@ async function step9TurnSecondSupportToItsAngle(m) {
 async function step10SetSecondSupportDown(m) {
   debugLog("[gantry] step 10: SetSecondSupportDown"); // TEMP
   markStep(m.S, 10);
-  const { moveTrolley, second, along, secondGap, secondTrip, secondLeg1 } = m;
+  const { moveTrolley, along, secondGap, secondTrip, secondLeg1 } = m,
+    second = m.carried.mover;
   // 10. the rest of its trip, with the small move sideways that only the support makes, and the trolley lowers it on the
   // second support's place on the next span
   const secondLeg2 = secondTrip - secondLeg1,
@@ -524,13 +554,13 @@ async function step10SetSecondSupportDown(m) {
 async function step11TrolleyBackToFourthSupport(m) {
   debugLog("[gantry] step 11: TrolleyBackToFourthSupport"); // TEMP
   markStep(m.S, 11);
-  const { trolleyAt, beamAt, moveTrolley, trusses, alongOf } = m;
-  // 11. the trolley slides on its own to stop over the middle of the fourth support, where it stays through steps 12 to 16
+  const { trolleyAt, left, moveTrolley, trusses, alongOf } = m;
+  // 11. the trolley slides on its own to stop over the middle of the fourth support (in the A/C swap, A: m.left), where it stays through steps 12 to 16
   // (it leaves the second support, which is still the pivot of the swing in step 15). Its place on the trusses is where the
   // fourth support started plus how far it has gone along them (its moves are kept as x, y on the map, alongOf), less the
   // trusses' slide so far, and the trolley's own drawn position, as in step 18 (the trusses haven't moved yet).
   const fourthAlong = alongOf(m.fourth);
-  await moveTrolley(beamAt.y + fourthAlong - trolleyAt.y - trusses.at, 3000);
+  await moveTrolley(left.at.y + fourthAlong - trolleyAt.y - trusses.at, 3000);
   await pause(500);
   Object.assign(m, { fourthAlong });
 }
@@ -670,11 +700,12 @@ async function step16SwingTrussesBack(m) {
 async function step17TrussesToHalfway(m) {
   debugLog("[gantry] step 17: TrussesToHalfway"); // TEMP
   markStep(m.S, 17);
-  const { beamAt, secondAt, moveTrolley, trusses, trussMiddleY, alongOf, backUp, secondGap, fourthAlong } = m;
+  const { left, carried, moveTrolley, trusses, trussMiddleY, alongOf, backUp, secondGap, fourthAlong } = m;
   // 17. the trusses slide back until their middle is halfway between the fourth support and the second support. The
   // third and front supports stay where they are, and the trolley stays still over the fourth support, as in step 12.
   // How far the fourth support has gone along the trusses: its moves are kept as x, y on the map (alongOf).
-  const halfway = (beamAt.y + fourthAlong + secondAt.y + alongOf(secondGap) + backUp) / 2,
+  // (in the A/C swap, A on the rear support's place and C on the second support's: m.left and m.carried)
+  const halfway = (left.at.y + fourthAlong + carried.at.y + alongOf(secondGap) + backUp) / 2,
     toMiddle = halfway - (trussMiddleY + trusses.at);
   await Promise.all([trusses.by(toMiddle, 3000), moveTrolley(m.trolleyY - toMiddle, 3000)]);
   await pause(500);
@@ -761,11 +792,11 @@ async function step20CarryThirdSupportToFourthPlace(m) {
 async function step21TrolleyOverFourthSupport(m) {
   debugLog("[gantry] step 21: TrolleyOverFourthSupport"); // TEMP
   markStep(m.S, 21);
-  const { trolleyAt, beamAt, moveTrolley, trusses, fourthAlong } = m;
-  // 21. the trolley slides on its own to stop over the fourth support, leaving the third support where step 20 put it.
+  const { trolleyAt, left, moveTrolley, trusses, fourthAlong } = m;
+  // 21. (in the A/C swap, over A: m.left) the trolley slides on its own to stop over the fourth support, leaving the third support where step 20 put it.
   // The fourth support hasn't moved since step 17, so it is still where it started plus fourthAlong; take off the
   // trolley's drawn position and the trusses' slide, as in step 18.
-  await moveTrolley(beamAt.y + fourthAlong - trolleyAt.y - trusses.at, 2500);
+  await moveTrolley(left.at.y + fourthAlong - trolleyAt.y - trusses.at, 2500);
   await pause(500);
 }
 
@@ -799,7 +830,7 @@ async function step23TurnTrussesOntoNextSpan(m) {
   // at their angle at the start plus their turn on the move (N.body.turn). They swing about the fourth support's middle,
   // where the trolley is parked, after a shift straight across: the shift has to put their middle line through the
   // point that the swing then carries onto N.body.to, which is N.body.to turned back about the pivot.
-  const fourthMid = centreIn(m.beam, svg),
+  const fourthMid = centreIn(m.left.beam, svg),
     { at: lineAt, dir: lineDir } = trussLine(between(truss, svg)),
     lineUp = small(deg(startDir) + N.body.turn - deg(lineDir)),
     turnBack = (-lineUp * Math.PI) / 180,
@@ -885,7 +916,7 @@ async function step25TrolleyToMiddleSupportAndSlideRest(m) {
   // across the guideway: the third support, between it and the trolley, lies lengthwise, so it doesn't count. It is measured on the trusses as they lie now, after the
   // slide so far. Skipped when the trusses have no slide left.
   if (!unseen(Math.hypot(slide20.x - firstSlide.x, slide20.y - firstSlide.y))) {
-    await moveTrolley(centreIn(m.secondBeam, truss).y - trolleyAt.y, 2500);
+    await moveTrolley(centreIn(m.carried.beam, truss).y - trolleyAt.y, 2500);
     await pause(500);
 
     debugLog("[gantry] step 26: SlideRestOfTheWay"); // TEMP
@@ -1028,6 +1059,7 @@ export async function playNormalMove(svg) {
   const m = await startMove(svg);
   if (!m) return false;
   if (halfway) return playSecondHalf(m, true);
+  // before the first half, A is still doing the second support's job, A/C swap or not
   holders(m, "second", "front"); // TEMP
   await playFirstHalf(m);
   return playSecondHalf(m);
@@ -1041,12 +1073,15 @@ export async function playNormalMove(svg) {
  * @returns {Promise<void>}
  */
 export async function playFirstHalf(m) {
-  await step1TrolleyToFourthSupport(m);
-  await step2CarryFourthSupportForward(m);
-  await step3TurnFourthSupport(m);
-  await step4SetFourthSupportDown(m);
+  // the A/C swap (acSwap()) leaves out steps 1 to 4: A stays where it is, on the rear support's place for the next stop
+  if (!m.swap) {
+    await step1TrolleyToFourthSupport(m);
+    await step2CarryFourthSupportForward(m);
+    await step3TurnFourthSupport(m);
+    await step4SetFourthSupportDown(m);
+  }
   await step5TrolleyToSecondSupport(m);
-  holders(m, "fourth", "front"); // TEMP
+  holders(m, m.job("fourth"), "front"); // TEMP
   await step6LiftSecondSupportAndBackUp(m);
   await step7TurnSecondSupportLengthwise(m);
   await step8CarrySecondSupportForward(m);
@@ -1074,16 +1109,16 @@ async function playSecondHalf(m, handOff = false) {
     m.N.front.to = places.front.to;
     m.N.fourth.to = places.fourth.to;
   }
-  holders(m, "fourth", "front"); // TEMP
+  holders(m, m.job("fourth"), "front"); // TEMP
   await step11TrolleyBackToFourthSupport(m);
   await step12TrussesBackForFrontSupport(m);
-  holders(m, "rear", "second"); // TEMP
+  holders(m, "rear", m.job("second")); // TEMP
   await step13CarryFrontSupportForward(m);
-  holders(m, "fourth", "second"); // TEMP
+  holders(m, m.job("fourth"), m.job("second")); // TEMP
   await step14FinishFrontSupportTrip(m);
   await step15SwingTrussesWithFrontSupport(m);
   await step16SwingTrussesBack(m);
-  holders(m, "fourth", "front"); // TEMP
+  holders(m, m.job("fourth"), "front"); // TEMP
   await step17TrussesToHalfway(m);
   await step18TrolleyToThirdSupport(m);
   await step19TurnThirdSupportLengthwise(m);
@@ -1092,7 +1127,7 @@ async function playSecondHalf(m, handOff = false) {
   await step22TrussesPastFrontSupport(m);
   await step23TurnTrussesOntoNextSpan(m);
   await step24SlideTrussesToNextSpan(m);
-  holders(m, "second", "front"); // TEMP
+  holders(m, m.job("second"), "front"); // TEMP
   await step25TrolleyToMiddleSupportAndSlideRest(m);
   await step27TrolleyBackToStart(m);
   step28SnapToNextSpan(m);
