@@ -128,14 +128,16 @@ function supportsOf(m) {
  * made, played with no time while the gantry is see-through, which shows again as the rest starts; pose: only those
  * steps, then it stops (the gantry stays where they leave it, its pieces held there by their moves); lead: how many of the
  * steps come before the walk's own (playWalk()'s carryShort), numbered apart in the address (animationMark.js); stay: the
- * gantry stays where the last step leaves it, with no snap and no hand-off (a walk worked out only that far).
+ * gantry stays where the last step leaves it, with no snap and no hand-off (a walk worked out only that far); reached: the
+ * spans that turn to the progress colour as a step starts, by the step's number (counted with the lead), instead of once
+ * two supports stand past their far joint.
  * @returns {Promise<boolean>} true, so playToEnd() goes on with the normal move; false with `pose` or `stay`.
  */
 export async function playSteps(
   m,
   steps,
   last,
-  { halfway = false, done = 0, pose = false, lead = 0, stay = false, concrete = null } = {},
+  { halfway = false, done = 0, pose = false, lead = 0, stay = false, concrete = null, reached = {} } = {},
 ) {
   const { svg, gantry, truss, trusses, S } = m;
   const line = middleLine(svg, gantry, S, last),
@@ -510,7 +512,7 @@ export async function playSteps(
   for (let n = S + 1; n <= last; n++) {
     if (n === S + 1 && !DOUBLE_GIRDER.has(n)) continue;
     const sp = gantryMoves(svg, n, n)?.spans[n];
-    if (sp) joints[n] = line.arc(sp.ends.front);
+    if (sp && !Object.values(reached).includes(n)) joints[n] = line.arc(sp.ends.front);
   }
   const markPassedSpans = () => {
     const standing = Object.keys(sups)
@@ -592,6 +594,7 @@ export async function playSteps(
     // only setting the gantry where the crews have it (pose): it stops there, with nothing snapped
     if (pose && i === done) return false;
     if (i === done) gantry.style.opacity = "";
+    if (reached[i]) markReached(svg, reached[i]);
     if (i) debugLog(`[gantry] walk layout: ${layout()}`); // TEMP
     debugLog(`[gantry] walk ${i + 1}: ${JSON.stringify(step)}`); // TEMP
     markStep(S, i < lead ? STEPS.CARRY_SHORT_BACK : STEPS.WALK + i - lead, i < lead ? S : walkSpanAt(S, i - lead));

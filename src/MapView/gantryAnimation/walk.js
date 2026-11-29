@@ -204,7 +204,8 @@ const WALKS = {
     partWay: { 43: 11 },
     // where an animation that starts on a span (+1, −1) starts, in steps made, where that isn't walkStartAt()'s rule
     // (Mike): span 43 from the 4:26 p.m. photo on Nov. 28; 44 as the trusses go forward onto the short support at 44/45;
-    // 45 as they go back after the rear jacks set A down; 46 as they go on with C at 245.19 m; 47 as the exit starts
+    // 45 as they go back after the rear jacks set A down; 46 as they go on with C at 245.19 m; 47 as the exit starts.
+    // Their girders are already up, so each turns to the progress colour there too (playWalk())
     startAt: { 43: 11, 44: 19, 45: 29, 46: 35, 47: 41 },
     // the span 43 and 44 girders are precast concrete: they bear the trusses only over a hammerhead (Mike)
     concrete: { from: 82.1, to: 152.1, hammers: [82.1, 111.8, 152.1] },
@@ -341,6 +342,8 @@ export async function playWalk(m, done = 0, pose = false, carryShort = false) {
   // after the first half of a move into the start layout (placeNowLayout() in walkStart.js), the trolley carries the
   // short support back from the front to its place in it, behind A
   const lead = carryShort ? [{ op: "carry", who: "S", to: c.start.S, turnFirst: true, turnLast: true }] : [];
+  // the spans with a start of their own turn to the progress colour as it comes (the step's number counted with the lead)
+  const reached = Object.fromEntries(Object.entries(c.startAt ?? {}).map(([n, d]) => [d + lead.length, +n]));
   // a walk that `ends` after its entry stays where the entry leaves it, with no hand-off, so playToEnd() stops there
   return playSteps(m, [...lead, ...walkSteps(c)], c.last, {
     halfway: true,
@@ -349,5 +352,6 @@ export async function playWalk(m, done = 0, pose = false, carryShort = false) {
     lead: lead.length,
     stay: !!c.ends,
     concrete: c.concrete,
+    reached,
   });
 }
