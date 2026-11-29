@@ -49,6 +49,8 @@ const deg = (v) => (Math.atan2(v.y, v.x) * 180) / Math.PI;
 const WHEEL_TRAVEL = 2.4;
 /** The same for the short support (Mike): it pivots under the trusses, its middle at most this far off their middle line. */
 const SHORT_TRAVEL = 0.6;
+/** How far past the trusses' rear end the front lifting jacks are, in metres (their tip's middle, as in walk.js). */
+const JACK_REACH = 102.2;
 const small = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
 /**
@@ -381,19 +383,27 @@ export async function playSteps(
   // while the short support holds the trusses (the front or rear one of the two outermost), they can only pivot on it: its
   // wheel assemblies can't slide along its beam, so it stays centred under them. The line-up is a swing about its middle
   // until they lie along the guideway (its direction halfway between the two), with nothing across. The support at the
-  // other end goes with the swing on the lifting jacks at that end (Mike), and is set down again, squared to the guideway
+  // other end goes with the swing on the lifting jacks at that end (Mike), and is set down again, squared to the guideway,
+  // but only when it stands under them (the rear jacks just behind the rear end, the front ones JACK_REACH past it) and
+  // they hold nothing else. Otherwise it stays where it stands, bearing the trusses, and its wheel assemblies slide along
+  // its beam (within WHEEL_TRAVEL, swingTrusses())
   const pivotOnShort = async () => {
     const pair = bearing();
     if (!pair?.includes("S")) return false;
     const other = pair[0] === "S" ? pair[1] : pair[0],
+      jacks = other === pair[0] ? "rear" : "front",
+      past = line.arc(mid(other)) - rearEnd(),
+      under = jacks === "rear" ? past > -3 && past < 2 : Math.abs(past - JACK_REACH) < 2.5,
+      ride = under && ![...riding.values()].includes(jacks),
       p = mid("S"),
       want = deg(line.u((line.arc(mid(pair[0])) + line.arc(mid(pair[1]))) / 2)),
       turn = small(want - deg(frame().dir)),
       far = 110 * UNITS_PER_METRE;
     if (m.unseen((Math.abs(turn) * Math.PI * far) / 180)) return true;
-    riding.set(other, other === pair[0] ? "rear" : "front");
-    await centreWheels(other);
+    if (ride) riding.set(other, jacks);
+    if (ride) await centreWheels(other);
     await swingTrusses(p, turn, 1500);
+    if (!ride) return true;
     riding.delete(other);
     await squareUp(other);
     return true;
