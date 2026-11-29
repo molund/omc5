@@ -50,8 +50,9 @@ const ENTRY_41 = [
   // then the front lifting jacks take it on to the 44/45 joint (152.1 m), the east end of span 45, with A on the rear
   // lifting jacks as counter-ballast: the trusses go back until the front jacks are over the short support (102.2 m past
   // the rear end), pick it up and carry it forward; the rear jacks pick up A when they reach it (just behind the rear
-  // end), and both are set down once the short support is at the joint. The trolley stays parked over C
-  { op: "trusses", R: 36.8, anchor: "C" },
+  // end), and both are set down once the short support is at the joint. The trolley stays parked over C. Going back, the
+  // trusses still ride on the short support's wheel assemblies, so they slide straight back, not lined up (nothing across)
+  { op: "trusses", R: 36.8, anchor: "C", align: false },
   { op: "trusses", R: 40.5, anchor: "C", pick: { who: "S", jacks: "front" }, align: false },
   { op: "trusses", R: 49.9, anchor: "C", pick: { who: "A", jacks: "rear" }, drop: ["S"] },
   // A, still on the rear jacks, is brought close enough for the trolley to pick it up (Mike): the trusses go on forward
