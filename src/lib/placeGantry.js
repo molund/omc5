@@ -1,4 +1,4 @@
-import { DOUBLE_GIRDER, cAcross } from "./doubleGirder.js";
+import { STAND_IN, cAcross, isDoubleGirder, isStandIn, prevSpan, standIn } from "./doubleGirder.js";
 
 /**
  * Where each support of the gantry goes on its span, keyed by the anchor's name. `span`: S plus this; `end`: which end of
@@ -47,7 +47,8 @@ const SUPPORTS = {
 export function placeGantry(root) {
   const gantry = root.querySelector("#clayton-clipper");
   if (!gantry || !gantry.dataset.span) return;
-  const S = +gantry.dataset.span,
+  // spans 45 and 46 have no stop of their own on the stand-in spans (standIn())
+  const S = standIn(+gantry.dataset.span),
     D = +(gantry.dataset.drawnAt || S);
   const groups = [...gantry.querySelectorAll(":scope > [data-anchor]")];
   // start from the drawn position, so placing again is safe
@@ -175,6 +176,8 @@ export function placesOn(root, S) {
 export function gantryMoves(root, D, S) {
   const gantry = root.querySelector("#clayton-clipper");
   if (!gantry) return null;
+  D = standIn(D);
+  S = standIn(S);
   const toRoot = ctm(root).inverse();
   const toCanvas = (el, x, y) => new DOMPoint(x, y).matrixTransform(ctm(el)).matrixTransform(toRoot);
   const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y }),
@@ -227,6 +230,29 @@ export function gantryMoves(root, D, S) {
       [cap, d] = nearest(caps, add(labels[n], mul(on, 0.5)));
     return d < Math.hypot(on.x, on.y) / 4 ? cap : null;
   };
+  // the joint at the front of the gantry's span s: the real joint for a whole span; on the stand-in spans (STAND_IN), the
+  // point that share of the way along the real joints from the first to the last, measured along the line through them,
+  // with the direction across there in place of a bent cap's
+  const jointAt = (s) => {
+    if (!isStandIn(s) || Number.isInteger(s)) return joint(s);
+    const pts = [];
+    for (let n = STAND_IN.from; n <= STAND_IN.to; n++) pts.push(joint(n));
+    if (pts.some((p) => !p)) return null;
+    const lens = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y)),
+      total = lens.reduce((a, b) => a + b, 0);
+    let left = ((s - STAND_IN.from) / (STAND_IN.to - STAND_IN.from)) * total;
+    for (let i = 0; i < lens.length; i++) {
+      if (left <= lens[i] || i === lens.length - 1) {
+        const a = pts[i],
+          b = pts[i + 1],
+          u = unit(sub(b, a)),
+          p = add(a, mul(u, left));
+        return { x: p.x, y: p.y, dir: { x: -u.y, y: u.x } };
+      }
+      left -= lens[i];
+    }
+    return null;
+  };
   const boxes = [...root.querySelectorAll("polygon.gi, polygon.p")]
     .filter((el) => !gantry.contains(el))
     .map((el) => {
@@ -235,8 +261,8 @@ export function gantryMoves(root, D, S) {
     });
   // span n: its centre, its direction (forward, towards higher numbers) and the projected positions of its joints
   const span = (n) => {
-    const back = joint(n - 1),
-      front = joint(n);
+    const back = jointAt(prevSpan(n)),
+      front = jointAt(n);
     if (!back || !front) return null;
     let u = unit(sub(front, back)),
       c = mid(back, front),
@@ -269,7 +295,7 @@ export function gantryMoves(root, D, S) {
       ends: ends || { back: on(back), front: on(front) },
     };
   };
-  const needed = [S - 1, S, D - 1, D];
+  const needed = [...new Set([prevSpan(S), S, prevSpan(D), D])];
   const spans = Object.fromEntries(needed.map((n) => [n, span(n)]));
   if (needed.some((n) => !spans[n])) return null;
   const angle = (u) => (Math.atan2(u.y, u.x) * 180) / Math.PI;
@@ -296,11 +322,13 @@ export function gantryMoves(root, D, S) {
     const key = gantry.querySelector(`:scope > [data-anchor="${a}"] > *`);
     if (!key) return;
     const from = centre(key),
-      was = spans[D + rule.span],
-      now = spans[S + rule.span],
+      // the span it stands on: this one, or the one before (rule.span −1)
+      rel = (x, k) => (k ? prevSpan(x) : x),
+      was = spans[rel(D, rule.span)],
+      now = spans[rel(S, rule.span)],
       // the span the support stands on, before and after
-      wasLies = spans[D + rule.lies],
-      nowLies = spans[S + rule.lies],
+      wasLies = spans[rel(D, rule.lies)],
+      nowLies = spans[rel(S, rule.lies)],
       // what it is kept square to: the bent cap at its end of that span, or the span itself
       wasFace = rule.cap ? wasLies.cap[rule.cap] : wasLies.u,
       nowFace = rule.cap ? nowLies.cap[rule.cap] : nowLies.u;
@@ -320,8 +348,8 @@ export function gantryMoves(root, D, S) {
       // across the span (cAcross: a double girder, or any span before the crews laid it lengthwise), a quarter turn
       // anticlockwise (−90, not +90: the other way round faces it backwards); on a double girder, centred on it: midway
       // between the outer edges of its two girders
-      if (cAcross(S + rule.span)) turn -= 90;
-      if (DOUBLE_GIRDER.has(S + rule.span)) {
+      if (cAcross(rel(S, rule.span))) turn -= 90;
+      if (isDoubleGirder(rel(S, rule.span))) {
         const alongPos = (p) => dot(sub(p, now.back), now.u),
           lo = Math.min(alongPos(now.back), alongPos(now.front)),
           hi = Math.max(alongPos(now.back), alongPos(now.front));

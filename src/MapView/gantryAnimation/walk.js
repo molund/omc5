@@ -19,7 +19,8 @@ import { playSteps } from "./walkPlayer.js";
  * short support for it to spin; the trusses go back so the trolley reaches it, and the trolley carries C lengthwise over
  * the others to just behind B, spinning it across before setting it down; then the trolley leaves the short support
  * lengthwise behind C and B (his photo at 5:34 p.m. on Nov. 27). Past his later photo the steps are a prediction (marked
- * below), through the four-support leapfrog; EXIT_41 then hands over to the normal move.
+ * below), until the front lifting jacks set the short support down at 44/45; EXIT_41 then hands over to the normal move
+ * on span 44, which goes on over the double girders with C across, as on span 31, and no leapfrog.
  */
 const ENTRY_41 = [
   { op: "trusses", R: 4.0, anchor: "A" },
@@ -55,66 +56,7 @@ const ENTRY_41 = [
   { op: "trusses", R: 36.8, anchor: "C", align: false },
   { op: "trusses", R: 40.5, anchor: "C", pick: { who: "S", jacks: "front" }, align: false },
   // the trolley parked over B while they carry the short support on to the joint (Mike)
-  { op: "trusses", R: 49.9, anchor: "B", pick: { who: "A", jacks: "rear" }, drop: ["S"] },
-  // A, still on the rear jacks, is brought close enough for the trolley to pick it up (Mike): the trusses go on forward
-  // 12 m and set it down (61.3 m), then go back to where they were, leaving A 11.4 m ahead of their rear end, where the
-  // trolley reaches it (8.9 m or more), and 18.8 m behind C, room to turn it lengthwise. The trolley stays parked over B
-  // for both (Mike)
-  { op: "trusses", R: 61.9, anchor: "B", drop: ["A"] },
-  { op: "trusses", R: 49.9, anchor: "B" },
-  // the trolley carries A, lengthwise over C, to right behind B (Mike), so A stands on the west end of span 43 and B on the
-  // east end of span 44, both at the 43/44 pillar; as with C behind B, it is spun across 15.5 m short of B, where its
-  // turn clears B's beam, then eased in (109.8 m, the same 2 m gap)
-  { op: "carry", who: "A", to: 96.3, turnFirst: true, turnLast: true },
-  { op: "carry", who: "A", to: 109.8 },
-  // the trusses forward, the trolley parked over B (Mike), as far as a trolley over C would let them: until C is as close
-  // to the rear tip as the trolley may come (8.93 m in from the rear end, the same margin as at the front), so the rear
-  // end is at 80.1 − 8.93 m; the front end (175.1 m) rests on the short support at the 44/45 pillar
-  { op: "trusses", R: 71.17, anchor: "B" },
-  // the rear lifting jacks bring C forward as far as they can while leaving it room to spin (Mike): the trolley to A, the
-  // trusses forward until the rear jacks (just behind the rear end) are over C, and on with C until it is 15.5 m behind
-  // A (94.3 m); A and the short support hold the trusses throughout, the trusses' middle well ahead of A
-  { op: "trusses", R: 80.7, anchor: "A" },
-  { op: "trusses", R: 94.9, anchor: "A", pick: { who: "C", jacks: "rear" }, drop: ["C"] },
-
-  // the four-support leapfrog (Mike), ending with the short support on its blue legs on the 47/48 hammerhead (301.04 m):
-  // each carry sets a support down 18.62 m past the front one, (301.04 − 152.1) / 8, so the eighth carry is the short
-  // support's second. Worked out against the trolley's reach (8.93 m in from either end), the room to turn (15.5 m), the
-  // tipping margin (4.8 or more both ways, against 3.93) and the span 43 and 44 girders bearing the trusses only over a
-  // hammerhead. Carries 1 to 3 are the lead-in that spreads the supports out a spacing apart; the leapfrog itself (4 to
-  // 8) uses no lifting jacks. The lead-in can't do without them once: whichever support leaves the 43/44 pillar last can't
-  // be picked up by the trolley there (its rear end at most 101 m, the trusses' middle would be barely past the short
-  // support at 152.1 m, the only support ahead that can bear them, with the load 42 m behind it), so the rear jacks bring
-  // it forward first, as they did C
-  // 1. the trusses back (the trolley over A), and C carried over A, B and the short support onto span 45 (170.72 m)
-  { op: "trusses", R: 80.0, anchor: "A", align: false },
-  { op: "carry", who: "C", to: 170.72, turnFirst: true, turnLast: true },
-  // 2. A and B stand too close to turn either: the trolley eases B forward 15.5 m, still across, onto the span 44 girders
-  // (resting there, not holding), then carries it on over the short support and C (189.34 m)
-  { op: "carry", who: "B", to: 127.3 },
-  { op: "trusses", R: 99.0, anchor: "B" },
-  { op: "carry", who: "B", to: 189.34, turnFirst: true, turnLast: true },
-  // 3. A is too far back for the trolley to carry it to the front: the rear lifting jacks bring it forward to 18.6 m
-  // behind the short support (the trolley over C), and the trolley carries it over the others (207.95 m)
-  { op: "trusses", R: 110.4, anchor: "C" },
-  { op: "trusses", R: 134.1, anchor: "C", pick: { who: "A", jacks: "rear" }, drop: ["A"] },
-  { op: "trusses", R: 118.7, anchor: "C" },
-  { op: "carry", who: "A", to: 207.95, turnFirst: true, turnLast: true },
-  // 4 to 8. the regular leapfrog, the four a spacing apart: the trusses' rear end 70.5 m behind the front support (their
-  // middle 18.5 m behind it), the trolley parked over the support it carries next (over the front long support when that
-  // is the short support, which can't anchor it), and the back support carried to a spacing past the front one. The
-  // trusses line up only when the short support stands in the middle two
-  { op: "trusses", R: 137.4, anchor: "A", align: false },
-  { op: "carry", who: "S", to: 226.57, turnFirst: true, turnLast: true },
-  { op: "trusses", R: 156.0, anchor: "C", align: false },
-  { op: "carry", who: "C", to: 245.19, turnFirst: true, turnLast: true },
-  { op: "trusses", R: 174.7, anchor: "B" },
-  { op: "carry", who: "B", to: 263.81, turnFirst: true, turnLast: true },
-  { op: "trusses", R: 193.3, anchor: "A" },
-  { op: "carry", who: "A", to: 282.42, turnFirst: true, turnLast: true },
-  { op: "trusses", R: 211.9, anchor: "A", align: false },
-  // the short support onto the 47/48 hammerhead, on its blue legs
-  { op: "carry", who: "S", to: 301.04, turnFirst: true, turnLast: true },
+  { op: "trusses", R: 49.9, anchor: "B", pick: { who: "A", jacks: "rear" }, drop: ["S", "A"] },
 ];
 
 /**
@@ -129,25 +71,22 @@ const ENTRY_41 = [
 const LOOP_41 = { order: ["C", "S", "A", "B"], spacing: (301.04 - 82.1) / 14, times: 14 };
 
 /**
- * From the end of the leapfrog (C, B and A a spacing apart behind the short support on its legs on the 47/48 hammerhead,
- * 245.19, 263.81 and 282.42 m, the trusses' rear end at 211.9 m) to the normal move's half-way layout for the move from
- * span 47 to 48, the fewest moves to the places the snap gives (the long supports are interchangeable there): B carried
- * back over C to 223.9 m (C, 21.3 m ahead, holding the rear: the tipping margin 4.25; the back one carried straight back
- * would tip the gantry), C forward to 256.4 m and A to just behind the short support (299.05 m), both across, with
- * nothing in their way, all from where the trusses are, then the trusses to 215.1 m. The normal move goes on from its
- * step 11, as on main.
- *
- * B and C have to go back: the normal move's steps 12 to 14 slide the trusses back about 36 m to pick up the short
- * support with the front jacks, which needs a long support behind their middle (about 249 m). B is the rear support, the
- * ballast: it goes back far enough that the rear lifting jacks pick it up about 70% of the way through the front
- * support's trip (steps 13 and 14), as in a normal move. Span 47 is 55.6 m long, so the places the normal move's rules
- * give (made for 40 m spans) would leave it out of their reach.
+ * From the short support and A set down at the end of the front support's trip (152.1 m and 49.3 m), C at 80.1 m and B
+ * at the 43/44 joint (111.8 m), to the normal move's half-way layout for the move from span 44, which then takes over and
+ * crosses the steel double girders in five moves of 29.8 m, between the places made for the supports (STAND_IN in
+ * doubleGirder.js). The rear lifting jacks bring A forward to 61.3 m (Mike), where the trolley reaches it without tipping
+ * the gantry; the trolley carries it over C and B, spins it across 15.5 m short of the short support and eases it in
+ * behind it (150.1 m); then the trusses go to the middle of span 44, where placeGantry() has them. The short support
+ * holds the trusses throughout. B and C are the wrong way round for the normal move, so they trade places at the
+ * hand-off (`swap`), as the normal move's own snap trades them every move.
  */
 const EXIT_41 = [
-  { op: "carry", who: "B", to: 223.9, turnFirst: true, turnLast: true },
-  { op: "carry", who: "C", to: 256.4 },
-  { op: "carry", who: "A", to: 299.05 },
-  { op: "trusses", R: 215.1, anchor: "C", align: false },
+  { op: "trusses", R: 61.9, anchor: "B", pick: { who: "A", jacks: "rear" }, drop: ["A"] },
+  { op: "trusses", R: 52.0, anchor: "B" },
+  { op: "carry", who: "A", to: 136.6, turnFirst: true, turnLast: true },
+  { op: "trusses", R: 56.0, anchor: "B" },
+  { op: "carry", who: "A", to: 150.1 },
+  { op: "trusses", R: 80.0, anchor: "B" },
 ];
 
 /**
@@ -196,25 +135,26 @@ const HALF_TRUSSES = 103.93 / 2;
  */
 const WALKS = {
   41: {
-    last: 47,
+    last: 44,
     built: 42,
     crane: true,
     start: { A: 39.9, B: 82.1, S: 33.3, C: 3.4 },
-    farJoint: { 43: 111.8, 44: 152.1, 45: 197.6, 46: 253.2 },
+    farJoint: { 43: 111.8 },
     entry: ENTRY_41,
     // where the walk has the gantry for a span, in steps made, where that isn't when two supports stand past its far
     // joint: on span 43, the trusses centred between C and B (Mike's photo at 4:26 p.m. on Nov. 28)
     partWay: { 43: 11 },
     // where an animation that starts on a span (+1, −1) starts, in steps made, where that isn't walkStartAt()'s rule
-    // (Mike): span 43 from the 4:26 p.m. photo on Nov. 28; 44 as the trusses go forward onto the short support at 44/45;
-    // 45 as they go back after the rear jacks set A down; 46 as they go on with C at 245.19 m; 47 as the exit starts.
+    // (Mike): span 43 from the 4:26 p.m. photo on Nov. 28; 44 as the exit starts, once the short support is at 44/45.
     // Their girders are already up, so each turns to the progress colour there too (playWalk())
-    startAt: { 43: 11, 44: 19, 45: 29, 46: 35, 47: 41 },
+    startAt: { 43: 11, 44: 15 },
     // the span 43 and 44 girders are precast concrete: they bear the trusses only over a hammerhead (Mike)
     concrete: { from: 82.1, to: 152.1, hammers: [82.1, 111.8, 152.1] },
-    // the leapfrog is in the entry (a prediction, from the layouts in Mike's photos), so no loop
+    // no loop: the normal move takes over from span 44
     loop: null,
     exit: EXIT_41,
+    // B and C trade places at the hand-off (EXIT_41)
+    swap: { B: "C", C: "B" },
   },
   51: {
     last: 54,
@@ -355,6 +295,8 @@ export async function playWalk(m, done = 0, pose = false, carryShort = false) {
     lead: lead.length,
     stay: !!c.ends,
     concrete: c.concrete,
+    steel: c.steel ?? null,
     reached,
+    swap: c.swap ?? null,
   });
 }

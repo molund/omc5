@@ -56,7 +56,8 @@ export function muteMarks(on) {
  * @returns {void}
  */
 export function setCurrentSpan(n) {
-  current = n;
+  // a stand-in stop on the steel double girders (44.6 and so on, doubleGirder.js) counts as the nearest span
+  current = Math.round(+n) || 0;
 }
 
 /**

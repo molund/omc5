@@ -2,7 +2,7 @@
 // by one, the trusses going back for the front support, and the trusses sliding forward onto the next span.
 
 import { gantryMoves, placeGantry, placesOn, stackSupports } from "../../lib/placeGantry.js";
-import { DOUBLE_GIRDER, cAcross } from "../../lib/doubleGirder.js";
+import { cAcross, isDoubleGirder, nextSpan, prevSpan, standIn } from "../../lib/doubleGirder.js";
 import { gantryProgress, markReached } from "../gantryProgress.js";
 import { SPEED, pause, setFilling } from "./clock.js";
 import { between, screen, halfLength, centreIn, reachIn } from "./measure.js";
@@ -62,7 +62,7 @@ async function fillSpan(svg, trolley) {
   ]);
   // a double girder span is already built (the gantry walked over it): nothing fills in, the trolley stays put, and the
   // span turns to the progress colour later, in step 10, once two supports are at or past its far joint
-  if (DOUBLE_GIRDER.has(+svg.querySelector("#clayton-clipper")?.dataset.span)) {
+  if (isDoubleGirder(standIn(+svg.querySelector("#clayton-clipper")?.dataset.span))) {
     await pause(1000);
     return;
   }
@@ -227,8 +227,9 @@ function prepare(svg, els, unseen) {
   // each anchor's move: where its middle goes on the map (`to`) and how far it turns (`turn`). On that move the
   // supports swap jobs: the front support stays the front one, the fourth becomes the second (just behind the next
   // span), the second becomes the rear (third) one, and the third becomes the fourth.
-  const S = +gantry.dataset.span;
-  const next = S ? gantryMoves(svg, S, S + 1) : null;
+  // (the next span: the next stand-in stop on the steel double girders, nextSpan())
+  const S = standIn(+gantry.dataset.span);
+  const next = S ? gantryMoves(svg, S, nextSpan(S)) : null;
   if (!next) return null;
   const N = next.moves;
 
@@ -371,7 +372,7 @@ async function step2CarryFourthSupportForward(m) {
   // (A support that lies lengthwise is drawn above those across the trusses, so it doesn't blend with them as it is
   // carried over them: stackSupports. The fourth support is lifted first, to turn lengthwise.)
   stackSupports(svg, ["fourth"]);
-  if (cAcross(S - 1)) {
+  if (cAcross(prevSpan(S))) {
     await moveFourth({ ...m.fourth, turn: m.fourth.turn + 90 }, 2000);
     await pause(500);
   }
@@ -465,7 +466,7 @@ async function step7TurnSecondSupportLengthwise(m) {
   // 7. the second support turns about its own middle to lie lengthwise, the way the fourth support lies when it is carried
   // (a quarter turn across from the way it lies when set down across, cAcross); of the ways round, the one nearest a quarter
   // turn
-  const carryAngle = fourthAngle + (cAcross(S - 1) ? 90 : 0),
+  const carryAngle = fourthAngle + (cAcross(prevSpan(S)) ? 90 : 0),
     secondSideways = nearest(carryAngle - secondAngle, 90);
   await second.swing(m.aMid, secondSideways, 2000);
   await pause(500);
@@ -513,7 +514,8 @@ async function step10SetSecondSupportDown(m) {
   await Promise.all([moveTrolley(m.trolleyY + secondLeg2, 2500), second.by(secondLeg2, 2500, secondSide)]);
   // on a double girder span, the second support is now at the span's far joint, with the front support past it: two
   // supports at or past the joint, so the span turns to the progress colour (step 0 left it alone)
-  if (DOUBLE_GIRDER.has(m.S)) markReached(m.svg, m.S);
+  // (on a stand-in span, the real span it ends in)
+  if (isDoubleGirder(m.S)) markReached(m.svg, Math.floor(m.S));
   await pause(500);
 }
 
@@ -699,7 +701,7 @@ async function step19TurnThirdSupportLengthwise(m) {
   // turn on top, so when it is already turned across now (span S − 1 is a double girder) that quarter turn is taken
   // back out once: fourthFinal is its true angle there, and fourthLengthwise the angle it would have lying lengthwise.
   // (cAcross: a double girder span, or any span before 32)
-  const acrossNow = cAcross(S - 1) ? -90 : 0,
+  const acrossNow = cAcross(prevSpan(S)) ? -90 : 0,
     acrossNext = cAcross(S) ? -90 : 0,
     fourthFinal = fourthAngle + N.fourth.turn - acrossNow,
     fourthLengthwise = fourthFinal - acrossNext;
@@ -918,7 +920,7 @@ async function step28SnapToNextSpan(m) {
   // drawing changes: the progress card still shows status.yaml's span. It's a sudden snap, not an animation: cancelling
   // drops every animation at once, and placeGantry() sets the new positions straight onto the drawing.
   gantry.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-  gantry.dataset.span = S + 1;
+  gantry.dataset.span = nextSpan(S);
   placeGantry(svg);
   gantryProgress(svg, false);
 }
@@ -1062,7 +1064,7 @@ async function playSecondHalf(m, handOff = false) {
   // (N's are measured from where the supports stand now: the front support's keeps how far across it stands, under the
   // trusses' middle line in a walk, and the fourth support's place runs past the span behind when it isn't on its own)
   if (handOff) {
-    const places = placesOn(m.svg, m.S + 1);
+    const places = placesOn(m.svg, nextSpan(m.S));
     m.N.front.to = places.front.to;
     m.N.fourth.to = places.fourth.to;
   }

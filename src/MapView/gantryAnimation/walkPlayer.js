@@ -103,6 +103,46 @@ function middleLine(svg, gantry, S, last) {
   };
 }
 
+/**
+ * Long supports trade places, all at once (the hand-off, playSteps()'s swap): `to` gives, for each one that moves, the
+ * support whose place it takes ({ A: "B", B: "A" } swaps two; { A: "B", B: "C", C: "A" } turns three round). Each one's
+ * groups (beam, walkway and wheel assemblies) are moved so its beam lies where the other's does. They look the same, so
+ * nothing seems to move. Worked out on the map, where the beams are drawn the same size: the gantry's own frame is
+ * squashed across.
+ * @param {SVGSVGElement} svg The map's <svg>.
+ * @param {SVGGElement} gantry #clayton-clipper.
+ * @param {Record<string, { beam: SVGGraphicsElement, anchor: string }>} sups The supports (supportsOf()).
+ * @param {Record<string, string>} to
+ * @returns {void}
+ */
+function swapPlaces(svg, gantry, sups, to) {
+  // a beam's place on the map, as a frame with no stretch: its middle, and its long side as the x axis
+  const place = (beam) => {
+    const b = beam.getBBox(),
+      t = between(beam, svg),
+      o = new DOMPoint(b.x, b.y + b.height / 2).matrixTransform(t),
+      e = new DOMPoint(b.x + b.width, b.y + b.height / 2).matrixTransform(t),
+      len = Math.hypot(e.x - o.x, e.y - o.y),
+      u = { x: (e.x - o.x) / len, y: (e.y - o.y) / len };
+    return new DOMMatrix([u.x, u.y, -u.y, u.x, (o.x + e.x) / 2, (o.y + e.y) / 2]);
+  };
+  const toMap = between(gantry, svg),
+    fromMap = toMap.inverse(),
+    groups = (s) => [...gantry.querySelectorAll(`:scope > [data-anchor="${s.anchor}"]`)],
+    // every place is measured before anything moves
+    places = Object.fromEntries(
+      Object.keys(to)
+        .flatMap((n) => [n, to[n]])
+        .map((n) => [n, place(sups[n].beam)]),
+    ),
+    moves = Object.entries(to).map(([n, other]) => [groups(sups[n]), places[other].multiply(places[n].inverse())]);
+  for (const [gs, x] of moves)
+    for (const g of gs) {
+      const t = fromMap.multiply(x).multiply(toMap).multiply(between(g, gantry));
+      g.setAttribute("transform", `matrix(${t.a} ${t.b} ${t.c} ${t.d} ${t.e} ${t.f})`);
+    }
+}
+
 /** The four supports, each with its beam, data-anchor, and how it moves on the map (a slide by a map vector, a swing). */
 function supportsOf(m) {
   const slider = (s) => ({ by: (v, ms) => s.by(0, ms, v), swing: (p, t, ms) => s.swing(p, t, ms) });
@@ -130,16 +170,29 @@ function supportsOf(m) {
  * made, played with no time while the gantry is see-through, which shows again as the rest starts; pose: only those
  * steps, then it stops (the gantry stays where they leave it, its pieces held there by their moves); lead: how many of the
  * steps come before the walk's own (playWalk()'s carryShort), numbered apart in the address (animationMark.js); stay: the
- * gantry stays where the last step leaves it, with no snap and no hand-off (a walk worked out only that far); reached: the
+ * gantry stays where the last step leaves it, with no snap and no hand-off (a walk worked out only that far); swap: long
+ * supports that trade places at the hand-off (swapPlaces()); steel: the
+ * steel double girders' hammerheads and reach (see canBear); reached: the
  * spans that turn to the progress colour as a step starts, by the step's number (counted with the lead), instead of once
- * two supports stand past their far joint.
+ * two supports stand past their far joint; swap: two long supports that trade places at the hand-off, so each stands
+ * where the normal move expects it (as the normal move's own snap trades B and C).
  * @returns {Promise<boolean>} true, so playToEnd() goes on with the normal move; false with `pose` or `stay`.
  */
 export async function playSteps(
   m,
   steps,
   last,
-  { halfway = false, done = 0, pose = false, lead = 0, stay = false, concrete = null, reached = {} } = {},
+  {
+    halfway = false,
+    done = 0,
+    pose = false,
+    lead = 0,
+    stay = false,
+    concrete = null,
+    steel = null,
+    reached = {},
+    swap = null,
+  } = {},
 ) {
   const { svg, gantry, truss, trusses, S } = m;
   const line = middleLine(svg, gantry, S, last),
@@ -318,9 +371,14 @@ export async function playSteps(
   // the two outermost supports standing across under the trusses (any of the four), for the arrows
   // concrete double girders (`concrete`: from, to and the hammerheads between, in metres) bear the trusses only over a
   // hammerhead (Mike): a support standing on them anywhere else only rests there. Steel girders bear them anywhere
+  // steel double girders (`steel`: the hammerheads and how far from one a support may stand) bear them only that close to
+  // a hammerhead, to keep a support out of the middle of a span (Mike); half a metre over is allowed, as a support set
+  // down by the jacks lands a little off the place it was aimed at (the short support's trips are relative moves)
   const canBear = (n) => {
-    if (!concrete) return true;
     const s = line.arc(mid(n));
+    if (steel && s > (concrete?.to ?? steel.hammers[0]) + 2.5)
+      return steel.hammers.some((h) => Math.abs(s - h) <= steel.reach + 0.5);
+    if (!concrete) return true;
     if (s <= concrete.from + 2.5 || s >= concrete.to - 2.5) return true;
     return concrete.hammers.some((h) => Math.abs(s - h) <= 2.5);
   };
@@ -718,6 +776,7 @@ export async function playSteps(
     .map((el) => [el, between(el, el.parentNode)]);
   gantry.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   for (const [el, t] of settled) el.setAttribute("transform", `matrix(${t.a} ${t.b} ${t.c} ${t.d} ${t.e} ${t.f})`);
+  if (swap) swapPlaces(svg, gantry, sups, swap);
   gantry.dataset.span = last;
   gantryProgress(svg, false);
   // the last span turns to the progress colour only once two supports are at or past its far joint: in the normal move,

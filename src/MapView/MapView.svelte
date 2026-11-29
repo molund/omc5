@@ -287,7 +287,8 @@
    * @returns {{ x: number, y: number }} A unit vector on the screen.
    */
   function forwardOnScreen(gantry) {
-    const span = +gantry.dataset.span,
+    // a stand-in stop on the steel double girders (44.6 and so on, doubleGirder.js) goes by the span it starts in
+    const span = Math.floor(+gantry.dataset.span),
       label = (n) => [...els.svg.querySelectorAll("text.ccnumber")].find((t) => +t.textContent.trim() === n),
       // where a label is on the screen, from its own x and y: the views that hide the span numbers leave them no box to
       // measure, but their place still follows the drawing's transforms
