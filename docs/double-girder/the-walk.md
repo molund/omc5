@@ -22,11 +22,19 @@ wheel assemblies while they stand either side of the step onto the girders, so t
 hangers). The sideways part is played during the slide. The long supports under the trusses slide their wheel assemblies
 to stay under them, and the trolley sets the short support down straight under the trusses.
 
-## Spans 43 to 47 (from span 41): 40 steps
+## Spans 43 to 47 (from span 41)
 
-- **Start (8 steps).** The trusses slide onto span 42 on A and B, and the span fills in; C is still the rear holder, so
-  the short support holds nothing during the swing at the 41/42 bend. The short support is carried back to 20 m, then A,
-  C and the short support go forward to the loop's places, a spacing apart behind B.
+**For now the walk stops after its start** (`ends` in `WALKS`), at the layout in the later of Mike's two photos
+(Nov. 27, 5:34 p.m., and Nov. 28, 4:26 p.m.). The photos show only where the supports are, never a move: the moves are
+the only plausible way from one layout to the next. The loop and the end below are kept for when the walk is joined up
+again, but don't play.
+
+- **Start (7 steps).** The trusses slide onto span 42 on A and B, and the span fills in. The rear lifting jacks
+  pick up C and the trusses carry it forward to 17.7 m, leaving just enough room behind the short support (33.3 m) for it
+  to spin. The trusses go back so the trolley can reach it, and the trolley carries C lengthwise over the others to
+  66.6 m, 15.5 m short of B, where it spins across clear of B's beam, then eases it in just behind B (80.1 m). Then the
+  trolley leaves the short support lengthwise just behind C and B (72 m). That's the layout in Mike's photo at 5:34 p.m.
+  on Nov. 27.
 - **The loop (14 carries).** The trolley carries the back support over the others to one spacing past the front one,
   and the trusses move on so their middle is over the third support from the back, the trolley parked over the support it
   carries next. The spacing is 15.64 m, so the last carry lands the short support on the 47/48 hammerhead (301.04 m).
@@ -76,9 +84,11 @@ gantry stands where status.yaml's span turns to the progress colour: once it is 
 or past its far joint for the double girder spans, and at the hand-off for the last one. On span 51 the walk hasn't
 started yet: the gantry stands where `placeGantry()` draws it, and Play starts the walk from there.
 
-| Span  | 42 (hung) | 43  | 44  | 45  | 46  | 47       |
-| ----- | --------- | --- | --- | --- | --- | -------- |
-| After | step 2    | 13  | 19  | 25  | 31  | hand-off |
+| Span  | 42 (hung) | 43  | 44  | 45  | 46  | 47  |
+| ----- | --------- | --- | --- | --- | --- | --- |
+| After | step 2    | —   | —   | —   | —   | —   |
+
+While the walk from span 41 stops after its start, spans 43 to 47 aren't reached: nothing poses there.
 
 | Span  | 52  | 53  | 54       |
 | ----- | --- | --- | -------- |

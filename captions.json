@@ -43,22 +43,22 @@
   },
   {
     "span": 41,
-    "step": 34,
+    "step": 43,
     "parts": [
       "Full disclosure: I made up this part.",
       "Not out of thin air, though. It had to work within these limits:",
-      "The front support’s beam is too short for the angles, so it has to be the third or fourth support onto the girders.",
+      "The front support’s beam is too short for the angles, so it can’t be the first support onto the double girders.",
       "The gantry can’t tip over. Kind of important.",
+      "On the concrete girders, the supports holding up the gantry have to stand over a hammerhead pillar.",
       "And the supports have to end up set for a four-support leapfrog that repeats all the way across."
     ]
   },
   {
     "span": 41,
-    "step": 39,
-    "at": 6.5,
+    "step": 60,
     "parts": [
       "The leapfrog starts here, and I made all of it up.",
-      "It takes 14 moves to get the short support onto the hammerhead pillar where spans 47 and 48 meet.",
+      "It takes 6 moves to get the short support onto the hammerhead pillar where spans 47 and 48 meet.",
       "Its blue legs will be waiting there."
     ]
   },
@@ -74,8 +74,7 @@
   },
   {
     "span": 41,
-    "step": 66,
-    "at": 9,
+    "step": 73,
     "parts": [
       "The short support is back on its blue legs.",
       "Now the supports spread out again. The rear lifting jacks hold a long support as ballast, while the front lifting jacks carry the short support across span 48.",

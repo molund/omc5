@@ -9,8 +9,9 @@
 // reaches its limit), a jack picking up (`pick`) or setting down (`drop`) a support, then lined up again (unless `align` is
 // false); carry: the trolley carries `who` to `to`,
 // turned lengthwise first (`turnFirst`) and/or across at the end (`turnLast`, deck facing `deck`: E or W, the regular way when
-// left out); turn: `who` turned `to` L (lengthwise) or x (across, deck facing `deck`); fill: span `span` is built (the trolley
-// goes back to its drawn place first, as the fill's run starts there); park: the trolley to `to` for the normal move.
+// left out), its wheel assemblies left where they are on its beam with `keepWheels`; turn: `who` turned `to` L
+// (lengthwise) or x (across, deck facing `deck`); fill: span `span` is built (the trolley goes back to its drawn place
+// first, as the fill's run starts there); park: the trolley to `to` for the normal move.
 
 import { gantryMoves, stackSupports } from "../../lib/placeGantry.js";
 import { DOUBLE_GIRDER } from "../../lib/doubleGirder.js";
@@ -39,6 +40,15 @@ const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
 const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
 const mul = (a, k) => ({ x: a.x * k, y: a.y * k });
 const deg = (v) => (Math.atan2(v.y, v.x) * 180) / Math.PI;
+/**
+ * How far a long support's wheel assemblies may slide along its beam from centred, in metres: they can't go into the last
+ * 8% of the beam at either end (Mike). The beam is 16.5 m long and the two assemblies span 9.07 m outside to outside
+ * (map.svg: 90 and 49.46 units), so 0.42 × 16.5 − 9.07 / 2. Only for the supports bearing the trusses' weight (the two
+ * outermost standing across under them, bearing()); there must always be at least two (Mike).
+ */
+const WHEEL_TRAVEL = 2.4;
+/** The same for the short support (Mike): it pivots under the trusses, its middle at most this far off their middle line. */
+const SHORT_TRAVEL = 0.6;
 const small = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
 /**
@@ -117,10 +127,16 @@ function supportsOf(m) {
  * so the normal move goes on from its step 11 (gantry.dataset.halfway tells it); done: how many of the steps are already
  * made, played with no time while the gantry is see-through, which shows again as the rest starts; pose: only those
  * steps, then it stops (the gantry stays where they leave it, its pieces held there by their moves); lead: how many of the
- * steps come before the walk's own (playWalk()'s carryShort), numbered apart in the address (animationMark.js).
- * @returns {Promise<boolean>} true, so playToEnd() goes on with the normal move.
+ * steps come before the walk's own (playWalk()'s carryShort), numbered apart in the address (animationMark.js); stay: the
+ * gantry stays where the last step leaves it, with no snap and no hand-off (a walk worked out only that far).
+ * @returns {Promise<boolean>} true, so playToEnd() goes on with the normal move; false with `pose` or `stay`.
  */
-export async function playSteps(m, steps, last, { halfway = false, done = 0, pose = false, lead = 0 } = {}) {
+export async function playSteps(
+  m,
+  steps,
+  last,
+  { halfway = false, done = 0, pose = false, lead = 0, stay = false, concrete = null } = {},
+) {
   const { svg, gantry, truss, trusses, S } = m;
   const line = middleLine(svg, gantry, S, last),
     sups = supportsOf(m),
@@ -187,6 +203,17 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
   // move, every long support standing across under them slides its wheel assemblies along its beam, in the same time, to
   // where the trusses' middle line will cross the beam (`after`: that line on the map, `rear`: where the trusses' rear end
   // will be; `only`: just that support). The short support's wheel assemblies hardly move on it, so they stay put
+  // how far from centred on its beam a long support's wheel assemblies would be, in metres, with the trusses' middle line
+  // `after` (at, dir) crossing it; null when the line runs along the beam
+  const wheelsOffAfter = (n, { at, dir }) => {
+    const c = mid(n),
+      r = (longAngle(n) * Math.PI) / 180,
+      b = { x: Math.cos(r), y: Math.sin(r) },
+      den = b.x * dir.y - b.y * dir.x;
+    if (Math.abs(den) < 1e-9) return null;
+    const w = sub(at, c);
+    return (w.x * dir.y - w.y * dir.x) / den / UNITS_PER_METRE;
+  };
   const wheelsFollow = (after, rear, ms, only) =>
     Object.keys(sups)
       .filter((n) => sups[n].long && !riding.has(n) && !lengthwise(n) && (!only || n === only))
@@ -203,7 +230,10 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
         if (Math.abs(den) < 1e-9) return [];
         const w = sub(at, c),
           cross = add(c, mul(b, (w.x * dir.y - w.y * dir.x) / den)),
-          by = mul(b, dot(sub(cross, wheelsMid(n)), b));
+          by = mul(b, dot(sub(cross, wheelsMid(n)), b)),
+          offCentre = dot(sub(cross, c), b) / UNITS_PER_METRE;
+        if (Math.abs(offCentre) > WHEEL_TRAVEL + 0.05 && bearing([], rear)?.includes(n))
+          debugLog(`[gantry] WHEELS PAST THE LIMIT: ${n} ${offCentre.toFixed(2)} m off centre (±${WHEEL_TRAVEL})`); // TEMP
         if (Math.hypot(by.x, by.y) < NUDGE_METRES * UNITS_PER_METRE) return [];
         return [...gantry.querySelectorAll(`:scope > [data-anchor="${sups[n].anchor}"] > .gantry-support-wheels`)].map(
           (e) => {
@@ -234,9 +264,36 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
     ]);
   };
   // the trusses (and whatever the jacks hold) swing by `turn` degrees about the map point p
-  const swingTrusses = async (p, turn, ms) => {
+  // the 8% rule (WHEEL_TRAVEL): a swing turns only as far as the long supports bearing the trusses let it, their wheel
+  // assemblies staying within WHEEL_TRAVEL of centred (or, for one already past it, no further out)
+  const swingTrusses = async (p, wanted, ms) => {
     const l = m.trussLine(between(truss, svg)),
-      r = (turn * Math.PI) / 180,
+      lineAfter = (t) => {
+        const r = (t * Math.PI) / 180,
+          rot = (v) => ({ x: v.x * Math.cos(r) - v.y * Math.sin(r), y: v.x * Math.sin(r) + v.y * Math.cos(r) });
+        return { at: add(p, rot(sub(l.at, p))), dir: rot(l.dir) };
+      },
+      held = (bearing() ?? []).filter((n) => sups[n].long),
+      ok = (t) =>
+        held.every((n) => {
+          const now = Math.abs(wheelsOffAfter(n, l) ?? 0),
+            then = Math.abs(wheelsOffAfter(n, lineAfter(t)) ?? 0);
+          return then <= Math.max(WHEEL_TRAVEL, now) + 1e-6;
+        });
+    let turn = wanted;
+    if (!ok(turn)) {
+      let lo = 0,
+        hi = 1;
+      for (let k = 0; k < 30; k++) {
+        const f = (lo + hi) / 2;
+        if (ok(wanted * f)) lo = f;
+        else hi = f;
+      }
+      turn = wanted * lo;
+      debugLog(`[gantry] swing held to ${turn.toFixed(2)}° of ${wanted.toFixed(2)}° by the 8% rule`); // TEMP
+    }
+    if (Math.abs(turn) < 1e-4) return;
+    const r = (turn * Math.PI) / 180,
       rot = (v) => ({ x: v.x * Math.cos(r) - v.y * Math.sin(r), y: v.x * Math.sin(r) + v.y * Math.cos(r) });
     await Promise.all([
       ...wheelsFollow({ at: add(p, rot(sub(l.at, p))), dir: rot(l.dir) }, rearEnd(), ms),
@@ -255,11 +312,19 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
     return under.length >= 2 ? [under[0].n, under[under.length - 1].n] : null;
   };
   // the two outermost supports standing across under the trusses (any of the four), for the arrows
-  const bearing = (moving = []) => {
+  // concrete double girders (`concrete`: from, to and the hammerheads between, in metres) bear the trusses only over a
+  // hammerhead (Mike): a support standing on them anywhere else only rests there. Steel girders bear them anywhere
+  const canBear = (n) => {
+    if (!concrete) return true;
+    const s = line.arc(mid(n));
+    if (s <= concrete.from + 2.5 || s >= concrete.to - 2.5) return true;
+    return concrete.hammers.some((h) => Math.abs(s - h) <= 2.5);
+  };
+  const bearing = (moving = [], rear = rearEnd()) => {
     const under = Object.keys(sups)
-      .filter((n) => !riding.has(n) && !moving.includes(n) && !lengthwise(n))
+      .filter((n) => !riding.has(n) && !moving.includes(n) && !lengthwise(n) && canBear(n))
       .map((n) => ({ n, s: line.arc(mid(n)) }))
-      .filter(({ s }) => s >= rearEnd() - 1 && s <= rearEnd() + 105);
+      .filter(({ s }) => s >= rear - 1 && s <= rear + 105);
     under.sort((a, b) => a.s - b.s);
     return under.length >= 2 ? [under[0].n, under[under.length - 1].n] : null;
   };
@@ -310,6 +375,26 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
       now = { x: -dir.y, y: dir.x },
       then = { x: -Math.sin(r), y: Math.cos(r) };
     return mul(now, dot(sub(p, l.at), now) - dot(sub(p, through), then));
+  };
+  // while the short support holds the trusses (the front or rear one of the two outermost), they can only pivot on it: its
+  // wheel assemblies can't slide along its beam, so it stays centred under them. The line-up is a swing about its middle
+  // until they lie along the guideway (its direction halfway between the two), with nothing across. The support at the
+  // other end goes with the swing on the lifting jacks at that end (Mike), and is set down again, squared to the guideway
+  const pivotOnShort = async () => {
+    const pair = bearing();
+    if (!pair?.includes("S")) return false;
+    const other = pair[0] === "S" ? pair[1] : pair[0],
+      p = mid("S"),
+      want = deg(line.u((line.arc(mid(pair[0])) + line.arc(mid(pair[1]))) / 2)),
+      turn = small(want - deg(frame().dir)),
+      far = 110 * UNITS_PER_METRE;
+    if (m.unseen((Math.abs(turn) * Math.PI * far) / 180)) return true;
+    riding.set(other, other === pair[0] ? "rear" : "front");
+    await centreWheels(other);
+    await swingTrusses(p, turn, 1500);
+    riding.delete(other);
+    await squareUp(other);
+    return true;
   };
   const lineUp = async (toward) => {
     const aim = lineUpAim(rearEnd(), toward);
@@ -386,11 +471,27 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
   // small gap left by itself, and is squared to the guideway
   const landOnLine = async (n) => {
     const c = mid(n),
-      standing = Object.keys(sups).filter((k) => k !== n && sups[k].long && !riding.has(k) && !lengthwise(k));
-    const pivotName = standing.sort(
-      (a, b) => Math.hypot(...Object.values(sub(mid(b), c))) - Math.hypot(...Object.values(sub(mid(a), c))),
-    )[0];
-    if (pivotName) {
+      standing = Object.keys(sups).filter((k) => k !== n && sups[k].long && !riding.has(k) && !lengthwise(k)),
+      // with the short support involved, the swing never slides the trusses across it: setting it down, the swing is about
+      // the support at the far end from it; with it holding the trusses, about the short support
+      held = bearing([n]),
+      far = !held
+        ? null
+        : n === "S"
+          ? held.reduce((a, b) =>
+              Math.abs(line.arc(mid(b)) - line.arc(c)) > Math.abs(line.arc(mid(a)) - line.arc(c)) ? b : a,
+            )
+          : held.includes("S")
+            ? "S"
+            : null;
+    const pivotName =
+      far ??
+      standing.sort(
+        (a, b) => Math.hypot(...Object.values(sub(mid(b), c))) - Math.hypot(...Object.values(sub(mid(a), c))),
+      )[0];
+    // a support set down where it can't bear the trusses (on the concrete girders away from a hammerhead) only rests
+    // there: the trusses don't swing to bring it onto the middle line, it closes the gap itself
+    if (pivotName && canBear(n)) {
       const p = mid(pivotName),
         target = line.at(line.arc(c)),
         turn = small(deg(sub(target, p)) - deg(sub(c, p)));
@@ -444,13 +545,25 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
 
   // TEMP: where everything is, in metres along the middle line, for checking the steps against the model
   const layout = () => {
+    // TEMP: the short support's middle from the trusses' middle line (it must stay 0: it can't slide), and how far a long
+    // support's wheel assemblies are slid along its beam from centred (WHEEL_TRAVEL at the most), in metres
+    const off = (n) => {
+      if (riding.has(n) || lengthwise(n)) return "";
+      const l = m.trussLine(between(truss, svg)),
+        d = sub(mid(n), l.at),
+        along = dot(d, l.dir);
+      if (along < -2 * UNITS_PER_METRE || along > 106 * UNITS_PER_METRE) return "";
+      if (!sups[n].long) return ` off ${((d.x * l.dir.y - d.y * l.dir.x) / UNITS_PER_METRE).toFixed(2)}`;
+      const r = (longAngle(n) * Math.PI) / 180;
+      return ` wheels ${(dot(sub(wheelsMid(n), mid(n)), { x: Math.cos(r), y: Math.sin(r) }) / UNITS_PER_METRE).toFixed(2)}`;
+    };
     const facing = (n) => {
       const deck = gantry.querySelector(`:scope > [data-anchor="${sups[n].anchor}"] > .gantry-support-walkway`);
       return deck && dot(sub(centreIn(deck, svg), mid(n)), line.u(line.arc(mid(n)))) > 0 ? "W" : "E";
     };
     const sp = Object.keys(sups).map(
       (n) =>
-        `${n} ${line.arc(mid(n)).toFixed(1)}${lengthwise(n) ? " L" : ` x${facing(n)}`}${riding.has(n) ? " riding" : ""}`,
+        `${n} ${line.arc(mid(n)).toFixed(1)}${lengthwise(n) ? " L" : ` x${facing(n)}`}${riding.has(n) ? " riding" : ""}${off(n)}`,
     );
     return `${sp.join(", ")}, R ${rearEnd().toFixed(1)}, trolley ${line.arc(trolleyMid()).toFixed(1)}`;
   };
@@ -486,6 +599,7 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
     // across under them), leaving out the one being carried or picked up
     const moving = [step.who, step.pick?.who].filter(Boolean),
       pair = bearing(moving);
+    if (!pair) debugLog(`[gantry] FEWER THAN TWO SUPPORTS BEARING THE TRUSSES at walk ${i + 1}`); // TEMP
     if (pair) holders(m, sups[pair[0]].anchor, sups[pair[1]].anchor); // TEMP
     if (step.op === "trusses") {
       await driveTo(step.anchor);
@@ -501,8 +615,11 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
       }
       // the move across that the line-up afterwards would make goes into the slide, so the trusses drift over to the
       // guideway's middle line as they go instead of stepping across at the end
-      const toward = step.align !== false ? shortLanding(i) : null,
-        aim = step.align !== false && !step.then && !step.drop?.length && lineUpAim(step.R, toward),
+      // no drift across while the short support is the front or rear support holding the trusses (it can't slide)
+      const shortHolds = (rear) => !!bearing([], rear)?.includes("S"),
+        toward = step.align !== false ? shortLanding(i) : null,
+        aim =
+          step.align !== false && !step.then && !step.drop?.length && !shortHolds(step.R) && lineUpAim(step.R, toward),
         side = aim ? acrossBeforeSwing(aim) : { x: 0, y: 0 };
       await slideTrusses(add(mul(dir, first), side), 3500 * Math.min(1, Math.abs(first / total) + 0.15));
       if (step.then && Math.abs(total - first) > 0.5) {
@@ -516,10 +633,21 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
       }
       // lined up again on their two main supports, unless the step says not to (the loop does, when the short support
       // stands at the back or the front, so it never holds the trusses during a swing)
-      if (step.align !== false) await lineUp(toward);
+      if (step.align !== false && !(await pivotOnShort())) await lineUp(toward);
+      if (bearing().includes?.("S")) {
+        const l = m.trussLine(between(truss, svg)),
+          d = sub(mid("S"), l.at),
+          across = (d.x * l.dir.y - d.y * l.dir.x) / UNITS_PER_METRE;
+        if (Math.abs(across) > SHORT_TRAVEL + 0.05)
+          debugLog(
+            `[gantry] SHORT SUPPORT PAST ITS LIMIT: ${across.toFixed(2)} m off the trusses' middle line (±${SHORT_TRAVEL})`,
+          ); // TEMP
+      }
       await pause(500);
     } else if (step.op === "carry") {
       await driveTo(step.who);
+      // keepWheels: its wheel assemblies stay where they are on its beam, before the carry and after it (from then on too)
+      if (step.keepWheels) wheelsCentred.add(step.who);
       await centreWheels(step.who);
       if (step.turnFirst) await turnTo(step.who, "L");
       // a long support lands on the girders' middle line (its wheel assemblies then slide to under the trusses), and so does
@@ -538,7 +666,7 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
       if (step.turnLast) await turnTo(step.who, "x", 2000, step.deck);
       else if (!lengthwise(step.who)) await squareUp(step.who);
       // set down under the trusses: its wheel assemblies slide along its beam to under them
-      if (!lengthwise(step.who))
+      if (!lengthwise(step.who) && !step.keepWheels)
         await Promise.all(wheelsFollow(m.trussLine(between(truss, svg)), rearEnd(), 800, step.who));
       if (!sups[step.who].long && !lengthwise(step.who)) await ontoShort(step.who);
       await pause(500);
@@ -568,6 +696,9 @@ export async function playSteps(m, steps, last, { halfway = false, done = 0, pos
   // moves on the screen, and the normal move's steps measure the pieces where they are. Its own snap at the end puts them in
   // placeGantry()'s layout as usual
   if (pose) return false;
+  // the pose MapView asks for when the run ends (poseGantry()) leaves it there; Reset clears the mark (stopGantry())
+  if (stay) gantry.dataset.stayed = "true";
+  if (stay) return false;
   debugLog("[gantry] walk: snap"); // TEMP
   const settled = [...gantry.querySelectorAll("*")]
     .filter((el) => el.getAnimations().length)

@@ -52,7 +52,9 @@ export function poseGantry(svg) {
   const gantry = svg?.querySelector("#clayton-clipper");
   // an animation that starts on the span (startFrom()) is shown where the gantry reaches it (walkStartAt)
   const at = gantry?.dataset.start ? walkStartAt : walkPartWay;
-  if (!gantry || !gantry.getBoundingClientRect().width || !at(+gantry.dataset.span)) return posing;
+  // a walk that stopped part way (gantry.dataset.stayed, playSteps()'s stay) stays where it stopped
+  if (!gantry || gantry.dataset.stayed || !gantry.getBoundingClientRect().width || !at(+gantry.dataset.span))
+    return posing;
   // the stop, the view and the new span (+1, −1) can each ask within a frame: only the last one waiting is played
   const ask = ++poses;
   posing = posing.then(() => ask === poses && startWalk(svg, { pose: true })).catch(() => {});
@@ -214,6 +216,7 @@ export async function startFrom(svg, n, { pose = true } = {}) {
   gantry.dataset.span = n;
   gantry.dataset.start = "true";
   delete gantry.dataset.halfway;
+  delete gantry.dataset.stayed;
   gantryProgress(svg, false);
   placeGantry(svg);
   if (pose) await poseGantry(svg);
@@ -246,6 +249,7 @@ export function stopGantry(svg) {
   }
   delete gantry.dataset.halfway;
   delete gantry.dataset.start;
+  delete gantry.dataset.stayed;
   placeGantry(svg);
   // on a span part way through a walk, back where the walk has it (a frame later, once a view or layer change shows)
   requestAnimationFrame(() => poseGantry(svg));

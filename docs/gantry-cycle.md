@@ -31,6 +31,9 @@ Each stage starts when the one before it ends. The **marker** is what can be see
 
 Then stage 6: the gantry launches.
 
+At span 42, in front of the double girders, the order was different: the rear lifting jacks moved the rear support
+first. See `docs/double-girder/the-walk.md`.
+
 ## For the velocity
 
 The Leash Log tags each entry in `gantry-cycles.yaml`, by time stamp, with the one step the gantry had reached by then (`stage:`):
