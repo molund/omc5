@@ -1,6 +1,6 @@
 # Clayton Clipper status. The site reads it (src/lib/status.js); running the deploy workflow by hand or through the API updates
 # it (see .github/workflows/deploy.yml). Times are BC time (UTC−7), rounded to the nearest quarter hour.
-updated: 2026-11-28T21:45-07:00
+updated: 2026-11-30T07:45-07:00
 # the span the gantry is working on (Clayton Clipper span numbers, 3-104)
 span: 43
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
@@ -8,9 +8,9 @@ hung: false
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "The signs along Fraser Highway have me wondering whether they're behind schedule—or TI Corp.'s posted schedule was wrong."
-card-text-until: 2026-11-28
-card-text-from: construction-update-for-saturday-nov-28-2026-2
+card-text: "More than a century ago, trains ran through this spot. Now the tracks are coming back, this time up on an elevated guideway."
+card-text-until: 2026-11-30
+card-text-from: the-clipper-crosses-the-old-new-westminster-southern-railway
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
 # Leash Log on every push
 spans-per-week: 1.52
@@ -32,6 +32,17 @@ spans-per-week: 1.52
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
+  - 2026-11-30T07:45-07:00: "The Clayton Clipper crosses the old New Westminster Southern Railway"
+    summary: "More than a century ago, trains ran through this spot. Now the tracks are coming back, this time up on an elevated guideway."
+    photo:
+      file: 2026-11-30-clayton-clipper-over-new-westminster-southern-railway.jpg
+      caption: "The Clayton Clipper over spans 44 to 46. The black line with cross-ties shows the historic New Westminster Southern Railway, crossing the guideway between spans 44 and 45. Tracks then, tracks again soon."
+    block:
+      - "The Clayton Clipper is sitting right over a piece of local history this morning. Its trusses now run across the former route of the New Westminster Southern Railway, which connected New Westminster to the American railroads, running from Brownsville (now Bridgeview) to the border at Blaine."
+      - "The railway goes back to 1888. In March that year, Surrey council set aside the surveyed route for the rails, the company was incorporated in May, and survey crews worked the line that August and September."
+      - "Getting from the Fraser River to the Pacific border crossing wasn't simple. The route had to cross the Serpentine, Nicomekl and Little Campbell floodplains while avoiding the big hills on either side of them. Some stretches followed the Dominion Land Survey grid, like the section along 176 St. Others zigzagged and stayed on the hillsides to keep out of the swamps."
+      - "The old line hasn't completely disappeared. Harvie Road sits right on top of it. The odd shape of the SFMSF property is probably left over from the old railway right-of-way as well."
+      - "Want the full story? “opposite the city” has a great write-up on the [New Westminster Southern Railway survey](https://oppositethecity.wordpress.com/2014/02/12/new-westminster-southern-railway-survey/), including a Google Maps link that traces the whole route."
   - 2026-11-28T21:45-07:00: "Clayton Clipper construction update for Saturday, Nov. 28, 2026"
     summary: "The signs along Fraser Highway have me wondering whether they're behind schedule—or TI Corp.'s posted schedule was wrong."
     block:
