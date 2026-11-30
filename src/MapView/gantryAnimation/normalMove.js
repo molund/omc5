@@ -2,7 +2,7 @@
 // by one, the trusses going back for the front support, and the trusses sliding forward onto the next span.
 
 import { gantryMoves, placeGantry, placesOn, stackSupports } from "../../lib/placeGantry.js";
-import { acSwap, cAcross, isDoubleGirder, nextSpan, prevSpan, standIn } from "../../lib/doubleGirder.js";
+import { STAND_IN, acSwap, cAcross, isDoubleGirder, nextSpan, prevSpan, standIn } from "../../lib/doubleGirder.js";
 import { gantryProgress, markReached } from "../gantryProgress.js";
 import { SPEED, pause, setFilling } from "./clock.js";
 import { between, screen, halfLength, centreIn, reachIn } from "./measure.js";
@@ -715,11 +715,44 @@ async function step17TrussesToHalfway(m) {
 async function step18TrolleyToThirdSupport(m) {
   debugLog("[gantry] step 18: TrolleyToThirdSupport"); // TEMP
   markStep(m.S, 18);
-  const { trolleyAt, thirdAt, moveTrolley, trusses, third } = m;
+  const { gantry, truss, trolley, ahead, trussMiddleY, PICKUP, trolleyAt, thirdAt, moveTrolley, trusses, third } = m;
+  // where the third support is in the truss frame now: where it started plus its slide (third.at), less the trusses' slide
+  const thirdY = () => thirdAt.y + third.at - trusses.at;
+  // THE TROLLEY'S REACH at the trusses' rear end: it may come no closer to the rear blue tips than half a tip's length
+  // (TIP_GAP_SHARE, as in step 24). Where the third support stands further back than that (Mike: on the steel double
+  // girders the rear lifting jacks didn't reach it in step 14), the rear lifting jacks bring it forward first, part way
+  // (only on the move from span 44, the first onto the stand-in spans, where the walk's hand-off leaves it far back):
+  // the trusses slide until the jacks are over it, carry it forward until it will be within the trolley's reach, set it
+  // down, and slide back to where step 17 left them. The trolley stays still over the fourth support throughout, as in
+  // step 17.
+  const TIP_GAP_SHARE = 0.5;
+  const tipReaches = [...gantry.querySelectorAll(".clipper-tip")].map((t) => reachIn(t, truss)),
+    tipLength = tipReaches[0].hi - tipReaches[0].lo,
+    rearTips = tipReaches.filter((r) => ahead * (r.lo + r.hi) < ahead * 2 * trussMiddleY),
+    tipInner = ahead > 0 ? Math.max(...rearTips.map((r) => r.hi)) : Math.min(...rearTips.map((r) => r.lo)),
+    trolleyHalf = (reachIn(trolley, truss).hi - reachIn(trolley, truss).lo) / 2,
+    // the furthest back the trolley's middle may come, and where the rear lifting jacks are (PICKUP past the rear tip's
+    // middle, outwards, as in step 13)
+    reachLimit = tipInner + ahead * (trolleyHalf + Math.round(tipLength * TIP_GAP_SHARE)),
+    rearTipMiddle = rearTips.map((r) => (r.lo + r.hi) / 2).reduce((a, b) => (ahead * b < ahead * a ? b : a)),
+    jacksY = rearTipMiddle + ahead * PICKUP;
+  if (m.S === STAND_IN.from && ahead * (thirdY() - reachLimit) < 0) {
+    const slide = async (d, ms, ride = false) => {
+      await Promise.all([trusses.by(d, ms), moveTrolley(m.trolleyY - d, ms), ...(ride ? [third.by(d, ms)] : [])]);
+      await pause(500);
+    };
+    // the jacks over it; then forward with it until it stands a truss unit inside the trolley's reach once the trusses
+    // are back where they were; then back
+    const toJacks = thirdY() - jacksY,
+      lift = reachLimit + ahead * 1 - thirdY();
+    await slide(toJacks, 2500);
+    await slide(lift, 2500, true);
+    await slide(-(toJacks + lift), 2500);
+  }
   // 18. the trolley slides back to stop over the third support, now the one at the rear. The third support is where it
   // started plus its slide (third.at); the trolley's own offset is measured inside the trusses, which have moved
   // (trusses.at), so that is taken off.
-  await moveTrolley(thirdAt.y + third.at - trolleyAt.y - trusses.at, 3000);
+  await moveTrolley(thirdY() - trolleyAt.y, 3000);
   await pause(500);
 }
 
