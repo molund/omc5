@@ -6199,7 +6199,11 @@
     <g id="nw-filled"></g>
   </g>
   <g id="nw-hammer-b">
-    <!-- exact copy of the existing hammer at the west end of the Hwy 15 steel spans (CC 47), drawn on top of wide span 48 -->
+    <!-- exact copy of the existing hammer at the west end of the Hwy 15 steel spans (CC 47), drawn on top of wide span 48;
+         only its span 48 half (clipped), so the span 47 steel girders still lie over the other half, as on every other hammer -->
+    <clipPath id="nw-hammer-b-span48-half">
+      <rect x="305.19" y="2501.75" width="21.43" height="5" />
+    </clipPath>
     <rect
       class="g cc"
       x="305.19"
@@ -6207,6 +6211,7 @@
       width="21.43"
       height="10"
       rx="2"
+      clip-path="url(#nw-hammer-b-span48-half)"
       transform="matrix(-0.620704 0.920232 -0.920232 -0.620704 2397.600031 1060.140015)"
     />
     <circle
@@ -6215,6 +6220,7 @@
       cy="2501.75"
       r="2.5"
       fill="#D7D7D7"
+      clip-path="url(#nw-hammer-b-span48-half)"
       transform="matrix(-0.620704 0.920232 -0.920232 -0.620704 2397.600031 1060.140015)"
     />
   </g>
