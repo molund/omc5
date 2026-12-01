@@ -53,6 +53,8 @@ notes:
           summary: "They sent out [another notice](https://surreylangleyskytrain.gov.bc.ca/app/uploads/sites/938/2026/12/SLS-20261201-Traffic-Update-at-Fraser-Highway-and-Highway-15.pdf) today. It still doesn’t match the signs, but the night work supposedly starts tonight now."
       - 2026-12-01T16:45-07:00:
           summary: "It should show up on the [DriveBC cameras](https://www.drivebc.ca/?pan=-122.734876%2C49.13704722812193&zoom=14.877416069685543&camIndex=1&type=camera&id=93)."
+          block:
+            - "The sign actually was updated today: Dec. 1–Dec. 8, 8 p.m. to 6 a.m."
   - 2026-11-30T07:45-07:00: "The Clayton Clipper crosses the old New Westminster Southern Railway"
     summary: "More than a century ago, trains ran through this spot. Now the tracks are coming back, this time up on an elevated guideway."
     photo:
