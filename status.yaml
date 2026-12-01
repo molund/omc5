@@ -32,8 +32,9 @@ spans-per-week: 2.40
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
-  - 2026-12-01T09:30-07:00: "The Clayton Clipper waits at the edge of the steel"
-    summary: "The Clayton Clipper has reached the steel girders over Highway 15 (176 St) and stopped, just short of the right-turn lane from northbound Highway 15 to eastbound Fraser Highway. It's sitting still today. Is it waiting for the night shifts that start Wednesday?"
+  - 2026-12-01T09:30-07:00: "The Clayton Clipper waits at the edge of the steel girders"
+    slug: the-clipper-waits-at-the-edge-of-the-steel
+    summary: "The Clayton Clipper has reached the steel girders over Hwy 15 and stopped, just short of the right-turn lane from northbound Hwy 15 to eastbound Fraser Hwy. It's sitting still today. Is it waiting for the night shifts that start Wednesday?"
     photo:
       file: 2026-12-01-clayton-clipper-at-the-end-of-the-steel-girders.jpg
       caption: "The Clayton Clipper stopped at the end of the steel girders, just short of the right-turn lane from northbound Highway 15 to eastbound Fraser Highway."
