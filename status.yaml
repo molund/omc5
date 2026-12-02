@@ -8,7 +8,7 @@ hung: false
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "Clayton Clipper is finally crossing Highway 15."
+card-text: "The Clayton Clipper is finally crossing Highway 15. Or at least one of the right-turn lanes."
 card-text-until: 2026-12-01
 card-text-from: the-clipper-starts-crossing-highway-15
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
@@ -33,7 +33,7 @@ spans-per-week: 2.40
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
   - 2026-12-01T21:45-07:00: "The Clayton Clipper starts crossing Highway 15"
-    summary: "Clayton Clipper is finally crossing Highway 15."
+    summary: "The Clayton Clipper is finally crossing Highway 15. Or at least one of the right-turn lanes."
     photo:
       file: 2026-12-01-photo.jpg
       caption: "The Clayton Clipper on the first night of the crossing."
