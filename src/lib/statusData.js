@@ -84,7 +84,12 @@ export function datasetJsonLd(data) {
     license: LICENSE,
     ...(data.updated ? { dateModified: data.updated } : {}),
     creator: { "@type": "Person", name: "Mike" },
-    spatialCoverage: "Surrey, British Columbia: Hillcrest to Bakerview",
+    // the route's bounding box (south west north east), from the map data's GeoJSON, rounded outward
+    spatialCoverage: {
+      "@type": "Place",
+      name: "Surrey, British Columbia: Hillcrest to Bakerview",
+      geo: { "@type": "GeoShape", box: "49.128 -122.764 49.152 -122.712" },
+    },
     keywords: ["Surrey Langley SkyTrain", "Clayton Clipper", "guideway", "gantry", "construction progress"],
     variableMeasured: [
       ...(data.span.current == null
