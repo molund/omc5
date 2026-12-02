@@ -137,7 +137,7 @@ export function summarySentence(data) {
   if (data.span.shownOnCard == null) return "";
   const m = data.updated?.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
   const when = m
-    ? `As of ${+m[4] % 12 || 12}:${m[5]} ${+m[4] < 12 ? "a.m." : "p.m."} on ${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]} (BC time), the`
+    ? `As of ${+m[4] % 12 || 12}:${m[5]} ${+m[4] < 12 ? "AM" : "PM"} on ${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]} (BC time), the`
     : "The";
   const pace = data.velocity ? `, at about ${data.velocity.spansPerWeek} spans a week` : "";
   return `${when} Clayton Clipper is on span ${data.span.shownOnCard} of ${data.span.total}, ${Math.round(data.span.percentOfRoute)}% of the route${pace}.`;

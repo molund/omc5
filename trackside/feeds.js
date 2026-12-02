@@ -12,7 +12,7 @@ export const escape = (s) =>
 /** An address in full; one on this site is relative to Trackside, where the text was written. */
 const full = (href) => new URL(href, `${SITE}trackside/`).href;
 
-/** An update's title, or its date for a status update without one, as Trackside's headings show it ("Nov 20, 2026 at 9:00 a.m."). */
+/** An update's title, or its date for a status update without one, as Trackside's headings show it ("Nov 20, 2026 at 9:00 AM"). */
 export function titleOf(n) {
   if (n.title) return n.title;
   const [time, date] = asOf(n.time).split(" on ");

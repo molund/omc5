@@ -17,14 +17,14 @@
   const MAP = import.meta.env.BASE_URL;
   const TRACKSIDE = `${MAP}trackside/`;
 
-  // a heading's date first: "Oct 31, 2026 at 9:30 a.m."
+  // a heading's date first: "Oct 31, 2026 at 9:30 AM"
   const heading = (t) => {
     const [time, date] = asOf(t).split(" on ");
     return `${date} at ${time}`;
   };
   // just the date, "Nov 1, 2026", shown under a post's title
   const dateOnly = (t) => asOf(t).split(" on ")[1];
-  // just the time, " at 9:30 a.m.", which a status update's gold date line drops when it won't fit on one line; the
+  // just the time, " at 9:30 AM", which a status update's gold date line drops when it won't fit on one line; the
   // leading space isn't drawn (the line's gap spaces it), but keeps the date and time apart for screen readers and copying
   const timeOnly = (t) => ` at ${asOf(t).split(" on ")[0]}`;
   // what an update's heading says: a post's title, or a status update's date and time

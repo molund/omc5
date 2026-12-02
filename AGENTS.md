@@ -130,4 +130,4 @@ Svelte 5 + Vite site, deployed to GitHub Pages (https://clayton-clipper.olund.ca
   (the map labels stay "Fraser Hwy (1A)").
 - SkyTrain: always "SkyTrain", never "Skytrain".
 - Stations: the official names ("Green Timbers Station", "Hillcrest-184 Street Station").
-- Times: "a.m." and "p.m.", BC time; posts show the date only.
+- Times: "AM" and "PM", BC time; posts show the date only.
