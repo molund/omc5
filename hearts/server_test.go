@@ -1,0 +1,288 @@
+package main
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/netip"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	altcha "github.com/altcha-org/altcha-lib-go"
+)
+
+const (
+	sitemap = `<urlset><url><loc>https://x/trackside/</loc></url><url><loc>https://x/trackside/page/2/</loc></url>
+<url><loc>https://x/trackside/span-50/</loc></url><url><loc>https://x/trackside/span-51/</loc></url></urlset>`
+	datacenters = "203.0.113.0/24\n198.51.100.0/24\n"
+	relays      = "198.51.100.64/27,CA,CA-BC,Vancouver,\n"
+	home        = "192.0.2.10"
+	client1     = "client-aaaaaaaaaaaaaaaa"
+	client2     = "client-bbbbbbbbbbbbbbbb"
+)
+
+type harness struct {
+	t   *testing.T
+	s   *server
+	h   http.Handler
+	now time.Time
+}
+
+func newHarness(t *testing.T) *harness {
+	st, err := openStore(filepath.Join(t.TempDir(), "hearts.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := config{
+		hmacKey: strings.Repeat("k", 64), sitemapURL: "sitemap", datacenterURL: "dc", relayURL: "relay",
+		origins: []string{"https://clayton-clipper.olund.ca"},
+		trusted: []netip.Prefix{netip.MustParsePrefix("172.16.0.0/12")},
+	}
+	// the real time: ALTCHA checks a challenge's expiry against the real clock too
+	h := &harness{t: t, now: time.Now()}
+	s := newServer(cfg, st)
+	s.now = func() time.Time { return h.now }
+	s.fetch = func(url string) (io.ReadCloser, error) {
+		return io.NopCloser(strings.NewReader(map[string]string{"sitemap": sitemap, "dc": datacenters, "relay": relays}[url])), nil
+	}
+	if err := s.refreshSlugs(); err != nil {
+		t.Fatal(err)
+	}
+	s.refreshNetworks()
+	h.s, h.h = s, s.routes()
+	return h
+}
+
+// do sends a request as if through Caddy, from the reader's IP.
+func (h *harness) do(method, path, ip string, body any) (int, map[string]any) {
+	var r io.Reader
+	if body != nil {
+		b, _ := json.Marshal(body)
+		r = strings.NewReader(string(b))
+	}
+	req := httptest.NewRequest(method, path, r)
+	req.RemoteAddr = "172.18.0.2:5555"
+	req.Header.Set("X-Forwarded-For", ip)
+	w := httptest.NewRecorder()
+	h.h.ServeHTTP(w, req)
+	var out map[string]any
+	json.Unmarshal(w.Body.Bytes(), &out)
+	return w.Code, out
+}
+
+// solved fetches a challenge and solves it, as the browser does.
+func (h *harness) solved(slug, client, ip string) string {
+	code, ch := h.do("GET", "/challenge?slug="+slug+"&client="+client, ip, nil)
+	if code != 200 {
+		h.t.Fatalf("challenge: %d %v", code, ch)
+	}
+	sol, err := altcha.SolveChallenge(ch["challenge"].(string), ch["salt"].(string), altcha.SHA256, int(ch["maxNumber"].(float64)), 0, nil)
+	if err != nil || sol == nil {
+		h.t.Fatalf("solve: %v", err)
+	}
+	b, _ := json.Marshal(altcha.Payload{
+		Algorithm: ch["algorithm"].(string), Challenge: ch["challenge"].(string), Number: int64(sol.Number),
+		Salt: ch["salt"].(string), Signature: ch["signature"].(string),
+	})
+	return base64.StdEncoding.EncodeToString(b)
+}
+
+func (h *harness) heart(method, slug, client, ip string) (int, map[string]any) {
+	return h.do(method, "/"+slug, ip, map[string]string{"client": client, "altcha": h.solved(slug, client, ip)})
+}
+
+func TestHeartAndUnheart(t *testing.T) {
+	h := newHarness(t)
+	if code, out := h.heart("PUT", "span-50", client1, home); code != 200 || out["count"] != 1.0 || out["mine"] != true {
+		t.Fatalf("heart: %d %v", code, out)
+	}
+	// hearting again changes nothing
+	if code, out := h.heart("PUT", "span-50", client1, home); code != 200 || out["count"] != 1.0 {
+		t.Fatalf("heart again: %d %v", code, out)
+	}
+	h.heart("PUT", "span-50", client2, home)
+	code, out := h.do("POST", "/counts", home, map[string]any{"slugs": []string{"span-50", "span-51"}, "client": client1})
+	if code != 200 || out["counts"].(map[string]any)["span-50"] != 2.0 || len(out["mine"].([]any)) != 1 {
+		t.Fatalf("counts: %d %v", code, out)
+	}
+	if code, out := h.heart("DELETE", "span-50", client1, home); code != 200 || out["count"] != 1.0 || out["mine"] != false {
+		t.Fatalf("unheart: %d %v", code, out)
+	}
+	if code, out := h.heart("DELETE", "span-50", client1, home); code != 200 || out["count"] != 1.0 {
+		t.Fatalf("unheart again: %d %v", code, out)
+	}
+}
+
+func TestBadInput(t *testing.T) {
+	h := newHarness(t)
+	if code, _ := h.do("GET", "/challenge?slug=span-99&client="+client1, home, nil); code != 404 {
+		t.Errorf("unknown update: %d", code)
+	}
+	if code, _ := h.do("GET", "/challenge?slug=page&client="+client1, home, nil); code != 404 {
+		t.Errorf("a page of updates isn't an update: %d", code)
+	}
+	if code, _ := h.do("GET", "/challenge?slug=span-50&client=short", home, nil); code != 400 {
+		t.Errorf("bad client: %d", code)
+	}
+	if code, _ := h.do("GET", "/challenge?slug=Span_50&client="+client1, home, nil); code != 400 {
+		t.Errorf("bad slug: %d", code)
+	}
+}
+
+func TestProofOfWork(t *testing.T) {
+	h := newHarness(t)
+	put := func(payload string) int {
+		code, _ := h.do("PUT", "/span-50", home, map[string]string{"client": client1, "altcha": payload})
+		return code
+	}
+	if c := put(""); c != 403 {
+		t.Errorf("missing: %d", c)
+	}
+	if c := put("bm90IGEgcGF5bG9hZA=="); c != 403 {
+		t.Errorf("garbage: %d", c)
+	}
+	// a wrong number
+	p := h.solved("span-50", client1, home)
+	b, _ := base64.StdEncoding.DecodeString(p)
+	var pl altcha.Payload
+	json.Unmarshal(b, &pl)
+	pl.Number++
+	b, _ = json.Marshal(pl)
+	if c := put(base64.StdEncoding.EncodeToString(b)); c != 403 {
+		t.Errorf("wrong number: %d", c)
+	}
+	// solved for another update, or another browser
+	if c := put(h.solved("span-51", client1, home)); c != 403 {
+		t.Errorf("other update: %d", c)
+	}
+	if c := put(h.solved("span-50", client2, home)); c != 403 {
+		t.Errorf("other browser: %d", c)
+	}
+	// expired
+	p = h.solved("span-50", client1, home)
+	h.now = h.now.Add(challengeLife + time.Second)
+	if c := put(p); c != 403 {
+		t.Errorf("expired: %d", c)
+	}
+	// good once, then reused
+	p = h.solved("span-50", client1, home)
+	if c := put(p); c != 200 {
+		t.Errorf("good: %d", c)
+	}
+	if c := put(p); c != 403 {
+		t.Errorf("reused: %d", c)
+	}
+}
+
+func TestDifficultyRises(t *testing.T) {
+	h := newHarness(t)
+	work := func() float64 {
+		_, ch := h.do("GET", "/challenge?slug=span-50&client="+client1, home, nil)
+		return ch["maxNumber"].(float64)
+	}
+	if w := work(); w != baseWork {
+		t.Fatalf("base: %v", w)
+	}
+	for i := 0; i < stepEvery; i++ {
+		h.heart("PUT", "span-50", client1, home)
+		h.now = h.now.Add(3 * time.Second)
+	}
+	if w := work(); w != baseWork*10 {
+		t.Fatalf("after %d: %v", stepEvery, w)
+	}
+	for i := 0; i < 1000; i++ {
+		h.s.record(h.s.ipHash(netip.MustParseAddr(home)))
+	}
+	h.now = h.now.Add(2 * time.Minute)
+	if w := work(); w != maxWork {
+		t.Fatalf("capped: %v", w)
+	}
+	// an hour later it's back to the base
+	h.now = h.now.Add(time.Hour)
+	if w := work(); w != baseWork {
+		t.Fatalf("an hour later: %v", w)
+	}
+}
+
+func TestRateLimits(t *testing.T) {
+	h := newHarness(t)
+	ip := netip.MustParseAddr(home)
+	for i := 0; i < perMinute; i++ {
+		h.s.record(h.s.ipHash(ip))
+	}
+	if code, _ := h.do("GET", "/challenge?slug=span-50&client="+client1, home, nil); code != 429 {
+		t.Errorf("per minute: %d", code)
+	}
+	h.now = h.now.Add(2 * time.Minute)
+	// five browsers from one IP can heart an update; the sixth can't, but can still heart another
+	for i := 0; i < clientsPerIP; i++ {
+		if code, out := h.heart("PUT", "span-51", "client-"+strings.Repeat(string(rune('c'+i)), 16), home); code != 200 {
+			t.Fatalf("browser %d: %d %v", i, code, out)
+		}
+	}
+	if code, _ := h.heart("PUT", "span-51", client1, home); code != 429 {
+		t.Errorf("sixth browser: %d", code)
+	}
+	if code, _ := h.heart("PUT", "span-50", client1, home); code != 200 {
+		t.Errorf("another update: %d", code)
+	}
+}
+
+func TestNetworks(t *testing.T) {
+	h := newHarness(t)
+	if code, out := h.do("GET", "/challenge?slug=span-50&client="+client1, "203.0.113.7", nil); code != 403 ||
+		out["error"] != "Hearts can't be added from this network" {
+		t.Errorf("data centre: %d %v", code, out)
+	}
+	if code, _ := h.do("PUT", "/span-50", "203.0.113.7", map[string]string{"client": client1}); code != 403 {
+		t.Errorf("data centre heart: %d", code)
+	}
+	// Private Relay inside a data-centre range is allowed
+	if code, _ := h.heart("PUT", "span-50", client1, "198.51.100.70"); code != 200 {
+		t.Errorf("Private Relay: %d", code)
+	}
+	// reading the counts is never blocked
+	if code, _ := h.do("POST", "/counts", "203.0.113.7", map[string]any{"slugs": []string{"span-50"}}); code != 200 {
+		t.Errorf("counts from a data centre: %d", code)
+	}
+	// X-Forwarded-For is only believed from the proxy
+	req := httptest.NewRequest("GET", "/", nil)
+	req.RemoteAddr = "192.0.2.99:1"
+	req.Header.Set("X-Forwarded-For", "198.51.100.70")
+	if ip := h.s.clientIP(req); ip.String() != "192.0.2.99" {
+		t.Errorf("spoofed X-Forwarded-For believed: %v", ip)
+	}
+}
+
+func TestRanges(t *testing.T) {
+	s := parseRanges(strings.NewReader("10.0.0.0/24\n10.0.1.0/24\n# note\n2001:db8::/32\n10.0.0.5\nnonsense\n"))
+	if s.len() != 1 {
+		t.Errorf("merged into %d ranges", s.len())
+	}
+	for ip, want := range map[string]bool{"10.0.0.0": true, "10.0.1.255": true, "10.0.2.0": false, "9.255.255.255": false, "::ffff:10.0.0.9": true, "2001:db8::1": false} {
+		if got := s.contains(netip.MustParseAddr(ip)); got != want {
+			t.Errorf("%s: %v", ip, got)
+		}
+	}
+}
+
+func TestCORS(t *testing.T) {
+	h := newHarness(t)
+	req := httptest.NewRequest("OPTIONS", "/span-50", nil)
+	req.Header.Set("Origin", "https://clayton-clipper.olund.ca")
+	w := httptest.NewRecorder()
+	h.h.ServeHTTP(w, req)
+	if w.Code != 204 || w.Header().Get("Access-Control-Allow-Origin") != "https://clayton-clipper.olund.ca" {
+		t.Errorf("preflight: %d %v", w.Code, w.Header())
+	}
+	req.Header.Set("Origin", "https://evil.example")
+	w = httptest.NewRecorder()
+	h.h.ServeHTTP(w, req)
+	if w.Header().Get("Access-Control-Allow-Origin") != "" {
+		t.Errorf("other origin allowed")
+	}
+}
