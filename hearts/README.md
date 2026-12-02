@@ -7,6 +7,10 @@ https://comments.olund.ca/hearts/ (see `remark42/compose.yaml` and `remark42/Cad
 Anyone can heart, without signing in: the browser keeps a random id of its own (`localStorage`), and one heart counts per
 update per id.
 
+It counts views too: an update read in a browser, once per id, when it has been on screen for a moment (Trackside
+decides that; see `markSeen` in `src/lib/hearts.js`). Only browsers that ask for them see the counts
+(`localStorage.setItem("hearts-views", "true")` in the console on the site) until `PUBLIC_VIEWS=true`.
+
 ## API
 
 Kept small, because the VM's free tier counts what it sends out (1 GB a month), not what it receives:
@@ -14,16 +18,16 @@ Kept small, because the VM's free tier counts what it sends out (1 GB a month), 
 - Every call is a `GET`, or a `POST` with a `text/plain` body (JSON inside), so the browser sends it with no CORS
   preflight (`OPTIONS`) first.
 - Answers leave out what the page already knows: the slugs it asked about, and what it asked for.
-- Names stay readable (`counts`, `heart`, ALTCHA's own `salt`, `number`, `signature`).
+- Names stay readable (`hearts`, `hearted`, `views`, `heart`, ALTCHA's own `salt`, `number`, `signature`).
 
 Caddy strips `/hearts`, so these are the service's own paths. Sizes are the bodies, for a page of 10 updates.
 
-**The hearts on a page of updates**, one call per page (up to 50 slugs). `counts` is in the order of `slugs`, and `mine`
-lists the positions in `slugs` that this browser has hearted:
+**The hearts on a page of updates**, one call per page (up to 50 slugs). `hearts` is in the order of `slugs`, and
+`hearted` lists the positions in `slugs` that this browser has hearted:
 
 ```
 POST /counts        {"slugs":["the-clipper-starts-crossing-highway-15","the-clipper-waits-at-the-edge-of-the-steel",...],"client":"3f9c2a1e-..."}
-                 ←  {"counts":[12,4,0,0,7,1,0,3,0,2],"mine":[0,4]}                                   ~50 bytes
+                 ←  {"hearts":[12,4,0,0,7,1,0,3,0,2],"hearted":[0,4]}                                ~50 bytes
 ```
 
 **A challenge**, fetched when the heart is tapped. ALTCHA's own names, handed to the solver as they are; it's always
@@ -48,6 +52,22 @@ POST /the-clipper-starts-crossing-highway-15
 ```
 
 Doing either twice changes nothing.
+
+**The views on a page of updates**, in the same call, when the browser asks for them (`"views":true`) or they're public
+(`PUBLIC_VIEWS`). Otherwise the answer has no `views`, so hidden views cost no egress:
+
+```
+POST /counts        {"slugs":[...],"client":"3f9c2a1e-...","views":true}
+                 ←  {"hearts":[12,4,0,0,7,1,0,3,0,2],"hearted":[0,4],"views":[85,40,22,...]}             ~80 bytes
+```
+
+**Updates read**, sent by the page with `sendBeacon` (only updates it hasn't sent before). The answer is always an empty
+`204`, the least the VM can send, whether or not the views were counted, so a bot learns nothing from it:
+
+```
+POST /seen          {"slugs":["the-clipper-starts-crossing-highway-15",...],"client":"3f9c2a1e-..."}
+                 ←  204                                                                                0 bytes
+```
 
 **Errors** come back as a sentence for the reader, with the status (400, 403, 404, 429, 500):
 
@@ -75,9 +95,13 @@ them cost more and more, and keep out the cloud servers that bots run on.
 
 Reading the counts is never blocked.
 
+A view isn't worth a proof of work, so views are kept honest more loosely: one per browser per update, none from data
+centres or slugs that aren't on Trackside, and at most 5 browsers from one IP for one update in a day. `/seen` doesn't add
+to the activity that raises the hearts' proof of work.
+
 ## Privacy
 
-The IP is kept only as a hash, with a salt that changes every day (UTC), so a hash can't be matched across days. The hash is
+The same for hearts and views: the IP is kept only as a hash, with a salt that changes every day (UTC), so a hash can't be matched across days. The hash is
 blanked after 30 days. Nothing else about the reader is stored.
 
 ## Settings (environment)
@@ -86,6 +110,8 @@ blanked after 30 days. Nothing else about the reader is stored.
   which stays off GitHub.
 - `DATA_DIR` (`/data`), `ADDR` (`:8080`).
 - `ALLOW_ORIGINS` (`https://clayton-clipper.olund.ca,http://localhost:5173`): the sites that may call it.
+- `PUBLIC_VIEWS` (`false`): `true` sends the views to every reader, not only to browsers that ask for them. In
+  `remark42/hearts.env`; `docker compose up -d hearts` after changing it.
 - `TRUSTED_PROXIES` (the private ranges): whose `X-Forwarded-For` to believe, so Caddy's.
 - `SITEMAP_URL`, `DATACENTER_URL`, `RELAY_URL`: the lists above.
 

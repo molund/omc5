@@ -48,6 +48,7 @@ type config struct {
 	relayURL      string
 	origins       []string
 	trusted       []netip.Prefix // proxies whose X-Forwarded-For is believed
+	publicViews   bool           // views go to every reader, not only to a browser that asks for them
 }
 
 type server struct {
@@ -290,6 +291,7 @@ func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "ok\n") })
 	mux.HandleFunc("POST /counts", s.handleCounts)
+	mux.HandleFunc("POST /seen", s.handleSeen)
 	mux.HandleFunc("GET /challenge", s.handleChallenge)
 	mux.HandleFunc("POST /{slug}", s.handleSet)
 	return s.cors(mux)
@@ -327,12 +329,15 @@ func bind(slug, client string) string {
 	return hex.EncodeToString(h[:8])
 }
 
-// handleCounts: {"slugs": [...], "client": "<id>"} → {"counts": [n, ...], "mine": [i, ...]}. counts is in the order of
-// slugs; mine lists the positions (in slugs) of the ones this browser has hearted.
+// handleCounts: {"slugs": [...], "client": "<id>", "views": true} → {"hearts": [n, ...], "hearted": [i, ...], "views":
+// [n, ...]}. hearts and views are in the order of slugs; hearted lists the positions (in slugs) of the ones this browser
+// has hearted. views is there only when they're public, or the request asks for them ("views": true, which only Mike's
+// browsers send until they're public).
 func (s *server) handleCounts(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Slugs  []string `json:"slugs"`
 		Client string   `json:"client"`
+		Views  bool     `json:"views"`
 	}
 	if readJSON(r, &in) != nil || len(in.Slugs) > maxSlugsPerPage {
 		fail(w, http.StatusBadRequest, "Bad request")
@@ -354,14 +359,57 @@ func (s *server) handleCounts(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusInternalServerError, "Hearts are unavailable")
 		return
 	}
-	counts, mine := make([]int, len(in.Slugs)), []int{}
+	hearts, hearted := make([]int, len(in.Slugs)), []int{}
 	for i, v := range in.Slugs {
-		counts[i] = byslug[v]
+		hearts[i] = byslug[v]
 		if slices.Contains(mineSlugs, v) {
-			mine = append(mine, i)
+			hearted = append(hearted, i)
 		}
 	}
-	reply(w, http.StatusOK, map[string]any{"counts": counts, "mine": mine})
+	out := map[string]any{"hearts": hearts, "hearted": hearted}
+	if s.cfg.publicViews || in.Views {
+		byslug, err := s.store.views(valid)
+		if err != nil {
+			log.Printf("views: %v", err)
+			fail(w, http.StatusInternalServerError, "Hearts are unavailable")
+			return
+		}
+		views := make([]int, len(in.Slugs))
+		for i, v := range in.Slugs {
+			views[i] = byslug[v]
+		}
+		out["views"] = views
+	}
+	reply(w, http.StatusOK, out)
+}
+
+// handleSeen: {"slugs": [...], "client": "<id>"} → 204, nothing else. The updates this browser has read, once each. A
+// slug that isn't an update, a data centre's network, or an update that 5 browsers have already read from the IP today
+// are left out without a word: the answer is always empty, the least the VM can send, and it tells a bot nothing.
+func (s *server) handleSeen(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Slugs  []string `json:"slugs"`
+		Client string   `json:"client"`
+	}
+	w.Header()["Date"] = nil
+	if readJSON(r, &in) != nil || len(in.Slugs) > maxSlugsPerPage || !clientRe.MatchString(in.Client) {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	defer w.WriteHeader(http.StatusNoContent)
+	ip := s.clientIP(r)
+	if s.blocked(ip) {
+		return
+	}
+	valid := []string{}
+	for _, v := range in.Slugs {
+		if slugRe.MatchString(v) && s.knownSlug(v) && !slices.Contains(valid, v) {
+			valid = append(valid, v)
+		}
+	}
+	if err := s.store.see(valid, in.Client, s.ipHash(ip), clientsPerIP, s.now()); err != nil {
+		log.Printf("seen: %v", err)
+	}
 }
 
 // gate runs the checks a heart or a challenge for one has to pass; false (with the answer sent) if it fails.

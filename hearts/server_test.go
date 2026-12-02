@@ -115,7 +115,7 @@ func TestHeartAndUnheart(t *testing.T) {
 	}
 	h.heart(true, "span-50", client2, home)
 	code, out := h.do("POST", "/counts", home, map[string]any{"slugs": []string{"span-51", "span-50"}, "client": client1})
-	if code != 200 || fmt.Sprint(out["counts"]) != "[0 2]" || fmt.Sprint(out["mine"]) != "[1]" {
+	if code != 200 || fmt.Sprint(out["hearts"]) != "[0 2]" || fmt.Sprint(out["hearted"]) != "[1]" {
 		t.Fatalf("counts: %d %v", code, out)
 	}
 	if code, out := h.heart(false, "span-50", client1, home); code != 200 || out["count"] != 1.0 {
@@ -267,6 +267,51 @@ func TestNetworks(t *testing.T) {
 	}
 }
 
+// views asks for the updates' views, as Mike's browsers do: nil if the answer leaves them out.
+func (h *harness) views(ip string, slugs ...string) any {
+	code, out := h.do("POST", "/counts", ip, map[string]any{"slugs": slugs, "client": client1, "views": true})
+	if code != 200 {
+		h.t.Fatalf("counts: %d %v", code, out)
+	}
+	return out["views"]
+}
+
+func TestViews(t *testing.T) {
+	h := newHarness(t)
+	seen := func(client, ip string, slugs ...string) {
+		if code, out := h.do("POST", "/seen", ip, map[string]any{"slugs": slugs, "client": client}); code != 204 || out != nil {
+			t.Fatalf("seen: %d %v", code, out)
+		}
+	}
+	seen(client1, home, "span-50", "span-51", "span-50")
+	seen(client1, home, "span-50") // once per browser
+	seen(client2, home, "span-50", "no-such-update")
+	seen(client2, "203.0.113.7", "span-51") // a data centre: not counted, and not told
+	if v := fmt.Sprint(h.views(home, "span-51", "span-50", "no-such-update")); v != "[1 2 0]" {
+		t.Errorf("views: %v", v)
+	}
+	// five browsers from one IP count for an update in a day; the sixth doesn't
+	for i := 0; i < clientsPerIP+1; i++ {
+		seen("client-"+strings.Repeat(string(rune('c'+i)), 16), "192.0.2.20", "span-51")
+	}
+	if v := fmt.Sprint(h.views(home, "span-51")); v != "[6]" {
+		t.Errorf("views from one IP: %v", v)
+	}
+	// hidden from a reader who doesn't ask, until they're public
+	_, out := h.do("POST", "/counts", home, map[string]any{"slugs": []string{"span-50"}, "client": client1})
+	if _, ok := out["views"]; ok {
+		t.Errorf("views without asking: %v", out)
+	}
+	h.s.cfg.publicViews = true
+	_, out = h.do("POST", "/counts", home, map[string]any{"slugs": []string{"span-50"}, "client": client1})
+	if fmt.Sprint(out["views"]) != "[2]" {
+		t.Errorf("public views: %v", out)
+	}
+	if code, _ := h.do("POST", "/seen", home, map[string]any{"slugs": []string{"span-50"}, "client": "short"}); code != 400 {
+		t.Errorf("bad client: %d", code)
+	}
+}
+
 func TestRanges(t *testing.T) {
 	s := parseRanges(strings.NewReader("10.0.0.0/24\n10.0.1.0/24\n# note\n2001:db8::/32\n10.0.0.5\nnonsense\n"))
 	if s.len() != 1 {
@@ -320,6 +365,12 @@ func TestPayloads(t *testing.T) {
 	rb, _ := json.Marshal(body(client1, true, h.solved("span-50", client1, home)))
 	code, b = call("POST", "/span-50", string(rb))
 	show("POST /span-50", string(rb), code, b)
+	req = `{"slugs":["span-51","span-50"],"client":"` + client1 + `","views":true}`
+	code, b = call("POST", "/counts", req)
+	show("POST /counts (with views)", req, code, b)
+	req = `{"slugs":["span-51","span-50"],"client":"` + client1 + `"}`
+	code, b = call("POST", "/seen", req)
+	show("POST /seen", req, code, b)
 	code, b = call("POST", "/span-50", `{"client":"`+client1+`","heart":true}`)
 	show("POST /span-50 (no proof of work)", "", code, b)
 }
