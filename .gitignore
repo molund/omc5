@@ -8,3 +8,4 @@ __pycache__/
 
 # Remark42 secrets: only on the VM (and a local copy)
 remark42/remark42.env
+remark42/hearts.env

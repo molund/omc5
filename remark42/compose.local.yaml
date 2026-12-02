@@ -1,9 +1,22 @@
-# Remark42 on this computer, for trying out customizations (remark.css) before they go to the VM:
-#   docker compose -f remark42/compose.local.yaml up
-# (or right-click this file in VS Code: Compose Up), then open http://localhost:8042/web/ and sign in with "Dev".
-# No secrets: it signs in through Remark42's dev login instead of Google, GitHub and email, and sends no email.
-# compose.yaml is the one on the VM.
+# The comment server on this computer, as on the VM (compose.yaml) but with no secrets, for trying out changes to
+# remark.css and the hearts service before they go up:
+#   docker compose -f remark42/compose.local.yaml up --build
+# (or right-click this file in VS Code: Compose Up). Then:
+#   http://localhost:8042/web/      Remark42's demo page, with our remark.css; sign in with "Dev"
+#   http://localhost:8042/hearts/   the hearts service, built from ../hearts; `npm run dev` uses it in place of the VM's
+# Remark42 signs in through its dev login instead of Google, GitHub and email, and sends no email.
 services:
+  caddy:
+    image: caddy:2
+    container_name: caddy-local
+    ports:
+      - "8042:80"
+    environment:
+      SITE_ADDRESS: ":80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [web]
+
   remark42:
     image: ghcr.io/umputun/remark42:latest
     container_name: remark42-local
@@ -18,8 +31,8 @@ services:
       IMAGE_RESIZE_WIDTH: 640
       IMAGE_RESIZE_HEIGHT: 640
       IMAGE_MAX_SIZE: 1000000
+      TRUSTED_PROXY: 172.30.42.0/24
     ports:
-      - "8042:8080"
       # the dev login
       - "8084:8084"
     volumes:
@@ -27,6 +40,24 @@ services:
       - data:/srv/var
       # our remark.css in place of the image's; edit it and reload the page
       - ./web/remark.css:/srv/web/remark.css
+    networks: [web]
+
+  hearts:
+    build: ../hearts
+    container_name: hearts-local
+    environment:
+      HEARTS_HMAC_KEY: local-only-not-a-secret-local-only-not-a-secret
+    volumes:
+      # local hearts, kept like the comments
+      - hearts:/data
+    networks: [web]
+
+networks:
+  web:
+    ipam:
+      config:
+        - subnet: 172.30.42.0/24
 
 volumes:
   data:
+  hearts:

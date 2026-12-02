@@ -1,0 +1,15 @@
+# Caddy, in front of the comment server: HTTPS for comments.olund.ca (its own Let's Encrypt certificate), the hearts
+# service at /hearts/, and Remark42 for everything else. SITE_ADDRESS is comments.olund.ca on the VM (compose.yaml) and
+# :80 locally (compose.local.yaml).
+{$SITE_ADDRESS} {
+	# compressed, for the VM's free egress: Remark42 sends its widget (remark.mjs, 173 KB) uncompressed
+	encode zstd gzip
+	header -Server
+
+	handle_path /hearts/* {
+		reverse_proxy hearts:8080
+	}
+	handle {
+		reverse_proxy remark42:8080
+	}
+}
