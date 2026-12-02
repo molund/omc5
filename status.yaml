@@ -8,7 +8,7 @@ hung: false
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "It should show up on the [DriveBC cameras](https://www.drivebc.ca/?pan=-122.734876%2C49.13704722812193&zoom=14.877416069685543&camIndex=1&type=camera&id=93)."
+card-text: "The Clayton Clipper is all lit up on the [DriveBC cameras](https://www.drivebc.ca/images/93.jpg?t=1796178474) for the first night of the Hwy 15 crossing!"
 card-text-until: 2026-12-01
 card-text-from: the-clipper-waits-at-the-edge-of-the-steel
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
