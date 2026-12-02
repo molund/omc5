@@ -1,6 +1,6 @@
 # Clayton Clipper status. The site reads it (src/lib/status.js); running the deploy workflow by hand or through the API updates
 # it (see .github/workflows/deploy.yml). Times are BC time (UTC−7), rounded to the nearest quarter hour.
-updated: 2026-12-01T19:45-07:00
+updated: 2026-12-01T21:45-07:00
 # the span the gantry is working on (Clayton Clipper span numbers, 3-104)
 span: 44
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
@@ -8,9 +8,9 @@ hung: false
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "The Clayton Clipper is all lit up on the [DriveBC cameras](https://www.drivebc.ca/images/93.jpg?t=1796178474) for the first night of the Hwy 15 crossing!"
+card-text: "Clayton Clipper is finally crossing Highway 15."
 card-text-until: 2026-12-01
-card-text-from: the-clipper-waits-at-the-edge-of-the-steel
+card-text-from: the-clipper-starts-crossing-highway-15
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
 # Leash Log on every push
 spans-per-week: 2.40
@@ -32,6 +32,13 @@ spans-per-week: 2.40
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
+  - 2026-12-01T21:45-07:00: "The Clayton Clipper starts crossing Highway 15"
+    summary: "Clayton Clipper is finally crossing Highway 15."
+    photo:
+      file: 2026-12-01-photo.jpg
+      caption: "The Clayton Clipper on the first night of the crossing."
+    block:
+      - "I expect it to take five nights to get across the steel girders, since there are exactly four places to put the supports down on the way across, plus a fifth move to the end. But the nighttime traffic restrictions go until December 7 or 8, depending on which source you look at."
   - 2026-12-01T09:30-07:00: "The Clayton Clipper waits at the edge of the steel girders"
     slug: the-clipper-waits-at-the-edge-of-the-steel
     summary: "The Clayton Clipper has reached the steel girders over Hwy 15 and stopped, just short of the right-turn lane from northbound Hwy 15 to eastbound Fraser Hwy. It's sitting still today. Is it waiting for the night shifts that start Wednesday?"
