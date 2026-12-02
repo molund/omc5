@@ -9,17 +9,53 @@ update per id.
 
 ## API
 
-Caddy strips `/hearts`, so these are the service's own paths.
+Kept small, because the VM's free tier counts what it sends out (1 GB a month), not what it receives:
 
-- `POST /counts`, `{ "slugs": [...], "client": "<id>" }` → `{ "counts": { slug: n }, "mine": [slug, ...] }`: the hearts
-  on a page of updates (up to 50), and which ones this browser has hearted. Updates with none are left out of `counts`.
-- `GET /challenge?slug=<slug>&client=<id>` → an [ALTCHA](https://altcha.org) proof-of-work challenge, good for 5
-  minutes, for that update and that browser only.
-- `PUT /<slug>` (heart) and `DELETE /<slug>` (take it back), `{ "client": "<id>", "altcha": "<solved challenge>" }` →
-  `{ "count": n, "mine": true|false }`. Doing either twice changes nothing.
-- `GET /healthz` → `ok`.
+- Every call is a `GET`, or a `POST` with a `text/plain` body (JSON inside), so the browser sends it with no CORS
+  preflight (`OPTIONS`) first.
+- Answers leave out what the page already knows: the slugs it asked about, and what it asked for.
+- Names stay readable (`counts`, `heart`, ALTCHA's own `salt`, `number`, `signature`).
 
-Errors come back as `{ "error": "<a sentence for the reader>" }`.
+Caddy strips `/hearts`, so these are the service's own paths. Sizes are the bodies, for a page of 10 updates.
+
+**The hearts on a page of updates**, one call per page (up to 50 slugs). `counts` is in the order of `slugs`, and `mine`
+lists the positions in `slugs` that this browser has hearted:
+
+```
+POST /counts        {"slugs":["the-clipper-starts-crossing-highway-15","the-clipper-waits-at-the-edge-of-the-steel",...],"client":"3f9c2a1e-..."}
+                 ←  {"counts":[12,4,0,0,7,1,0,3,0,2],"mine":[0,4]}                                   ~50 bytes
+```
+
+**A challenge**, fetched when the heart is tapped. ALTCHA's own names, handed to the solver as they are; it's always
+SHA-256, so the algorithm is left out. The salt carries its expiry and `for`, a short hash of the update and the
+browser, so it can't be used for another update or by another browser:
+
+```
+GET /challenge?slug=the-clipper-starts-crossing-highway-15&client=3f9c2a1e-...
+                 ←  {"challenge":"0263e884…0df60d76","maxNumber":50000,
+                     "salt":"72a8bc18655a2fa8505c78c9?expires=1796224857&for=65a7cc5039b0daf7&",
+                     "signature":"fe307aa1…9bdad6ec"}                                              253 bytes
+```
+
+**A heart, or taking it back** (`"heart": false`), with the solved challenge: the salt and signature as they came, and the
+number found. The challenge itself isn't sent back; the service works it out from the salt and number:
+
+```
+POST /the-clipper-starts-crossing-highway-15
+                    {"client":"3f9c2a1e-...","heart":true,"number":21596,
+                     "salt":"72a8bc18655a2fa8505c78c9?expires=1796224857&for=65a7cc5039b0daf7&","signature":"fe307aa1…"}
+                 ←  {"count":13}                                                                     12 bytes
+```
+
+Doing either twice changes nothing.
+
+**Errors** come back as a sentence for the reader, with the status (400, 403, 404, 429, 500):
+
+```
+                 ←  403 {"error":"Hearts can't be added from this network"}
+```
+
+`GET /healthz` → `ok`.
 
 ## Keeping bots out
 

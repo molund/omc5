@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/netip"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -22,12 +23,12 @@ import (
 
 // The limits (see README.md).
 const (
-	perMinute       = 30               // hearts and un-hearts a minute from one IP
-	clientsPerIP    = 5                // browsers hearting one update from one IP in a day
-	stepEvery       = 10               // each this many hearts from an IP in the last hour makes the work 10× harder
-	baseWork        = 50_000           // the proof of work's max number at the base level: about half a second on a phone
-	maxWork         = 10_000_000       // the cap: about a minute on a phone
-	challengeLife   = 5 * time.Minute  // how long a challenge can be solved and used
+	perMinute       = 30              // hearts and un-hearts a minute from one IP
+	clientsPerIP    = 5               // browsers hearting one update from one IP in a day
+	stepEvery       = 10              // each this many hearts from an IP in the last hour makes the work 10× harder
+	baseWork        = 50_000          // the proof of work's max number at the base level: about half a second on a phone
+	maxWork         = 10_000_000      // the cap: about a minute on a phone
+	challengeLife   = 5 * time.Minute // how long a challenge can be solved and used
 	keepIPs         = 30 * 24 * time.Hour
 	sitemapLife     = 10 * time.Minute // how long the list of updates is trusted
 	sitemapRetry    = time.Minute      // the soonest it's re-read for a slug it doesn't know
@@ -280,33 +281,24 @@ func (s *server) sweep() {
 }
 
 // --- HTTP ---
+//
+// Kept small for the VM's free egress: every call is a GET or a POST with a text/plain body (JSON inside), so browsers
+// send it straight away with no CORS preflight; answers carry nothing the page already knows (the slugs it asked about,
+// what it asked for). See README.md for the payloads.
 
 func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "ok\n") })
 	mux.HandleFunc("POST /counts", s.handleCounts)
 	mux.HandleFunc("GET /challenge", s.handleChallenge)
-	mux.HandleFunc("PUT /{slug}", s.handleSet(true))
-	mux.HandleFunc("DELETE /{slug}", s.handleSet(false))
+	mux.HandleFunc("POST /{slug}", s.handleSet)
 	return s.cors(mux)
 }
 
 func (s *server) cors(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Add("Vary", "Origin")
-		origin := r.Header.Get("Origin")
-		for _, o := range s.cfg.origins {
-			if o == origin {
-				w.Header().Set("Access-Control-Allow-Origin", origin)
-				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE")
-				w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-				w.Header().Set("Access-Control-Max-Age", "86400")
-				break
-			}
-		}
-		if r.Method == http.MethodOptions {
-			w.WriteHeader(http.StatusNoContent)
-			return
+		if origin := r.Header.Get("Origin"); slices.Contains(s.cfg.origins, origin) {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
 		}
 		next.ServeHTTP(w, r)
 	})
@@ -314,17 +306,29 @@ func (s *server) cors(next http.Handler) http.Handler {
 
 func reply(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "no-store")
+	w.Header()["Date"] = nil // the browser doesn't use it
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(v)
+	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false) // "&" as itself, not \u0026
+	enc.Encode(v)
 }
 
-func fail(w http.ResponseWriter, status int, msg string) { reply(w, status, map[string]string{"error": msg}) }
+func fail(w http.ResponseWriter, status int, msg string) {
+	reply(w, status, map[string]string{"error": msg})
+}
 
 func readJSON(r *http.Request, v any) error {
 	return json.NewDecoder(io.LimitReader(r.Body, 16<<10)).Decode(v)
 }
 
+// bind is the short hash that ties a challenge to one update and one browser, in place of both in full.
+func bind(slug, client string) string {
+	h := sha256.Sum256([]byte(slug + "\n" + client))
+	return hex.EncodeToString(h[:8])
+}
+
+// handleCounts: {"slugs": [...], "client": "<id>"} → {"counts": [n, ...], "mine": [i, ...]}. counts is in the order of
+// slugs; mine lists the positions (in slugs) of the ones this browser has hearted.
 func (s *server) handleCounts(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Slugs  []string `json:"slugs"`
@@ -334,21 +338,28 @@ func (s *server) handleCounts(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "Bad request")
 		return
 	}
-	slugs := in.Slugs[:0]
+	valid := []string{}
 	for _, v := range in.Slugs {
 		if slugRe.MatchString(v) {
-			slugs = append(slugs, v)
+			valid = append(valid, v)
 		}
 	}
 	client := in.Client
 	if !clientRe.MatchString(client) {
 		client = ""
 	}
-	counts, mine, err := s.store.counts(slugs, client)
+	byslug, mineSlugs, err := s.store.counts(valid, client)
 	if err != nil {
 		log.Printf("counts: %v", err)
 		fail(w, http.StatusInternalServerError, "Hearts are unavailable")
 		return
+	}
+	counts, mine := make([]int, len(in.Slugs)), []int{}
+	for i, v := range in.Slugs {
+		counts[i] = byslug[v]
+		if slices.Contains(mineSlugs, v) {
+			mine = append(mine, i)
+		}
 	}
 	reply(w, http.StatusOK, map[string]any{"counts": counts, "mine": mine})
 }
@@ -370,6 +381,8 @@ func (s *server) gate(w http.ResponseWriter, slug, client string, ip netip.Addr)
 	return false
 }
 
+// handleChallenge: ?slug=<slug>&client=<id> → {"challenge", "salt", "maxNumber", "signature"}, ALTCHA's own names, so
+// the browser hands it to the solver as it is (always SHA-256, so the algorithm is left out).
 func (s *server) handleChallenge(w http.ResponseWriter, r *http.Request) {
 	slug, client, ip := r.URL.Query().Get("slug"), r.URL.Query().Get("client"), s.clientIP(r)
 	if !s.gate(w, slug, client, ip) {
@@ -380,82 +393,87 @@ func (s *server) handleChallenge(w http.ResponseWriter, r *http.Request) {
 		HMACKey:   s.cfg.hmacKey,
 		MaxNumber: s.work(s.ipHash(ip)),
 		Expires:   &expires,
-		// the challenge is good only for this update and this browser
-		Params: map[string][]string{"slug": {slug}, "client": {client}},
+		Params:    map[string][]string{"for": {bind(slug, client)}},
 	})
 	if err != nil {
 		log.Printf("challenge: %v", err)
 		fail(w, http.StatusInternalServerError, "Hearts are unavailable")
 		return
 	}
-	reply(w, http.StatusOK, ch)
+	reply(w, http.StatusOK, map[string]any{
+		"challenge": ch.Challenge, "salt": ch.Salt, "maxNumber": ch.MaxNumber, "signature": ch.Signature,
+	})
 }
 
-func (s *server) handleSet(on bool) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		slug, ip := r.PathValue("slug"), s.clientIP(r)
-		var in struct {
-			Client string `json:"client"`
-			Altcha string `json:"altcha"`
-		}
-		if readJSON(r, &in) != nil {
-			fail(w, http.StatusBadRequest, "Bad request")
-			return
-		}
-		if !s.gate(w, slug, in.Client, ip) {
-			return
-		}
-		if !s.verify(in.Altcha, slug, in.Client) {
-			fail(w, http.StatusForbidden, "The check failed; try again")
-			return
-		}
-		h := s.ipHash(ip)
-		s.record(h)
-		if on {
-			already, err := s.store.has(slug, in.Client)
-			if err == nil && !already {
-				var n int
-				if n, err = s.store.clientsFromIP(slug, h); err == nil && n >= clientsPerIP {
-					fail(w, http.StatusTooManyRequests, "Too many hearts from this network for this update")
-					return
-				}
-			}
-			if err != nil {
-				log.Printf("set: %v", err)
-				fail(w, http.StatusInternalServerError, "Hearts are unavailable")
+// handleSet: {"client": "<id>", "heart": true|false, "salt", "number", "signature"} → {"count": n}. The last three are
+// the solved challenge: its salt and signature as they came, and the number found.
+func (s *server) handleSet(w http.ResponseWriter, r *http.Request) {
+	slug, ip := r.PathValue("slug"), s.clientIP(r)
+	var in struct {
+		Client    string `json:"client"`
+		Heart     *bool  `json:"heart"`
+		Salt      string `json:"salt"`
+		Number    *int64 `json:"number"`
+		Signature string `json:"signature"`
+	}
+	if readJSON(r, &in) != nil || in.Heart == nil {
+		fail(w, http.StatusBadRequest, "Bad request")
+		return
+	}
+	on := *in.Heart
+	if !s.gate(w, slug, in.Client, ip) {
+		return
+	}
+	if in.Number == nil || !s.verify(in.Salt, *in.Number, in.Signature, slug, in.Client) {
+		fail(w, http.StatusForbidden, "The check failed; try again")
+		return
+	}
+	h := s.ipHash(ip)
+	s.record(h)
+	if on {
+		already, err := s.store.has(slug, in.Client)
+		if err == nil && !already {
+			var n int
+			if n, err = s.store.clientsFromIP(slug, h); err == nil && n >= clientsPerIP {
+				fail(w, http.StatusTooManyRequests, "Too many hearts from this network for this update")
 				return
 			}
 		}
-		n, err := s.store.set(slug, in.Client, h, on, s.now())
 		if err != nil {
 			log.Printf("set: %v", err)
 			fail(w, http.StatusInternalServerError, "Hearts are unavailable")
 			return
 		}
-		reply(w, http.StatusOK, map[string]any{"count": n, "mine": on})
 	}
+	n, err := s.store.set(slug, in.Client, h, on, s.now())
+	if err != nil {
+		log.Printf("set: %v", err)
+		fail(w, http.StatusInternalServerError, "Hearts are unavailable")
+		return
+	}
+	reply(w, http.StatusOK, map[string]int{"count": n})
 }
 
-// verify checks a solved challenge: signed by us, not expired, for this update and browser, and not used before.
-func (s *server) verify(payload, slug, client string) bool {
-	if payload == "" {
+// verify checks a solved challenge: signed by us, not expired, for this update and browser, and not used before. The
+// challenge itself isn't sent back: it's the hash of the salt and the number, so it's worked out here.
+func (s *server) verify(salt string, number int64, signature, slug, client string) bool {
+	if salt == "" || signature == "" || number < 0 {
 		return false
 	}
-	ok, err := altcha.VerifySolutionSafe(payload, s.cfg.hmacKey, true)
+	h := sha256.Sum256([]byte(salt + strconv.FormatInt(number, 10)))
+	p := altcha.Payload{
+		Algorithm: string(altcha.SHA256), Challenge: hex.EncodeToString(h[:]), Number: number, Salt: salt, Signature: signature,
+	}
+	ok, err := altcha.VerifySolutionSafe(p, s.cfg.hmacKey, true)
 	if err != nil || !ok {
 		return false
 	}
-	var p altcha.Payload
-	if b, err := base64Decode(payload); err != nil || json.Unmarshal(b, &p) != nil {
-		return false
-	}
 	params := altcha.ExtractParams(p)
-	if params.Get("slug") != slug || params.Get("client") != client {
+	if params.Get("for") != bind(slug, client) {
 		return false
 	}
-	// expiry is checked above; a challenge without one isn't ours
 	if exp, err := strconv.ParseInt(params.Get("expires"), 10, 64); err != nil || s.now().Unix() > exp {
 		return false
 	}
-	return s.useSalt(p.Salt)
+	return s.useSalt(salt)
 }

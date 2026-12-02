@@ -1,8 +1,8 @@
 package main
 
 import (
-	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -74,45 +74,54 @@ func (h *harness) do(method, path, ip string, body any) (int, map[string]any) {
 	return w.Code, out
 }
 
-// solved fetches a challenge and solves it, as the browser does.
-func (h *harness) solved(slug, client, ip string) string {
+// solved fetches a challenge and solves it, as the browser does: the salt, number and signature it sends back.
+func (h *harness) solved(slug, client, ip string) map[string]any {
 	code, ch := h.do("GET", "/challenge?slug="+slug+"&client="+client, ip, nil)
 	if code != 200 {
 		h.t.Fatalf("challenge: %d %v", code, ch)
+	}
+	if _, ok := ch["algorithm"]; ok {
+		h.t.Fatalf("the challenge carries the algorithm: %v", ch)
 	}
 	sol, err := altcha.SolveChallenge(ch["challenge"].(string), ch["salt"].(string), altcha.SHA256, int(ch["maxNumber"].(float64)), 0, nil)
 	if err != nil || sol == nil {
 		h.t.Fatalf("solve: %v", err)
 	}
-	b, _ := json.Marshal(altcha.Payload{
-		Algorithm: ch["algorithm"].(string), Challenge: ch["challenge"].(string), Number: int64(sol.Number),
-		Salt: ch["salt"].(string), Signature: ch["signature"].(string),
-	})
-	return base64.StdEncoding.EncodeToString(b)
+	return map[string]any{"salt": ch["salt"], "number": sol.Number, "signature": ch["signature"]}
 }
 
-func (h *harness) heart(method, slug, client, ip string) (int, map[string]any) {
-	return h.do(method, "/"+slug, ip, map[string]string{"client": client, "altcha": h.solved(slug, client, ip)})
+// body is a heart request: the browser, heart or not, and the solved challenge.
+func body(client string, on bool, sol map[string]any) map[string]any {
+	b := map[string]any{"client": client, "heart": on}
+	for k, v := range sol {
+		b[k] = v
+	}
+	return b
+}
+
+// heart hearts the update (on) or takes the heart back, as the browser does.
+func (h *harness) heart(on bool, slug, client, ip string) (int, map[string]any) {
+	return h.do("POST", "/"+slug, ip, body(client, on, h.solved(slug, client, ip)))
 }
 
 func TestHeartAndUnheart(t *testing.T) {
 	h := newHarness(t)
-	if code, out := h.heart("PUT", "span-50", client1, home); code != 200 || out["count"] != 1.0 || out["mine"] != true {
+	if code, out := h.heart(true, "span-50", client1, home); code != 200 || out["count"] != 1.0 || len(out) != 1 {
 		t.Fatalf("heart: %d %v", code, out)
 	}
 	// hearting again changes nothing
-	if code, out := h.heart("PUT", "span-50", client1, home); code != 200 || out["count"] != 1.0 {
+	if code, out := h.heart(true, "span-50", client1, home); code != 200 || out["count"] != 1.0 {
 		t.Fatalf("heart again: %d %v", code, out)
 	}
-	h.heart("PUT", "span-50", client2, home)
-	code, out := h.do("POST", "/counts", home, map[string]any{"slugs": []string{"span-50", "span-51"}, "client": client1})
-	if code != 200 || out["counts"].(map[string]any)["span-50"] != 2.0 || len(out["mine"].([]any)) != 1 {
+	h.heart(true, "span-50", client2, home)
+	code, out := h.do("POST", "/counts", home, map[string]any{"slugs": []string{"span-51", "span-50"}, "client": client1})
+	if code != 200 || fmt.Sprint(out["counts"]) != "[0 2]" || fmt.Sprint(out["mine"]) != "[1]" {
 		t.Fatalf("counts: %d %v", code, out)
 	}
-	if code, out := h.heart("DELETE", "span-50", client1, home); code != 200 || out["count"] != 1.0 || out["mine"] != false {
+	if code, out := h.heart(false, "span-50", client1, home); code != 200 || out["count"] != 1.0 {
 		t.Fatalf("unheart: %d %v", code, out)
 	}
-	if code, out := h.heart("DELETE", "span-50", client1, home); code != 200 || out["count"] != 1.0 {
+	if code, out := h.heart(false, "span-50", client1, home); code != 200 || out["count"] != 1.0 {
 		t.Fatalf("unheart again: %d %v", code, out)
 	}
 }
@@ -135,25 +144,25 @@ func TestBadInput(t *testing.T) {
 
 func TestProofOfWork(t *testing.T) {
 	h := newHarness(t)
-	put := func(payload string) int {
-		code, _ := h.do("PUT", "/span-50", home, map[string]string{"client": client1, "altcha": payload})
+	put := func(sol map[string]any) int {
+		code, _ := h.do("POST", "/span-50", home, body(client1, true, sol))
 		return code
 	}
-	if c := put(""); c != 403 {
+	if c := put(nil); c != 403 {
 		t.Errorf("missing: %d", c)
 	}
-	if c := put("bm90IGEgcGF5bG9hZA=="); c != 403 {
+	if c := put(map[string]any{"salt": "x", "number": 1, "signature": "y"}); c != 403 {
 		t.Errorf("garbage: %d", c)
 	}
-	// a wrong number
-	p := h.solved("span-50", client1, home)
-	b, _ := base64.StdEncoding.DecodeString(p)
-	var pl altcha.Payload
-	json.Unmarshal(b, &pl)
-	pl.Number++
-	b, _ = json.Marshal(pl)
-	if c := put(base64.StdEncoding.EncodeToString(b)); c != 403 {
+	sol := h.solved("span-50", client1, home)
+	sol["number"] = sol["number"].(int) + 1
+	if c := put(sol); c != 403 {
 		t.Errorf("wrong number: %d", c)
+	}
+	sol = h.solved("span-50", client1, home)
+	sol["salt"] = sol["salt"].(string) + "x"
+	if c := put(sol); c != 403 {
+		t.Errorf("salt changed: %d", c)
 	}
 	// solved for another update, or another browser
 	if c := put(h.solved("span-51", client1, home)); c != 403 {
@@ -163,17 +172,17 @@ func TestProofOfWork(t *testing.T) {
 		t.Errorf("other browser: %d", c)
 	}
 	// expired
-	p = h.solved("span-50", client1, home)
+	sol = h.solved("span-50", client1, home)
 	h.now = h.now.Add(challengeLife + time.Second)
-	if c := put(p); c != 403 {
+	if c := put(sol); c != 403 {
 		t.Errorf("expired: %d", c)
 	}
 	// good once, then reused
-	p = h.solved("span-50", client1, home)
-	if c := put(p); c != 200 {
+	sol = h.solved("span-50", client1, home)
+	if c := put(sol); c != 200 {
 		t.Errorf("good: %d", c)
 	}
-	if c := put(p); c != 403 {
+	if c := put(sol); c != 403 {
 		t.Errorf("reused: %d", c)
 	}
 }
@@ -188,7 +197,7 @@ func TestDifficultyRises(t *testing.T) {
 		t.Fatalf("base: %v", w)
 	}
 	for i := 0; i < stepEvery; i++ {
-		h.heart("PUT", "span-50", client1, home)
+		h.heart(true, "span-50", client1, home)
 		h.now = h.now.Add(3 * time.Second)
 	}
 	if w := work(); w != baseWork*10 {
@@ -220,14 +229,14 @@ func TestRateLimits(t *testing.T) {
 	h.now = h.now.Add(2 * time.Minute)
 	// five browsers from one IP can heart an update; the sixth can't, but can still heart another
 	for i := 0; i < clientsPerIP; i++ {
-		if code, out := h.heart("PUT", "span-51", "client-"+strings.Repeat(string(rune('c'+i)), 16), home); code != 200 {
+		if code, out := h.heart(true, "span-51", "client-"+strings.Repeat(string(rune('c'+i)), 16), home); code != 200 {
 			t.Fatalf("browser %d: %d %v", i, code, out)
 		}
 	}
-	if code, _ := h.heart("PUT", "span-51", client1, home); code != 429 {
+	if code, _ := h.heart(true, "span-51", client1, home); code != 429 {
 		t.Errorf("sixth browser: %d", code)
 	}
-	if code, _ := h.heart("PUT", "span-50", client1, home); code != 200 {
+	if code, _ := h.heart(true, "span-50", client1, home); code != 200 {
 		t.Errorf("another update: %d", code)
 	}
 }
@@ -238,11 +247,11 @@ func TestNetworks(t *testing.T) {
 		out["error"] != "Hearts can't be added from this network" {
 		t.Errorf("data centre: %d %v", code, out)
 	}
-	if code, _ := h.do("PUT", "/span-50", "203.0.113.7", map[string]string{"client": client1}); code != 403 {
+	if code, _ := h.do("POST", "/span-50", "203.0.113.7", body(client1, true, nil)); code != 403 {
 		t.Errorf("data centre heart: %d", code)
 	}
 	// Private Relay inside a data-centre range is allowed
-	if code, _ := h.heart("PUT", "span-50", client1, "198.51.100.70"); code != 200 {
+	if code, _ := h.heart(true, "span-50", client1, "198.51.100.70"); code != 200 {
 		t.Errorf("Private Relay: %d", code)
 	}
 	// reading the counts is never blocked
@@ -272,17 +281,45 @@ func TestRanges(t *testing.T) {
 
 func TestCORS(t *testing.T) {
 	h := newHarness(t)
-	req := httptest.NewRequest("OPTIONS", "/span-50", nil)
-	req.Header.Set("Origin", "https://clayton-clipper.olund.ca")
-	w := httptest.NewRecorder()
-	h.h.ServeHTTP(w, req)
-	if w.Code != 204 || w.Header().Get("Access-Control-Allow-Origin") != "https://clayton-clipper.olund.ca" {
-		t.Errorf("preflight: %d %v", w.Code, w.Header())
+	for origin, want := range map[string]string{
+		"https://clayton-clipper.olund.ca": "https://clayton-clipper.olund.ca",
+		"https://evil.example":             "",
+	} {
+		req := httptest.NewRequest("POST", "/counts", strings.NewReader(`{"slugs":[]}`))
+		req.Header.Set("Origin", origin)
+		req.Header.Set("Content-Type", "text/plain;charset=UTF-8")
+		w := httptest.NewRecorder()
+		h.h.ServeHTTP(w, req)
+		if w.Code != 200 || w.Header().Get("Access-Control-Allow-Origin") != want {
+			t.Errorf("%s: %d %v", origin, w.Code, w.Header())
+		}
 	}
-	req.Header.Set("Origin", "https://evil.example")
-	w = httptest.NewRecorder()
-	h.h.ServeHTTP(w, req)
-	if w.Header().Get("Access-Control-Allow-Origin") != "" {
-		t.Errorf("other origin allowed")
+}
+
+// TestPayloads prints each call's request and answer, with their sizes (go test -run Payloads -v).
+func TestPayloads(t *testing.T) {
+	h := newHarness(t)
+	show := func(name, req string, code int, body []byte) {
+		t.Logf("%s\n  → %s (%d bytes)\n  ← %d %s (%d bytes)", name, req, len(req), code, strings.TrimSpace(string(body)), len(body))
 	}
+	call := func(method, path, body string) (int, []byte) {
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.RemoteAddr = "172.18.0.2:5555"
+		req.Header.Set("X-Forwarded-For", home)
+		w := httptest.NewRecorder()
+		h.h.ServeHTTP(w, req)
+		return w.Code, w.Body.Bytes()
+	}
+	h.heart(true, "span-50", client2, home)
+	req := `{"slugs":["span-51","span-50"],"client":"` + client1 + `"}`
+	code, b := call("POST", "/counts", req)
+	show("POST /counts", req, code, b)
+	path := "/challenge?slug=span-50&client=" + client1
+	code, b = call("GET", path, "")
+	show("GET "+path, "", code, b)
+	rb, _ := json.Marshal(body(client1, true, h.solved("span-50", client1, home)))
+	code, b = call("POST", "/span-50", string(rb))
+	show("POST /span-50", string(rb), code, b)
+	code, b = call("POST", "/span-50", `{"client":"`+client1+`","heart":true}`)
+	show("POST /span-50 (no proof of work)", "", code, b)
 }

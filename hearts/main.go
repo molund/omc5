@@ -3,7 +3,6 @@
 package main
 
 import (
-	"encoding/base64"
 	"log"
 	"net/http"
 	"net/netip"
@@ -19,8 +18,6 @@ func env(key, def string) string {
 	}
 	return def
 }
-
-func base64Decode(s string) ([]byte, error) { return base64.StdEncoding.DecodeString(s) }
 
 func main() {
 	cfg := config{
