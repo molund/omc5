@@ -1,6 +1,6 @@
 <script>
   // panel: a window with a sidebar (show or hide the layer panel); menu: three lines (open the menu on a phone); close: a
-  // cross (close it, or the progress card); info: an information icon (bring the progress card back); question: a question mark in a circle (the About page); comment: a speech bubble (comment on the newest update); comment-off: the same, struck through (comments are off); heart, heart-filled: a heart outlined or filled (heart an update on Trackside, or one hearted); chevron: a "›" (fold the layer switches out or away); minus, plus: a − or + (zoom out or in); fit: four corner brackets (zoom to fit); centre: a crosshair (center without zooming); share: three joined dots (share the animation, or copy an update's permalink); back, forward: a circular arrow round −1 or +1 (a span back or on in the animation); pause, play: two bars or a triangle (pause the gantry animation or play it on); github: the GitHub mark (link to the repo); map: a folded map (the Map section); news: a page of text (the Trackside section)
+  // cross (close it, or the progress card); info: an information icon (bring the progress card back); question: a question mark in a circle (the About page); comment: a speech bubble (comment on the newest update); comment-off: the same, struck through (comments are off); heart, heart-filled: a heart outlined or filled (heart an update on Trackside, or one hearted); eye: an open eye (the readers of an update on Trackside); chevron: a "›" (fold the layer switches out or away); minus, plus: a − or + (zoom out or in); fit: four corner brackets (zoom to fit); centre: a crosshair (center without zooming); share: three joined dots (share the animation, or copy an update's permalink); back, forward: a circular arrow round −1 or +1 (a span back or on in the animation); pause, play: two bars or a triangle (pause the gantry animation or play it on); github: the GitHub mark (link to the repo); map: a folded map (the Map section); news: a page of text (the Trackside section)
   let { kind = "panel" } = $props();
 </script>
 
@@ -41,6 +41,13 @@
       stroke-linejoin="round"
       fill={kind === "heart-filled" ? "currentColor" : "none"}
     />
+  {:else if kind === "eye"}
+    <!-- an open eye: an almond outline round a round pupil -->
+    <path
+      d="M1.75 9C3.5 5.75 6 4.25 9 4.25S14.5 5.75 16.25 9C14.5 12.25 12 13.75 9 13.75S3.5 12.25 1.75 9Z"
+      stroke-linejoin="round"
+    />
+    <circle cx="9" cy="9" r="2.25" />
   {:else if kind === "share"}
     <!-- a share icon: three dots joined by two lines, one dot on the left and two on the right -->
     <circle cx="4.75" cy="9" r="2.25" />

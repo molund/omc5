@@ -7,7 +7,7 @@
   import { status, asOf, followUpTime } from "../src/lib/status.js";
   import { inline, plainText } from "../src/lib/inline.js";
   import { SITE, REMARK42, threadUrl, fetchRemarkCounts, fetchFrozen } from "../src/lib/comments.js";
-  import { fetchHearts, setHeart, automated } from "../src/lib/hearts.js";
+  import { fetchHearts, setHeart, automated, markSeen } from "../src/lib/hearts.js";
   import { track } from "../src/lib/track.js";
   import { blogPosting, blogPage, ldScript, isoBC, published, modified } from "../src/lib/seo.js";
   import Icon from "../src/Icon.svelte";
@@ -93,8 +93,56 @@
         : "Comments";
 
   // the hearts on the updates on the page (src/lib/hearts.js), by slug, and the ones this browser has hearted; the hearts
-  // show only once they've loaded, so there's no heart that can't be used when the service is down
-  let hearts = $state({ loaded: false, counts: {}, mine: {} });
+  // show only once they've loaded, so there's no heart that can't be used when the service is down. views: each
+  // update's readers, by slug; null while the service keeps them from this browser
+  let hearts = $state({ loaded: false, counts: {}, mine: {}, views: null });
+
+  // An update counts as read once it has been on screen for its reading pause, kept forgiving: a third of it showing,
+  // or enough of it to fill a third of the screen (a long update, or one of its photos), for 2 seconds, and a second
+  // more for every 40 words past the first 40, up to 5. The time adds up over several looks, while the page is showing.
+  // Doing something with an update (its photo, heart, comments, permalink or Read more) counts it at once
+  const PAUSE = 2000,
+    PAUSE_MAX = 5000,
+    WORDS_PER_SECOND_MORE = 40;
+  function read(slug) {
+    if (markSeen(slug) && hearts.views) hearts.views[slug] = (hearts.views[slug] ?? 0) + 1;
+  }
+  function watchRead(el, slug) {
+    const words = el.querySelector("[data-body]")?.textContent.split(/\s+/).filter(Boolean).length ?? 0;
+    let left = Math.min(PAUSE_MAX, PAUSE + (Math.max(0, words - 40) / WORDS_PER_SECOND_MORE) * 1000),
+      inView = false,
+      since = 0,
+      timer;
+    const stop = () => {
+      if (since) left -= performance.now() - since;
+      since = 0;
+      clearTimeout(timer);
+    };
+    const update = () => {
+      stop();
+      if (!inView || document.visibilityState !== "visible") return;
+      since = performance.now();
+      timer = setTimeout(() => {
+        done();
+        read(slug);
+      }, left);
+    };
+    const observer = new IntersectionObserver(
+      ([e]) => {
+        inView = e.intersectionRatio >= 1 / 3 || e.intersectionRect.height >= (e.rootBounds?.height ?? innerHeight) / 3;
+        update();
+      },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+    );
+    const done = () => {
+      stop();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+    observer.observe(el);
+    document.addEventListener("visibilitychange", update);
+    return { destroy: done };
+  }
   // a short message under a heart that didn't work, by slug, for a few seconds
   let heartNote = $state({});
   // the update whose heart was just tapped on, for its pop
@@ -106,6 +154,7 @@
   async function toggleHeart(n) {
     if (automated()) return;
     const slug = n.slug;
+    read(slug);
     const on = !hearts.mine[slug];
     hearts.mine[slug] = on;
     hearts.counts[slug] = Math.max(0, (hearts.counts[slug] ?? 0) + (on ? 1 : -1));
@@ -199,6 +248,7 @@
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     track("copy_permalink", { where: "trackside", slug: n.slug });
+    read(n.slug);
     try {
       await navigator.clipboard.writeText(full(`${TRACKSIDE}${n.slug}/`));
       copied = true;
@@ -237,6 +287,7 @@
           loaded: true,
           counts: { ...hearts.counts, ...h.counts },
           mine: { ...hearts.mine, ...h.mine },
+          views: h.views && { ...hearts.views, ...h.views },
         }),
     );
   }
@@ -436,6 +487,14 @@
       >{#if heartNote[n.slug]}<span class="heart-note absolute top-full right-0" role="status">{heartNote[n.slug]}</span
         >{/if}
     </span>{/if}{/snippet}
+<!-- an update's readers: an eye and the count, once the service sends them (to every reader once views are public; until
+     then only to browsers that ask, hearts/README.md) and there's at least one -->
+{#snippet views(n)}{#if hearts.views?.[n.slug]}<span
+      class="view-count flex items-center gap-1"
+      role="img"
+      aria-label="Read by {hearts.views[n.slug]}"
+      title="Readers"><Icon kind="eye" />{hearts.views[n.slug]}</span
+    >{/if}{/snippet}
 {#snippet permalink(n)}<a
     class="ml-auto shrink-0 p-1 text-(--mute) hover:text-(--accent)"
     href="{TRACKSIDE}{n.slug}/"
@@ -462,7 +521,12 @@
        it loads; the CSS still fits it to the column. The main photo on an update's own page loads first, the rest lazily -->
   {@const size = SIZES[p.src.split("/").pop()]}
   <figure class="mx-0 mt-2.5 mb-0">
-    <a href={p.src} onclick={(e) => track("photo_open", { slug: slugOf(e) })}
+    <a
+      href={p.src}
+      onclick={(e) => {
+        track("photo_open", { slug: slugOf(e) });
+        read(slugOf(e));
+      }}
       ><img
         class="update-photo block h-auto w-full"
         src={p.src}
@@ -511,7 +575,11 @@
     {@const plan = linkPlan(n)}
     <!-- an update a link jumps to lands below the bar, not under it; each update is a card, with a gap above it, so
          the comments link reads as the end of its own update rather than the start of the next -->
-    <article id={n.slug} class="update-card scroll-mt-[calc(var(--spacing)*19_+_env(safe-area-inset-top,0px))] mt-5">
+    <article
+      use:watchRead={n.slug}
+      id={n.slug}
+      class="update-card scroll-mt-[calc(var(--spacing)*19_+_env(safe-area-inset-top,0px))] mt-5"
+    >
       <!-- a title links to the update's own page (as the permalink button at the foot of the card does), except on that
            page itself -->
       <!-- an update with a title leads with its date in gold (a post's date, a status update's date and time), then the
@@ -519,7 +587,7 @@
            times are <time> elements, so machines can read them too. An h1 on the update's own page, an h2 among the
            other updates -->
       {#if n.title}<p class="update-date flex items-center justify-between gap-2">
-          {@render stamp(n, !n.post)}{#if single}{@render heart(n)}{@render permalink(n)}{/if}
+          {@render stamp(n, !n.post)}{#if single}{@render views(n)}{@render heart(n)}{@render permalink(n)}{/if}
         </p>
         <svelte:element this={single ? "h1" : "h2"} class="update-heading"
           >{#if single}{n.title}{:else}<a class="title-link" href="{TRACKSIDE}{n.slug}/">{n.title}</a
@@ -528,7 +596,9 @@
       {:else}<svelte:element
           this={single ? "h1" : "h2"}
           class="update-heading update-date flex items-center justify-between gap-2"
-          >{@render stamp(n, true)}{#if single}{@render heart(n)}{@render permalink(n)}{/if}</svelte:element
+          >{@render stamp(n, true)}{#if single}{@render views(n)}{@render heart(n)}{@render permalink(
+              n,
+            )}{/if}</svelte:element
         >{/if}
       <!-- on a page of updates, a long one is cut off with a fade, and Read more goes to its own page -->
       <div class="update-body" class:clamped={clamped(n)} data-body={n.slug}>
@@ -559,7 +629,7 @@
           </ul>
         {/if}
       </div>
-      {#if clamped(n)}<a class="read-more" href="{TRACKSIDE}{n.slug}/">Read more →</a>{/if}
+      {#if clamped(n)}<a class="read-more" href="{TRACKSIDE}{n.slug}/" onclick={() => read(n.slug)}>Read more →</a>{/if}
       <!-- on a page of updates, the comments button, drawn like the ← Map button, with a speech bubble: a link to the
            thread on the update's own page; when the update's comments are off, the same button greyed out and struck
            through, which can't be pressed. An update's own page has its thread right below instead -->
@@ -571,11 +641,14 @@
             >{:else}<a
               class="btn btn-grey comments-button gap-1.5"
               href="{TRACKSIDE}{n.slug}/#comments"
-              onclick={() => track("open_comments", { where: "trackside", slug: n.slug })}
+              onclick={() => {
+                track("open_comments", { where: "trackside", slug: n.slug });
+                read(n.slug);
+              }}
               ><Icon kind="comment" />
               {commentsLabel(n)}</a
             >{/if}
-          {@render heart(n)}
+          {@render views(n)}{@render heart(n)}
           <!-- the permalink, at the right end of the row, so the heading above has the card's full width -->
           {@render permalink(n)}
         </div>{/if}
@@ -770,6 +843,10 @@
     .popped :global(svg) {
       animation: none;
     }
+  }
+  /* an update's readers, beside its heart: quiet, like the heart's count; the date line's caps and spacing undone */
+  .view-count {
+    @apply p-1 text-sm font-semibold tracking-normal text-(--mute) normal-case;
   }
   /* the message under a heart that didn't work: small, on the card's panel, over whatever's below */
   .heart-note {

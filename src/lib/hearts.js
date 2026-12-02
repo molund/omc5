@@ -1,4 +1,5 @@
-// Hearts on Trackside's updates: tap to heart an update, tap again to take it back. They're kept by the hearts service
+// Hearts on Trackside's updates: tap to heart an update, tap again to take it back. And views: the updates read in this
+// browser, once each, which only browsers that ask see until they're public (hearts/README.md). They're kept by the hearts service
 // (hearts/ in this repo) on the comment server, at comments.olund.ca/hearts/, or on the local one (remark42/compose.local.yaml)
 // in `npm run dev`. Every call is a GET or a POST with a plain-text body, so the browser makes it with no CORS preflight
 // (see hearts/README.md for the payloads).
@@ -32,19 +33,34 @@ export const automated = () => typeof navigator !== "undefined" && navigator.web
 const post = (path, body) => fetch(`${HEARTS}${path}`, { method: "POST", body: JSON.stringify(body) });
 
 /**
- * The hearts on a page of updates, in one request.
+ * Whether this browser asks for the views while they're hidden: set by hand in the console, on Mike's own browsers
+ * (`localStorage.setItem("hearts-views", "true")`).
+ * @returns {boolean}
+ */
+function wantsViews() {
+  try {
+    return localStorage.getItem("hearts-views") === "true";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The hearts on a page of updates, in one request, and the views when the service sends them.
  * @param {string[]} slugs The updates' slugs (at most 50).
- * @returns {Promise<{ counts: Record<string, number>, mine: Record<string, boolean> } | null>} Each update's hearts,
- *   and the ones this browser has hearted; null if the service can't be reached.
+ * @returns {Promise<{ counts: Record<string, number>, mine: Record<string, boolean>,
+ *   views: Record<string, number> | null } | null>} Each update's hearts, the ones this browser has hearted, and each
+ *   update's views (null while they're hidden from this browser); null if the service can't be reached.
  */
 export function fetchHearts(slugs) {
-  return post("/counts", { slugs, client: clientId() })
+  return post("/counts", { slugs, client: clientId(), ...(wantsViews() && { views: true }) })
     .then((r) => (r.ok ? r.json() : null))
     .then((r) =>
       r
         ? {
-            counts: Object.fromEntries(slugs.map((s, i) => [s, r.counts[i] ?? 0])),
-            mine: Object.fromEntries(slugs.map((s, i) => [s, r.mine.includes(i)])),
+            counts: Object.fromEntries(slugs.map((s, i) => [s, r.hearts[i] ?? 0])),
+            mine: Object.fromEntries(slugs.map((s, i) => [s, r.hearted.includes(i)])),
+            views: r.views ? Object.fromEntries(slugs.map((s, i) => [s, r.views[i] ?? 0])) : null,
           }
         : null,
     )
@@ -82,4 +98,46 @@ export async function setHeart(slug, on) {
   } catch (e) {
     throw new Error(e instanceof Error && e.message && !(e instanceof TypeError) ? e.message : UNAVAILABLE);
   }
+}
+
+// the updates this browser has reported as read, kept so each goes to the service only once
+const SEEN = "hearts-seen";
+// the ones read since the last report, sent together
+const queue = [];
+let flushTimer;
+
+/**
+ * Marks an update as read in this browser. It's reported to the service once, with any others read around then, 10
+ * seconds after the last, or as the page is hidden or left. Not in a browser that says it's automated.
+ * @param {string} slug The update's slug.
+ * @returns {boolean} Whether it's new, so the page can count it at once.
+ */
+export function markSeen(slug) {
+  if (automated() || !clientId() || queue.includes(slug)) return false;
+  try {
+    const seen = JSON.parse(localStorage.getItem(SEEN) ?? "[]");
+    if (seen.includes(slug)) return false;
+    localStorage.setItem(SEEN, JSON.stringify([...seen, slug]));
+  } catch {
+    return false;
+  }
+  queue.push(slug);
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(flushSeen, 10_000);
+  return true;
+}
+
+// a beacon, which the browser sends even as the page goes away; plain text, so there's no CORS preflight, and the
+// service answers with an empty 204
+function flushSeen() {
+  clearTimeout(flushTimer);
+  while (queue.length) {
+    const body = JSON.stringify({ slugs: queue.splice(0, 50), client: clientId() });
+    navigator.sendBeacon?.(`${HEARTS}/seen`, new Blob([body], { type: "text/plain" }));
+  }
+}
+
+if (typeof document !== "undefined") {
+  addEventListener("pagehide", flushSeen);
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flushSeen());
 }
