@@ -73,6 +73,16 @@ export const ABOUT = {
 };
 
 /**
+ * Where every update is from, so search engines can tie them to Surrey: the route's bounding box (south west north east),
+ * the same as the Dataset's spatialCoverage in statusData.js.
+ */
+export const PLACE = {
+  "@type": "Place",
+  name: "Surrey, British Columbia: Hillcrest to Bakerview",
+  geo: { "@type": "GeoShape", box: "49.128 -122.764 49.152 -122.712" },
+};
+
+/**
  * An update as a schema.org BlogPosting, for its own page.
  * @param {import("./status.js").Note} n
  * @param {string} headline The update's title, or its date for a status update without one.
@@ -91,6 +101,7 @@ export function blogPosting(n, headline) {
     url: permalink(n),
     mainEntityOfPage: permalink(n),
     about: ABOUT,
+    contentLocation: PLACE,
     inLanguage: "en",
   };
 }
