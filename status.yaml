@@ -1,6 +1,6 @@
 # Clayton Clipper status. The site reads it (src/lib/status.js); running the deploy workflow by hand or through the API updates
 # it (see .github/workflows/deploy.yml). Times are BC time (UTC−7), rounded to the nearest quarter hour.
-updated: 2026-12-01T21:45-07:00
+updated: 2026-12-02T10:45-07:00
 # the span the gantry is working on (Clayton Clipper span numbers, 3-104)
 span: 44
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
@@ -8,9 +8,9 @@ hung: false
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "The Clayton Clipper is finally crossing Highway 15. Or at least one of the right-turn lanes."
-card-text-until: 2026-12-01
-card-text-from: the-clipper-starts-crossing-highway-15
+card-text: "Went by the Honeybee Centre this morning to see the Clayton Clipper's overnight move. There's now a support at the first cut-out in the concrete railings, and it's one of the long supports, not the short one that is usually at the front."
+card-text-until: 2026-12-02
+card-text-from: construction-update-for-wednesday-dec-2-2026
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
 # Leash Log on every push
 spans-per-week: 2.40
@@ -32,6 +32,10 @@ spans-per-week: 2.40
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
+  - 2026-12-02T10:45-07:00: "Clayton Clipper construction update for Wednesday, Dec. 2, 2026"
+    summary: "Went by the Honeybee Centre this morning to see the Clayton Clipper's overnight move. There's now a support at the first cut-out in the concrete railings, and it's one of the long supports, not the short one that is usually at the front."
+    block:
+      - "The cut-out is about two-thirds of the way across span 45, so even with the overnight progress, the current span stays at 44 and the velocity is unchanged."
   - 2026-12-01T21:45-07:00: "The Clayton Clipper starts crossing Highway 15"
     summary: "The Clayton Clipper is finally crossing Highway 15. Or at least one of the right-turn lanes."
     photo:
