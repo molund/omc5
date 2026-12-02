@@ -55,10 +55,10 @@ notes:
           summary: "It should show up on the [DriveBC cameras](https://www.drivebc.ca/?pan=-122.734876%2C49.13704722812193&zoom=14.877416069685543&camIndex=1&type=camera&id=93)."
           block:
             - "The sign actually was updated today:"
-            - "Dec. 1–Dec. 8, 8 p.m. to 6 a.m."
+            - "- Dec. 1–Dec. 8, 8 p.m. to 6 a.m."
             - "The notice says:"
-            - "Dec. 1–7, 9 p.m. to 6 a.m."
-            - "…but 50% is still a pass."
+            - "- Dec. 1–Dec. 7, 9 p.m. to 6 a.m."
+            - "But hey, 50% is still a pass."
   - 2026-11-30T07:45-07:00: "The Clayton Clipper crosses the old New Westminster Southern Railway"
     summary: "More than a century ago, trains ran through this spot. Now the tracks are coming back, this time up on an elevated guideway."
     photo:
