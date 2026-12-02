@@ -7,6 +7,7 @@
   import { status, asOf, followUpTime } from "../src/lib/status.js";
   import { inline, plainText } from "../src/lib/inline.js";
   import { SITE, REMARK42, threadUrl, fetchRemarkCounts, fetchFrozen } from "../src/lib/comments.js";
+  import { fetchHearts, setHeart, automated } from "../src/lib/hearts.js";
   import { track } from "../src/lib/track.js";
   import { blogPosting, blogPage, ldScript, isoBC, published, modified } from "../src/lib/seo.js";
   import Icon from "../src/Icon.svelte";
@@ -90,6 +91,48 @@
       : commentCount(n) === 0 && n.comments === "on"
         ? "Leave a comment"
         : "Comments";
+
+  // the hearts on the updates on the page (src/lib/hearts.js), by slug, and the ones this browser has hearted; the hearts
+  // show only once they've loaded, so there's no heart that can't be used when the service is down
+  let hearts = $state({ loaded: false, counts: {}, mine: {} });
+  // a short message under a heart that didn't work, by slug, for a few seconds
+  let heartNote = $state({});
+  // the update whose heart was just tapped on, for its pop
+  let popped = $state("");
+  // the updates with a heart on its way to the service; a tap meanwhile is sent when it's done
+  const sending = new Set();
+  // a tap: the heart changes at once, then goes to the service (which takes a moment: it has to solve a proof of work),
+  // and changes back if that fails. Not offered at all in a browser that says it's automated
+  async function toggleHeart(n) {
+    if (automated()) return;
+    const slug = n.slug;
+    const on = !hearts.mine[slug];
+    hearts.mine[slug] = on;
+    hearts.counts[slug] = Math.max(0, (hearts.counts[slug] ?? 0) + (on ? 1 : -1));
+    popped = on ? slug : "";
+    track("heart", { slug, on });
+    if (sending.has(slug)) return;
+    sending.add(slug);
+    // what the service has
+    let saved = !on;
+    try {
+      while (hearts.mine[slug] !== saved) {
+        const want = hearts.mine[slug];
+        const count = await setHeart(slug, want);
+        saved = want;
+        if (hearts.mine[slug] === want) hearts.counts[slug] = count;
+      }
+    } catch (e) {
+      if (hearts.mine[slug] !== saved) {
+        hearts.counts[slug] = Math.max(0, hearts.counts[slug] + (saved ? 1 : -1));
+        hearts.mine[slug] = saved;
+      }
+      heartNote[slug] = e.message;
+      setTimeout(() => delete heartNote[slug], 4000);
+    } finally {
+      sending.delete(slug);
+    }
+  }
 
   // Pages of 10 updates, newest first
   const PAGE_SIZE = 10;
@@ -186,6 +229,16 @@
     if (live.length) fetchRemarkCounts(live.map((n) => threadUrl(n.slug))).then((c) => (counts = { ...counts, ...c }));
     if (!Object.keys(frozen).length && list.some((n) => n.comments === "readonly"))
       fetchFrozen().then((f) => (frozen = f));
+    // the hearts, in one request for the page too
+    fetchHearts(list.slice(0, 50).map((n) => n.slug)).then(
+      (h) =>
+        h &&
+        (hearts = {
+          loaded: true,
+          counts: { ...hearts.counts, ...h.counts },
+          mine: { ...hearts.mine, ...h.mine },
+        }),
+    );
   }
   // the updates short enough to show whole
   function measureClamps() {
@@ -365,6 +418,24 @@
 <!-- a photo and its caption, under a note or among its further paragraphs -->
 <!-- a read-only thread's comments, each with its author and date, its replies indented under it -->
 <!-- an update's permalink: the share icon, a real link to the update's own page that copies its address when tapped -->
+<!-- an update's heart, Instagram-style: tap to heart it, tap again to take it back, with its count; filled once hearted.
+     A message under it for a moment when it didn't work -->
+{#snippet heart(n)}{#if hearts.loaded}<span class="relative inline-flex items-center">
+      <button
+        class="heart-button flex items-center gap-1"
+        class:hearted={hearts.mine[n.slug]}
+        class:popped={popped === n.slug}
+        type="button"
+        aria-pressed={!!hearts.mine[n.slug]}
+        aria-label={hearts.counts[n.slug] ? `Heart (${hearts.counts[n.slug]})` : "Heart"}
+        title={hearts.mine[n.slug] ? "Take back your heart" : "Heart this update"}
+        onclick={() => toggleHeart(n)}
+        ><Icon kind={hearts.mine[n.slug] ? "heart-filled" : "heart"} />{#if hearts.counts[n.slug]}<span
+            >{hearts.counts[n.slug]}</span
+          >{/if}</button
+      >{#if heartNote[n.slug]}<span class="heart-note absolute top-full right-0" role="status">{heartNote[n.slug]}</span
+        >{/if}
+    </span>{/if}{/snippet}
 {#snippet permalink(n)}<a
     class="ml-auto shrink-0 p-1 text-(--mute) hover:text-(--accent)"
     href="{TRACKSIDE}{n.slug}/"
@@ -448,7 +519,7 @@
            times are <time> elements, so machines can read them too. An h1 on the update's own page, an h2 among the
            other updates -->
       {#if n.title}<p class="update-date flex items-center justify-between gap-2">
-          {@render stamp(n, !n.post)}{#if single}{@render permalink(n)}{/if}
+          {@render stamp(n, !n.post)}{#if single}{@render heart(n)}{@render permalink(n)}{/if}
         </p>
         <svelte:element this={single ? "h1" : "h2"} class="update-heading"
           >{#if single}{n.title}{:else}<a class="title-link" href="{TRACKSIDE}{n.slug}/">{n.title}</a
@@ -457,7 +528,7 @@
       {:else}<svelte:element
           this={single ? "h1" : "h2"}
           class="update-heading update-date flex items-center justify-between gap-2"
-          >{@render stamp(n, true)}{#if single}{@render permalink(n)}{/if}</svelte:element
+          >{@render stamp(n, true)}{#if single}{@render heart(n)}{@render permalink(n)}{/if}</svelte:element
         >{/if}
       <!-- on a page of updates, a long one is cut off with a fade, and Read more goes to its own page -->
       <div class="update-body" class:clamped={clamped(n)} data-body={n.slug}>
@@ -504,6 +575,7 @@
               ><Icon kind="comment" />
               {commentsLabel(n)}</a
             >{/if}
+          {@render heart(n)}
           <!-- the permalink, at the right end of the row, so the heading above has the card's full width -->
           {@render permalink(n)}
         </div>{/if}
@@ -676,6 +748,32 @@
   /* the ellipsis for a run of pages left out */
   .page-gap {
     @apply px-1 text-sm text-(--pager-flat-ink);
+  }
+  /* an update's heart: a quiet icon with its count, which turns the heart colour once hearted (and on hover); the date
+     line's gold capitals don't carry over to the count */
+  .heart-button {
+    @apply cursor-pointer rounded-md border-0 bg-transparent p-1 text-sm font-semibold tracking-normal text-(--mute) normal-case hover:text-(--heart);
+  }
+  .hearted {
+    @apply text-(--heart);
+  }
+  /* a heart just tapped on pops, unless the reader would rather things didn't move */
+  .popped :global(svg) {
+    animation: heart-pop 0.3s ease-out;
+  }
+  @keyframes heart-pop {
+    50% {
+      transform: scale(1.3);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .popped :global(svg) {
+      animation: none;
+    }
+  }
+  /* the message under a heart that didn't work: small, on the card's panel, over whatever's below */
+  .heart-note {
+    @apply z-10 mt-1 w-max max-w-60 rounded-md border border-(--line) bg-(--panel) px-2 py-1 text-xs font-normal tracking-normal text-(--ink) normal-case shadow-card;
   }
   /* an update's photo, with rounded corners */
   .update-photo {

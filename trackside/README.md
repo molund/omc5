@@ -128,6 +128,22 @@ update has its own thread, keyed by its page's address (`threadUrl()` in `src/li
   `prerender.js` into `dist/trackside/comments.json`, so readers load them from GitHub Pages, not the comment server).
   Remark42 itself isn't told; a thread that can't be read at the deploy is left out, with a warning on the run.
 
+## Hearts
+
+Each update has a heart, Instagram-style: tap to heart it, tap again to take it back, with its count. Anyone can heart,
+without signing in; the browser keeps its own id (one heart per update per browser). The hearts are kept by the hearts
+service (`hearts/`, see its README) on the comment server, at https://comments.olund.ca/hearts/.
+
+- On a page of updates, the heart is in the card's footer, beside the comments button; on an update's own page, at the
+  end of the date line, beside the permalink. It works whatever the update's `comments:` setting.
+- One request per page for all its hearts (`fetchHearts()` in `src/lib/hearts.js`). The hearts show only once they've
+  loaded, so there's no heart that can't be used when the service is down.
+- A tap changes the heart at once, then solves a proof of work (ALTCHA's `altcha-lib`, in Web Workers;
+  `src/lib/heartsSolve.js`, loaded on the first tap) and sends it; the heart changes back, with a short message under it,
+  if that fails. A browser that says it's automated (`navigator.webdriver`) sends nothing.
+- In `npm run dev` the hearts come from the local comment server (`remark42/compose.local.yaml`); with it not running,
+  there are no hearts. Updates' own pages exist only in the build (`npm run build`, then `npx vite preview`).
+
 ## Settings
 
 - `PAGE_SIZE` (10 updates a page) is set in both `TracksidePage.svelte` and `prerender.js`.

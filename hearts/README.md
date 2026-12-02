@@ -71,7 +71,7 @@ them cost more and more, and keep out the cloud servers that bots run on.
 - **Limits.** 30 hearts or un-hearts a minute per IP, and 5 browsers hearting one update from one IP in a day.
 - **Real updates only.** A slug has to be on Trackside: in https://clayton-clipper.olund.ca/sitemap.xml, re-read every 10
   minutes, or when a slug it doesn't know turns up (at most once a minute).
-- Trackside itself doesn't offer the heart in a browser that says it's automated (`navigator.webdriver`).
+- Trackside itself sends no hearts from a browser that says it's automated (`navigator.webdriver`).
 
 Reading the counts is never blocked.
 
