@@ -1,0 +1,32 @@
+# Remark42 on this computer, for trying out customizations (remark.css) before they go to the VM:
+#   docker compose -f remark42/compose.local.yaml up
+# (or right-click this file in VS Code: Compose Up), then open http://localhost:8042/web/ and sign in with "Dev".
+# No secrets: it signs in through Remark42's dev login instead of Google, GitHub and email, and sends no email.
+# compose.yaml is the one on the VM.
+services:
+  remark42:
+    image: ghcr.io/umputun/remark42:latest
+    container_name: remark42-local
+    environment:
+      REMARK_URL: http://localhost:8042
+      SECRET: local-only-not-a-secret
+      # "remark" is the demo page's site, at http://localhost:8042/web/
+      SITE: trackside,remark
+      AUTH_DEV: "true"
+      AUTH_ANON: "true"
+      ADMIN_SHARED_ID: dev_user
+      IMAGE_RESIZE_WIDTH: 640
+      IMAGE_RESIZE_HEIGHT: 640
+      IMAGE_MAX_SIZE: 1000000
+    ports:
+      - "8042:8080"
+      # the dev login
+      - "8084:8084"
+    volumes:
+      # local comments, kept between runs in a Docker volume (docker compose ... down -v starts over)
+      - data:/srv/var
+      # our remark.css in place of the image's; edit it and reload the page
+      - ./web/remark.css:/srv/web/remark.css
+
+volumes:
+  data:
