@@ -5,3 +5,6 @@ dist-ssr/
 .DS_Store
 __pycache__/
 .vite/
+
+# Remark42 secrets: only on the VM (and a local copy)
+remark42/remark42.env

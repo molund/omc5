@@ -1,0 +1,17 @@
+# Remark42, the comment server at https://comments.olund.ca, on the Google Cloud VM "remark42" (us-west1-b), in
+# /srv/remark42. The same container as the original `docker run`: start it from that folder with `docker compose up -d`.
+services:
+  remark42:
+    image: ghcr.io/umputun/remark42:latest
+    container_name: remark42
+    restart: always
+    # The settings, secrets included; kept only on the VM. remark42.env.example lists them without the secrets.
+    env_file: remark42.env
+    ports:
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      # The comments, avatars, pictures, backups and the Let's Encrypt certificate. Data, not config: not in the repo.
+      - ./var:/srv/var
+      # The front end, with our own remark.css (the copy in this folder).
+      - ./web:/srv/web
