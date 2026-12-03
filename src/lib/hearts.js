@@ -117,6 +117,8 @@ let flushTimer;
  * @returns {boolean} Whether it's new, so the page can count it at once.
  */
 export function markSeen(slug) {
+  // not in the Leash Log's preview (?embed, trackside/index.html): those are Mike's views, not readers'
+  if (document.documentElement.classList.contains("embedded")) return false;
   if (automated() || !clientId() || queue.includes(slug)) return false;
   try {
     const seen = JSON.parse(localStorage.getItem(SEEN) ?? "[]");

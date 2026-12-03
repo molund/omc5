@@ -584,7 +584,7 @@
   </header>
   <!-- on an update's own page, a way back to where the reader came from: the map, or the updates (also for a reader from
        elsewhere) -->
-  {#if single}<p class="mt-4 mb-0">
+  {#if single}<p class="back-row mt-4 mb-0">
       <a class="back-link" href={cameFrom === "map" ? MAP : TRACKSIDE} onclick={goBack}
         >‹ {cameFrom === "map" ? "Map" : "All updates"}</a
       >
@@ -724,6 +724,15 @@
   /* an update's own page's way back, over its card: a small text link */
   .back-link {
     @apply text-sm font-semibold text-(--link) no-underline hover:underline;
+  }
+  /* ?embed (trackside/index.html): the page in the Leash Log's preview, which has its own banners: no header and no way
+     back, and the update flat on the page rather than raised on a card */
+  :global(html.embedded) .page-header,
+  :global(html.embedded) .back-row {
+    @apply hidden;
+  }
+  :global(html.embedded) .update-card {
+    @apply mt-0 rounded-none border-0 bg-transparent p-0 shadow-none;
   }
   /* an update's heading: its title */
   .update-heading {

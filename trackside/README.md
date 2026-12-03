@@ -28,6 +28,9 @@ the real text, and then Svelte takes over in the browser for the comments and co
 - An update is addressed by its slug: `/trackside/?post=clipper-completes-span-36` scrolls to it (the page's script
   calls `scrollIntoView()`, there are no hash anchors). The old `#slug` links still work, and an old
   `?post=<slug>&comments` link goes on to the update's own page at `#comments`.
+- `/trackside/<slug>/?embed` — an update's own page as the Leash Log's preview shows it: no header or back link, and
+  the update flat on the page instead of on a card (`html.embedded`, set in `index.html` before the page draws), with
+  its comments as usual. It sends nothing to Google Analytics and doesn't count a view, as those are Mike's.
 
 The progress card's Comments button (and a tap on its note) goes to the newest update's own page at its comments,
 `/trackside/clipper-completes-span-36/#comments`. The card shows that text and button only while the newest
