@@ -149,6 +149,7 @@ notes:
   - 2026-11-22: "Langley Launcher closes in on Hwy 10"
     summary: "I had to go to Langley today, so I stopped by to check on the Langley Launcher. It's making good progress through the Willowbrook Mall parking lot, with two more moves to reach the Langley Bypass (Highway 10) and three to get across."
     post: true
+    comments: readonly
     photo:
       file: 2026-11-22-the-langley-launchers-next-moves.jpg
       caption: "The Langley Launcher in the Willowbrook Mall parking lot."
