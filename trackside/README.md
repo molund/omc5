@@ -134,8 +134,8 @@ Each update has a heart, Instagram-style: tap to heart it, tap again to take it 
 without signing in; the browser keeps its own id (one heart per update per browser). The hearts are kept by the hearts
 service (`hearts/`, see its README) on the comment server, at https://comments.olund.ca/hearts/.
 
-- The heart leads the actions row at the foot of every card, the same on a page of updates and on an update's own page:
-  the heart, the comments link and the readers on the left, the permalink on the right, in one row that never wraps. It
+- The heart is in the actions row at the foot of every card, the same on a page of updates and on an update's own page:
+  the comments link, the heart and the readers on the left, the permalink on the right, in one row that never wraps. It
   works whatever the update's `comments:` setting.
 - One request per page for all its hearts (`fetchHearts()` in `src/lib/hearts.js`). The hearts show only once they've
   loaded, so there's no heart that can't be used when the service is down.

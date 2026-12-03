@@ -647,10 +647,10 @@
       </div>
       {#if clamped(n)}<a class="read-more" href="{TRACKSIDE}{n.slug}/" onclick={() => read(n.slug)}>Read more →</a>{/if}
       <!-- every update's actions, the same on a page of updates and on its own page, in one row that never wraps: the
-           heart, the comments (a link to the thread on the update's own page) and the readers on the left, the permalink
+           comments (a link to the thread on the update's own page), the heart and the readers on the left, the permalink
            on the right -->
       <div class="update-footer mt-3.5 flex items-center gap-1">
-        {@render heart(n)}{@render comments(n)}{@render views(n)}
+        {@render comments(n)}{@render heart(n)}{@render views(n)}
         {@render permalink(n)}
       </div>
     </article>
