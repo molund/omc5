@@ -41,6 +41,7 @@ notes:
           caption: "It looks a lot like last night’s photo. But if you look closely, the supports are in different places."
   - 2026-12-01T21:45-07:00: "The Clayton Clipper starts crossing Highway 15"
     summary: "The Clayton Clipper is finally crossing Highway 15. Or at least one of the right-turn lanes."
+    featured: true
     photo:
       file: 2026-12-01-photo.jpg
       caption: "The Clayton Clipper on the first night of the crossing."
@@ -69,6 +70,7 @@ notes:
           summary: "The Clayton Clipper is all lit up on the [DriveBC cameras](https://www.drivebc.ca/images/93.jpg?t=1796178474) for the first night of the Hwy 15 crossing!"
   - 2026-11-30T07:45-07:00: "The Clayton Clipper crosses the old New Westminster Southern Railway"
     summary: "More than a century ago, trains ran through this spot. Now the tracks are coming back, this time up on an elevated guideway."
+    featured: true
     photo:
       file: 2026-11-30-clayton-clipper-over-new-westminster-southern-railway.jpg
       caption: "The Clayton Clipper over spans 44 to 46. The black line with cross-ties shows the historic New Westminster Southern Railway, crossing the guideway between spans 44 and 45. Tracks then, tracks again soon."
@@ -116,7 +118,6 @@ notes:
   - 2026-11-26T06:30-07:00: "8-night Pacific Highway crossing begins tonight?"
     slug: construction-update-for-thursday-nov-26-2026
     summary: "Tonight's [overnight turn restrictions](https://surreylangleyskytrain.gov.bc.ca/app/uploads/sites/938/2026/11/SLS-20261123-Traffic-Update-at-Fraser-Highway-and-Highway-15.pdf) should signal the start of the crawl over Highway 15."
-    featured: true
     block:
       - "The Clayton Clipper must carry itself across spans 43–47, including the steel girders crossing Highway 15 (it will always be 176 Street to me), before reaching span 48 on the west side of the intersection. The notice is for eight nights, from Nov. 26 to Dec. 3."
       - "Push the [play](https://clayton-clipper.olund.ca/play/?span=42) button on the map to see an animation of what it might look like. Five spans in eight days will definitely put a spike in my velocity chart."
