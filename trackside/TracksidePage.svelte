@@ -775,6 +775,10 @@
   :global(html.embedded) .update-card {
     @apply mt-0 rounded-none border-0 bg-transparent p-0 shadow-none;
   }
+  /* ?embed: the preview is narrow, so the page's sides take a third of their usual space */
+  :global(html.embedded) .page-column {
+    @apply px-1.5;
+  }
   /* ?embed: a tapped link's address, in a dark tip by it; a long one wraps anywhere rather than running off the side */
   .link-tip {
     @apply z-20 rounded-md bg-(--ink) px-3 py-2 text-sm break-all text-(--panel) shadow-card;
