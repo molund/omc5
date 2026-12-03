@@ -726,7 +726,7 @@
   {/if}
   <!-- the footer, at the very bottom of every Trackside page: who's behind this, and links to the About and Privacy pages;
        small and muted, centred under a thin line, with the links on their own line -->
-  <footer class="mt-10 border-t border-(--line) pt-3.5 pb-1 text-center text-xs text-(--mute)">
+  <footer class="page-footer">
     <p class="mx-0 mt-0 mb-1">A hobby project by Mike, not affiliated with TransLink.</p>
     <a class="text-(--link)" href="{MAP}about/">About this site</a>
     ·
@@ -761,11 +761,16 @@
   .back-link {
     @apply text-sm font-semibold text-(--link) no-underline hover:underline;
   }
-  /* ?embed (trackside/index.html): the page in the Leash Log's preview, which has its own banners: no header and no way
-     back, and the update flat on the page rather than raised on a card */
+  /* ?embed (trackside/index.html): the page in the Leash Log's preview, which has its own banners: no header, no way back
+     and no footer, and the update flat on the page rather than raised on a card */
   :global(html.embedded) .page-header,
-  :global(html.embedded) .back-row {
+  :global(html.embedded) .back-row,
+  :global(html.embedded) .page-footer {
     @apply hidden;
+  }
+  /* the footer, at the very bottom of every Trackside page: small and muted, centred under a thin line */
+  .page-footer {
+    @apply mt-10 border-t border-(--line) pt-3.5 pb-1 text-center text-xs text-(--mute);
   }
   :global(html.embedded) .update-card {
     @apply mt-0 rounded-none border-0 bg-transparent p-0 shadow-none;
