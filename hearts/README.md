@@ -9,7 +9,8 @@ update per id.
 
 It counts views too: an update read in a browser, once per id, when it has been on screen for a moment (Trackside
 decides that; see `markSeen` in `src/lib/hearts.js`). Only browsers that ask for them see the counts
-(`localStorage.setItem("hearts-views", "true")` in the console on the site) until `PUBLIC_VIEWS=true`.
+(`localStorage.setItem("hearts-views", "true")` in the console on the site, or opening the site once with
+`?views=true` where there is no console, on a phone; `?views=false` takes it back) until `PUBLIC_VIEWS=true`.
 
 ## API
 

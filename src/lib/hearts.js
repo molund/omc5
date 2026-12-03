@@ -34,11 +34,15 @@ const post = (path, body) => fetch(`${HEARTS}${path}`, { method: "POST", body: J
 
 /**
  * Whether this browser asks for the views while they're hidden: set by hand in the console, on Mike's own browsers
- * (`localStorage.setItem("hearts-views", "true")`).
+ * (`localStorage.setItem("hearts-views", "true")`), or, where there's no console (his phone), by opening any page of the
+ * site once with ?views=true in the address (?views=false takes it back). Kept in localStorage either way.
  * @returns {boolean}
  */
 function wantsViews() {
   try {
+    const asked = new URLSearchParams(location.search).get("views");
+    if (asked === "true") localStorage.setItem("hearts-views", "true");
+    else if (asked === "false") localStorage.removeItem("hearts-views");
     return localStorage.getItem("hearts-views") === "true";
   } catch {
     return false;
