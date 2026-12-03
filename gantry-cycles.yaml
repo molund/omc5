@@ -13,16 +13,13 @@
 # the week up to the latest step reported (the weekly shutdown allowed for). calculated-chart-data is the figure at each
 # step of the past 96 hours, newest first, the first being spans-per-week itself; the site's build draws it as the progress
 # card's chart. status.yaml has a copy of spans-per-week
-spans-per-week: 2.40
+spans-per-week: 3.20
 calculated-chart-data:
+  - 2026-12-03T07:30-07:00: 3.20
   - 2026-11-30T17:45-07:00: 2.40
-  - 2026-11-28T14:45-07:00: 1.52
-  - 2026-11-27T17:30-07:00: 0.68
-  - 2026-11-27T13:15-07:00: 0.77
-  - 2026-11-27T09:15-07:00: 0.73
 entries:
-  - 2026-12-02T20:45-07:00:
-      span: 44
+  - 2026-12-03T07:30-07:00:
+      span: 45
       stage: arrived at span
   - 2026-11-30T17:45-07:00:
       span: 44
