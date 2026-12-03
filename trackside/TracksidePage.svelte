@@ -84,7 +84,7 @@
   // the read-only threads (`comments: readonly`), by slug, as they were when the site was built (trackside/prerender.js)
   let frozen = $state({});
   const commentCount = (n) => (n.comments === "readonly" ? frozen[n.slug]?.count : counts[threadUrl(n.slug)]);
-  // the comments button's words: "Leave a comment" only where one can be left
+  // the comments link's label (read aloud, and its tooltip): "Leave a comment" only where one can be left
   const commentsLabel = (n) =>
     commentCount(n)
       ? `Comments (${commentCount(n)})`
@@ -489,6 +489,24 @@
     </span>{/if}{/snippet}
 <!-- an update's readers: an eye and the count, once the service sends them (to every reader once views are public; until
      then only to browsers that ask, hearts/README.md) and there's at least one -->
+<!-- an update's comments, drawn like its heart: a speech bubble and the count, a link to the thread on the update's own
+     page (on that page, a jump down to it); when comments are off, the bubble struck through, which can't be pressed -->
+{#snippet comments(n)}{#if n.comments === "off"}<span
+      class="comments-off flex items-center gap-1"
+      role="img"
+      aria-label="Comments off"
+      title="Comments off"><Icon kind="comment-off" /></span
+    >{:else}<a
+      class="comments-link flex items-center gap-1"
+      href="{TRACKSIDE}{n.slug}/#comments"
+      aria-label={commentsLabel(n)}
+      title={commentsLabel(n)}
+      onclick={() => {
+        track("open_comments", { where: "trackside", slug: n.slug });
+        read(n.slug);
+      }}
+      ><Icon kind="comment" />{#if commentCount(n)}<span>{commentCount(n)}</span>{/if}</a
+    >{/if}{/snippet}
 {#snippet views(n)}{#if hearts.views?.[n.slug]}<span
       class="view-count flex items-center gap-1"
       role="img"
@@ -587,7 +605,7 @@
            times are <time> elements, so machines can read them too. An h1 on the update's own page, an h2 among the
            other updates -->
       {#if n.title}<p class="update-date flex items-center justify-between gap-2">
-          {@render stamp(n, !n.post)}{#if single}{@render views(n)}{@render heart(n)}{@render permalink(n)}{/if}
+          {@render stamp(n, !n.post)}
         </p>
         <svelte:element this={single ? "h1" : "h2"} class="update-heading"
           >{#if single}{n.title}{:else}<a class="title-link" href="{TRACKSIDE}{n.slug}/">{n.title}</a
@@ -596,9 +614,7 @@
       {:else}<svelte:element
           this={single ? "h1" : "h2"}
           class="update-heading update-date flex items-center justify-between gap-2"
-          >{@render stamp(n, true)}{#if single}{@render views(n)}{@render heart(n)}{@render permalink(
-              n,
-            )}{/if}</svelte:element
+          >{@render stamp(n, true)}</svelte:element
         >{/if}
       <!-- on a page of updates, a long one is cut off with a fade, and Read more goes to its own page -->
       <div class="update-body" class:clamped={clamped(n)} data-body={n.slug}>
@@ -630,28 +646,13 @@
         {/if}
       </div>
       {#if clamped(n)}<a class="read-more" href="{TRACKSIDE}{n.slug}/" onclick={() => read(n.slug)}>Read more →</a>{/if}
-      <!-- on a page of updates, the comments button, drawn like the ← Map button, with a speech bubble: a link to the
-           thread on the update's own page; when the update's comments are off, the same button greyed out and struck
-           through, which can't be pressed. An update's own page has its thread right below instead -->
-      <!-- (an update's own page has no footer: its permalink sits at the end of the date line instead) -->
-      {#if !single}<div class="update-footer mt-3.5 flex flex-wrap items-center gap-2.5">
-          {#if n.comments === "off"}<button class="btn comments-off gap-1.5" disabled
-              ><Icon kind="comment-off" />
-              Comments off</button
-            >{:else}<a
-              class="btn btn-grey comments-button gap-1.5"
-              href="{TRACKSIDE}{n.slug}/#comments"
-              onclick={() => {
-                track("open_comments", { where: "trackside", slug: n.slug });
-                read(n.slug);
-              }}
-              ><Icon kind="comment" />
-              {commentsLabel(n)}</a
-            >{/if}
-          {@render views(n)}{@render heart(n)}
-          <!-- the permalink, at the right end of the row, so the heading above has the card's full width -->
-          {@render permalink(n)}
-        </div>{/if}
+      <!-- every update's actions, the same on a page of updates and on its own page, in one row that never wraps: the
+           heart, the comments (a link to the thread on the update's own page) and the readers on the left, the permalink
+           on the right -->
+      <div class="update-footer mt-3.5 flex items-center gap-1">
+        {@render heart(n)}{@render comments(n)}{@render views(n)}
+        {@render permalink(n)}
+      </div>
     </article>
     <!-- on an update's own page, its comments, always shown, at #comments (clear of the bar at the top), below the card
          rather than inside it, so the thread has the page's full width: the thread (Remark42), or for a read-only one, its
@@ -742,13 +743,13 @@
     column-gap: 0.3em; /* about a space */
     height: 1lh;
   }
-  /* the comments button's row, under a thin line at the foot of the card */
+  /* the actions' row, under a thin line at the foot of the card */
   .update-footer {
     @apply border-t border-(--line) pt-3;
   }
-  /* the comments button: .btn .btn-grey, plus the pointer and the accent outline on hover that other buttons have */
-  .comments-button {
-    @apply cursor-pointer hover:border-(--accent);
+  /* an update's comments link, beside its heart: the same quiet icon and count, in the accent colour on hover */
+  .comments-link {
+    @apply rounded-md p-1 text-sm font-semibold text-(--mute) no-underline hover:text-(--accent);
   }
   /* an update's body on a page of updates: cut off when it's long, fading into the card */
   .update-body {
@@ -795,9 +796,9 @@
   .frozen-note {
     @apply m-0 text-sm text-(--mute) italic;
   }
-  /* the comments button of an update whose comments are off: greyed out, and it can't be pressed */
+  /* the comments of an update whose comments are off: the struck-through bubble, greyed out, and it can't be pressed */
   .comments-off {
-    @apply cursor-not-allowed border-(--line) bg-(--bg) text-(--mute);
+    @apply cursor-not-allowed p-1 text-(--mute) opacity-60;
   }
   /* Previous and Next at the ends of the page numbers: outlined buttons, in GitHub's colours */
   .page-step {
