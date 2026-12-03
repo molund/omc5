@@ -258,6 +258,33 @@
       console.error("Could not copy permalink", error);
     }
   }
+  // ?embed (trackside/index.html): the page in the Leash Log's preview, where a tap on a link that would leave the page
+  // shows its address in a tip by it instead of going there; the next tap, or a scroll, puts the tip away. A link that's
+  // handled already (the permalink, which copies) and a jump down this page (the comments link) work as usual
+  let linkTip = $state(null); // { url, top } or { url, bottom }, in px from the window's edge
+  function embedClick(e) {
+    const a = e.target.closest?.("a[href]");
+    if (e.defaultPrevented || !a) return (linkTip = null);
+    const to = new URL(a.href, location.href);
+    if (to.origin === location.origin && to.pathname === location.pathname && to.hash) return (linkTip = null);
+    e.preventDefault();
+    const r = a.getBoundingClientRect();
+    // under the link, or over it when it's near the bottom of the window
+    linkTip =
+      r.bottom < innerHeight - 96
+        ? { url: to.href, top: r.bottom + 6 }
+        : { url: to.href, bottom: innerHeight - r.top + 6 };
+  }
+  onMount(() => {
+    if (!document.documentElement.classList.contains("embedded")) return;
+    const away = () => (linkTip = null);
+    document.addEventListener("click", embedClick);
+    addEventListener("scroll", away, { passive: true });
+    return () => {
+      document.removeEventListener("click", embedClick);
+      removeEventListener("scroll", away);
+    };
+  });
   onMount(() => {
     if (single) cameFrom = whereFrom();
     const params = new URLSearchParams(location.search),
@@ -712,6 +739,15 @@
     >
       Permalink copied
     </div>{/if}
+  <!-- ?embed: a tapped link's address, instead of going there (embedClick) -->
+  {#if linkTip}<div
+      class="link-tip fixed inset-x-4"
+      style={linkTip.top != null ? `top: ${linkTip.top}px` : `bottom: ${linkTip.bottom}px`}
+      role="status"
+      aria-live="polite"
+    >
+      {linkTip.url}
+    </div>{/if}
 </main>
 
 <style>
@@ -733,6 +769,10 @@
   }
   :global(html.embedded) .update-card {
     @apply mt-0 rounded-none border-0 bg-transparent p-0 shadow-none;
+  }
+  /* ?embed: a tapped link's address, in a dark tip by it; a long one wraps anywhere rather than running off the side */
+  .link-tip {
+    @apply z-20 rounded-md bg-(--ink) px-3 py-2 text-sm break-all text-(--panel) shadow-card;
   }
   /* an update's heading: its title */
   .update-heading {
