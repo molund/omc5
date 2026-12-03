@@ -128,6 +128,7 @@ notes:
           summary: "There are still zero signs of night work tonight. Although the notice did say 9 p.m."
   - 2026-11-25T16:00-07:00: "Clayton Clipper construction update for Wednesday, Nov. 25, 2026"
     summary: "A three-tower temporary support is going up for the longer span 50. It matches the one at span 29, which had 16 segments, so my guess is 16 again."
+    comments: off
     block:
       - photo:
           file: 2026-11-25-my-gantry-velocity-calculation-is-based.jpg
@@ -143,6 +144,7 @@ notes:
       - "[Watch the video on YouTube](https://youtu.be/qqgXeYz9dWw). Filmed Nov. 23. Credit to [@FraserValleySouthern](https://www.youtube.com/@FraserValleySouthern) on YouTube."
   - 2026-11-23T19:15-07:00: "Overnight work at Hwy 15 starts Thursday"
     summary: "A new traffic notice looks like the window for Clayton Clipper to cross Hwy 15."
+    comments: readonly
     block:
       - "[The notice](https://surreylangleyskytrain.gov.bc.ca/app/uploads/sites/938/2026/11/SLS-20261123-Traffic-Update-at-Fraser-Highway-and-Highway-15.pdf) lists overnight guideway work at Fraser Highway and Highway 15 from Nov 26 to Dec 3, with turn restrictions from 9 p.m. to 6 a.m. each night. It doesn’t name the gantry, but the closures start on the east side of the intersection and finish on the west."
       - "My guess is the crawl over the highway itself happens around Dec 1 to 3. That’s slower than I expected, but crossing the highway takes several support moves, and none of them can happen over live traffic."
@@ -179,6 +181,7 @@ notes:
   - 2026-11-19T16:00-07:00: "Mobile crane lifts a Clayton Clipper support into place"
     slug: construction-update-for-thursday-nov-19-2026-2
     summary: "A mobile crane is doing a job the Clayton Clipper can’t do by itself: lifting one of its supports from the ground up to the other side of span 42."
+    comments: readonly
     featured: true
     block:
       - "The front support is off its long blue legs, and one of the longer supports has taken its place at the front. The support that hangs off the back as counter ballast during moves was sitting on the ground beside the crane. By my 6:30 p.m. check-in, it was already up."
