@@ -5,11 +5,6 @@
 	# compressed, for the VM's free egress: Remark42 sends its widget (remark.mjs, 173 KB) uncompressed
 	encode zstd gzip
 	header -Server
-	# Remark42's widget files (/web/: remark.mjs, remark.css, embed.mjs) change when patch-wording.sh or our remark.css
-	# does, under the same names, and Safari keeps them for days without this; no-cache makes browsers check each time,
-	# which costs a tiny 304 when nothing changed
-	@web path /web/*
-	header @web >Cache-Control "no-cache"
 
 	handle_path /hearts/* {
 		reverse_proxy hearts:8080
