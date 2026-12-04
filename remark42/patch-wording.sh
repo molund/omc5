@@ -4,7 +4,8 @@
 #   Use Social Network  -> Use your Google or GitHub account
 #   anonymous (heading) -> Just your name   (shown when name-only sign-in is the only option under "or")
 #   Username            -> Your name        (and the widget asks for 4 letters, as the server does, not 3)
-#   Submit              -> Post
+#   Submit              -> Continue  (signing in doesn't post the comment; that's the button below)
+#   Send                -> Post comment
 # Remark42's English text is in its code, not a translation file, so this edits web/remark.mjs in place. Run it on the
 # VM from this folder after every Remark42 upgrade (an upgrade brings back the original words):
 #   bash patch-wording.sh            (or: bash patch-wording.sh path/to/remark.mjs)
@@ -36,4 +37,5 @@ swap '{id:"auth.username",defaultMessage:"Username"}' '{id:"auth.username",defau
 swap '{id:"auth.symbols-restriction",defaultMessage:"Username must contain only letters, numbers, underscores or spaces"}' \
   '{id:"auth.symbols-restriction",defaultMessage:"Use at least 4 letters, numbers or spaces, with no punctuation"}'
 swap 'name:"username",minLength:3,' 'name:"username",minLength:4,'
-swap '{id:"auth.submit",defaultMessage:"Submit"}' '{id:"auth.submit",defaultMessage:"Post"}'
+swap '{id:"auth.submit",defaultMessage:"Submit"}' '{id:"auth.submit",defaultMessage:"Continue"}'
+swap '{id:"commentForm.send",defaultMessage:"Send"}' '{id:"commentForm.send",defaultMessage:"Post comment"}'
