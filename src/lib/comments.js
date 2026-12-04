@@ -16,9 +16,11 @@ export const anchor = (t) => t.toISOString().slice(0, 16).replace(/:/g, "-");
 
 /**
  * Remark42, the self-hosted comments (comments.olund.ca, on a Google Cloud e2-micro): its address and site ID (the
- * server's SITE).
+ * server's SITE), and v, the version of its widget files: it goes into the comment frame's address, so a new one makes
+ * browsers fetch iframe.html again, which asks for remark.mjs and remark.css under the same v. Change it together with
+ * VERSION in remark42/patch-wording.sh whenever the wording or remark.css changes, so browsers don't keep the old ones.
  */
-export const REMARK42 = { host: "https://comments.olund.ca", site: "trackside" };
+export const REMARK42 = { host: "https://comments.olund.ca", site: "trackside", v: "20261203" };
 
 /**
  * An update's comment thread on Remark42: its own page's address, in full, so it's the same thread wherever the update

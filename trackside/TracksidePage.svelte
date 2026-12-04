@@ -449,6 +449,8 @@
       // oldest first, as giscus showed them, instead of Remark42's most recent activity first; a reader's own pick in the
       // sort menu still wins
       default_sort: "+time",
+      // the widget files' version, in the frame's address, so browsers fetch them again when it changes (comments.js)
+      v: REMARK42.v,
     };
     if (window.REMARK42?.createInstance) window.REMARK42.createInstance(window.remark_config);
     else if (!document.querySelector(`script[src="${REMARK42.host}/web/embed.mjs"]`)) {

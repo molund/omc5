@@ -11,7 +11,13 @@
 #   bash patch-wording.sh            (or: bash patch-wording.sh path/to/remark.mjs)
 # then restart Remark42 and reload the page. It keeps the untouched file as remark.mjs.orig the first time, and running
 # it again changes nothing. If a line says "not found", Remark42's code has changed; leave that one and tell Claude.
+#
+# It also puts VERSION on remark.mjs and remark.css in web/iframe.html (keeping it as iframe.html.orig), so browsers
+# fetch them again instead of keeping old copies. VERSION must match v in REMARK42 (src/lib/comments.js), which makes
+# browsers fetch iframe.html again: change both whenever the wording or remark.css changes.
 set -euo pipefail
+
+VERSION=20261203
 
 file="${1:-web/remark.mjs}"
 [ -f "$file" ] || { echo "no $file here"; exit 1; }
@@ -39,3 +45,21 @@ swap '{id:"auth.symbols-restriction",defaultMessage:"Username must contain only 
 swap 'name:"username",minLength:3,' 'name:"username",minLength:4,'
 swap '{id:"auth.submit",defaultMessage:"Submit"}' '{id:"auth.submit",defaultMessage:"Continue"}'
 swap '{id:"commentForm.send",defaultMessage:"Send"}' '{id:"commentForm.send",defaultMessage:"Post comment"}'
+
+# the version on the widget files in iframe.html: remark.mjs (Remark42 has its own ?v=1 on it) and remark.css
+page="$(dirname "$file")/iframe.html"
+if [ ! -f "$page" ]; then
+  echo "not found: $page"
+else
+  [ -f "$page.orig" ] || cp "$page" "$page.orig"
+  for asset in remark.mjs remark.css; do
+    if grep -qF -- "\"$asset?v=$VERSION\"" "$page"; then
+      echo "already done: $asset?v=$VERSION"
+    elif grep -qE -- "\"$asset(\?v=[^\"]*)?\"" "$page"; then
+      A="$asset" V="$VERSION" perl -0pi -e 's/"\Q$ENV{A}\E(\?v=[^"]*)?"/"$ENV{A}?v=$ENV{V}"/g' "$page"
+      echo "changed: $asset -> $asset?v=$VERSION"
+    else
+      echo "not found: $asset in $page"
+    fi
+  done
+fi
