@@ -235,11 +235,12 @@
 
   // on the pages of updates, a long update is cut off at CLAMP rem with a fade and a Read more link to its own page; one
   // that would hide less than CLAMP_SLACK rem more shows whole (measured once the page is in the browser, so the built
-  // page starts with every update cut off). The slugs of the ones shown whole; a list, since $state doesn't watch a Set
+  // page starts with every update cut off). The slugs of the ones shown whole; a list, since $state doesn't watch a Set.
+  // The first update on the featured updates (/trackside/) is never cut off
   const CLAMP = 32,
     CLAMP_SLACK = 6;
   let unclamped = $state([]);
-  const clamped = (n) => !single && !unclamped.includes(n.slug);
+  const clamped = (n) => !single && !(featured && n === shown[0]) && !unclamped.includes(n.slug);
   let copied = $state(false);
   let copyTimer;
   // the permalink icon is a real link to the update's own page, for search engines and for anyone without JavaScript;

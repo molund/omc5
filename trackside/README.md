@@ -16,7 +16,8 @@ the real text, and then Svelte takes over in the browser for the comments and co
 - `/trackside/page/1/`, `/trackside/page/2/` and so on — every update, featured or not, 10 a page, newest first, with
   numbered page links.
 - On both, a long update is cut off at 32rem with a fade and a Read more link to its own page; one that would hide less
-  than 6rem more shows whole (measured in the browser, so the built pages start with every update cut off). Each
+  than 6rem more shows whole (measured in the browser, so the built pages start with every update cut off). The first
+  update on `/trackside/` is never cut off. Each
   update's comments link (a speech bubble and the count, in its actions row) goes to its thread on its own page (`/trackside/<slug>/#comments`).
 - `/trackside/<slug>/` — an update's own page, at a permanent address: just that update, whole, with its comments
   under it. It's listed in `sitemap.xml` for search engines. The title, Read more and the comments link go to it,
