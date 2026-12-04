@@ -18,9 +18,9 @@ the real text, and then Svelte takes over in the browser for the comments and co
 - On both, a long update is cut off at 32rem with a fade and a Read more link to its own page; one that would hide less
   than 6rem more shows whole (measured in the browser, so the built pages start with every update cut off). The first
   update on `/trackside/` is never cut off. Each
-  update's comments link (a speech bubble and the count, in its actions row) goes to its thread on its own page (`/trackside/<slug>/#comments`).
+  update's comments button (full width, on its own row above the actions: "Leave a comment", or "Join 3 comments" once there are some) goes to its thread on its own page (`/trackside/<slug>/#comments`).
 - `/trackside/<slug>/` — an update's own page, at a permanent address: just that update, whole, with its comments
-  under it. It's listed in `sitemap.xml` for search engines. The title, Read more and the comments link go to it,
+  under it. It's listed in `sitemap.xml` for search engines. The title, Read more and the comments button go to it,
   and so does the Copy permalink icon at the foot of each update, a real link for search engines and anyone without
   JavaScript; a plain click on the icon copies the address instead (a cmd-, ctrl-, shift- or middle-click opens it).
   Its header's ← Trackside button goes back to the page of updates the reader came from, where they were on it (the
@@ -127,8 +127,8 @@ update has its own thread, keyed by its page's address (`threadUrl()` in `src/li
 - The threads are only on the updates' own pages, at `#comments`, always shown (no button to open them). Remark42
   loads when the reader scrolls within a screen of the thread, or straight away when they arrive at `#comments`.
 - The comment counts on the list pages and the progress card come from one Remark42 counts request per page.
-- `comments:` under a note in `status.yaml` sets its comments: `on` (left out), `off` (the speech bubble struck through, not a link), or
-  `readonly` (the link stays, and the update's own page shows the comments as they were at the last deploy, read from Remark42 by
+- `comments:` under a note in `status.yaml` sets its comments: `on` (left out), `off` (no button: the speech bubble struck through in the actions row, not a link), or
+  `readonly` (a quieter "Read 3 comments →" link, or "Comments closed →" when there are none, and the update's own page shows the comments as they were at the last deploy, read from Remark42 by
   `prerender.js` into `dist/trackside/comments.json`, so readers load them from GitHub Pages, not the comment server).
   Remark42 itself isn't told; a thread that can't be read at the deploy is left out, with a warning on the run.
 
@@ -139,7 +139,7 @@ without signing in; the browser keeps its own id (one heart per update per brows
 service (`hearts/`, see its README) on the comment server, at https://comments.olund.ca/hearts/.
 
 - The heart is in the actions row at the foot of every card, the same on a page of updates and on an update's own page:
-  the comments link, the heart and the readers on the left, the permalink on the right, in one row that never wraps. It
+  the comments button on its own row above, then the heart and the readers on the left, the permalink on the right, in one row that never wraps. It
   works whatever the update's `comments:` setting.
 - One request per page for all its hearts (`fetchHearts()` in `src/lib/hearts.js`). The hearts show only once they've
   loaded, so there's no heart that can't be used when the service is down.

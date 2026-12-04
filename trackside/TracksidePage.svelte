@@ -84,13 +84,17 @@
   // the read-only threads (`comments: readonly`), by slug, as they were when the site was built (trackside/prerender.js)
   let frozen = $state({});
   const commentCount = (n) => (n.comments === "readonly" ? frozen[n.slug]?.count : counts[threadUrl(n.slug)]);
-  // the comments link's label (read aloud, and its tooltip): "Leave a comment" only where one can be left
+  // the comments button's words: "Leave a comment" until there are some to join; on a read-only update, the comments
+  // to read, or "Comments closed" when there are none
+  const plural = (c) => `${c} comment${c === 1 ? "" : "s"}`;
   const commentsLabel = (n) =>
-    commentCount(n)
-      ? `Comments (${commentCount(n)})`
-      : commentCount(n) === 0 && n.comments === "on"
-        ? "Leave a comment"
-        : "Comments";
+    n.comments === "readonly"
+      ? commentCount(n)
+        ? `Read ${plural(commentCount(n))}`
+        : "Comments closed"
+      : commentCount(n)
+        ? `Join ${plural(commentCount(n))}`
+        : "Leave a comment";
 
   // the hearts on the updates on the page (src/lib/hearts.js), by slug, and the ones this browser has hearted; the hearts
   // show only once they've loaded, so there's no heart that can't be used when the service is down. views: each
@@ -517,23 +521,24 @@
     </span>{/if}{/snippet}
 <!-- an update's readers: an eye and the count, once the service sends them (to every reader once views are public; until
      then only to browsers that ask, hearts/README.md) and there's at least one -->
-<!-- an update's comments, drawn like its heart: a speech bubble and the count, a link to the thread on the update's own
-     page (on that page, a jump down to it); when comments are off, the bubble struck through, which can't be pressed -->
+<!-- an update's comments: a full-width button on its own row above the actions, a link to the thread on the update's own
+     page (on that page, a jump down to it); a quieter link on a read-only update; when comments are off, no button, and
+     the bubble struck through in the actions row, which can't be pressed -->
 {#snippet comments(n)}{#if n.comments === "off"}<span
       class="comments-off flex items-center gap-1"
       role="img"
       aria-label="Comments off"
       title="Comments off"><Icon kind="comment-off" /></span
     >{:else}<a
-      class="comments-link flex items-center gap-1"
+      class="{n.comments === 'readonly' ? 'comments-closed' : 'comments-button'} mt-3.5 flex items-center gap-1.5"
       href="{TRACKSIDE}{n.slug}/#comments"
-      aria-label={commentsLabel(n)}
-      title={commentsLabel(n)}
       onclick={() => {
         track("open_comments", { where: "trackside", slug: n.slug });
         read(n.slug);
       }}
-      ><Icon kind="comment" />{#if commentCount(n)}<span>{commentCount(n)}</span>{/if}</a
+      ><Icon kind="comment" /><span>{commentsLabel(n)}</span>{#if n.comments === "readonly"}<span aria-hidden="true"
+          >→</span
+        >{/if}</a
     >{/if}{/snippet}
 {#snippet views(n)}{#if hearts.views?.[n.slug]}<span
       class="view-count flex items-center gap-1"
@@ -674,11 +679,12 @@
         {/if}
       </div>
       {#if clamped(n)}<a class="read-more" href="{TRACKSIDE}{n.slug}/" onclick={() => read(n.slug)}>Read more →</a>{/if}
-      <!-- every update's actions, the same on a page of updates and on its own page, in one row that never wraps: the
-           comments (a link to the thread on the update's own page), the heart and the readers on the left, the permalink
-           on the right -->
-      <div class="update-footer mt-3.5 flex items-center gap-1">
-        {@render comments(n)}{@render heart(n)}{@render views(n)}
+      <!-- every update's actions, the same on a page of updates and on its own page: the comments button on its own row,
+           then in one row that never wraps, the heart and the readers on the left (after the struck-through bubble when
+           comments are off), the permalink on the right -->
+      {#if n.comments !== "off"}{@render comments(n)}{/if}
+      <div class="update-footer mt-3 flex items-center gap-1">
+        {#if n.comments === "off"}{@render comments(n)}{/if}{@render heart(n)}{@render views(n)}
         {@render permalink(n)}
       </div>
     </article>
@@ -806,9 +812,13 @@
   .update-footer {
     @apply border-t border-(--line) pt-3;
   }
-  /* an update's comments link, beside its heart: the same quiet icon and count, in the accent colour on hover */
-  .comments-link {
-    @apply rounded-md p-1 text-sm font-semibold text-(--mute) no-underline hover:text-(--accent);
+  /* an update's comments button, full width above its actions: outlined in the link colour, to invite a comment */
+  .comments-button {
+    @apply justify-center rounded-full border-2 border-(--link) px-4 py-1.5 text-sm font-semibold text-(--link) no-underline hover:bg-(--button-bg);
+  }
+  /* a read-only update's comments: a quiet link to read them, in the accent colour on hover */
+  .comments-closed {
+    @apply text-sm font-semibold text-(--mute) no-underline hover:text-(--accent);
   }
   /* an update's body on a page of updates: cut off when it's long, fading into the card */
   .update-body {
