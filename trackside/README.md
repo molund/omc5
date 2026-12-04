@@ -18,7 +18,7 @@ the real text, and then Svelte takes over in the browser for the comments and co
 - On both, a long update is cut off at 32rem with a fade and a Read more link to its own page; one that would hide less
   than 6rem more shows whole (measured in the browser, so the built pages start with every update cut off). The first
   update on `/trackside/` is never cut off. Each
-  update's comments button (full width, on its own row above the actions: "Leave a comment", or "Join 3 comments" once there are some) goes to its thread on its own page (`/trackside/<slug>/#comments`).
+  update's comments button (full width, on its own row above the actions: "Leave a comment", or "3 comments" once there are some) goes to its thread on its own page (`/trackside/<slug>/#comments`).
 - `/trackside/<slug>/` — an update's own page, at a permanent address: just that update, whole, with its comments
   under it. It's listed in `sitemap.xml` for search engines. The title, Read more and the comments button go to it,
   and so does the Copy permalink icon at the foot of each update, a real link for search engines and anyone without

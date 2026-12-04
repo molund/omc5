@@ -84,8 +84,8 @@
   // the read-only threads (`comments: readonly`), by slug, as they were when the site was built (trackside/prerender.js)
   let frozen = $state({});
   const commentCount = (n) => (n.comments === "readonly" ? frozen[n.slug]?.count : counts[threadUrl(n.slug)]);
-  // the comments button's words: "Leave a comment" until there are some to join; on a read-only update, the comments
-  // to read, or "Comments closed" when there are none
+  // the comments button's words: "Leave a comment" until there are some, then the count ("3 comments"); on a read-only
+  // update, the comments to read, or "Comments closed" when there are none
   const plural = (c) => `${c} comment${c === 1 ? "" : "s"}`;
   const commentsLabel = (n) =>
     n.comments === "readonly"
@@ -93,7 +93,7 @@
         ? `Read ${plural(commentCount(n))}`
         : "Comments closed"
       : commentCount(n)
-        ? `Join ${plural(commentCount(n))}`
+        ? plural(commentCount(n))
         : "Leave a comment";
 
   // the hearts on the updates on the page (src/lib/hearts.js), by slug, and the ones this browser has hearted; the hearts
