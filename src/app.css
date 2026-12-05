@@ -54,6 +54,8 @@
   --map-shade: #0f141a;
   --on-map: #ffffff;
   --on-map-ink: #1f2933;
+  /* behind the photos in Trackside's phone photo viewer, the same in light and dark mode */
+  --photo-shade: #000000;
 }
 :root[data-theme="light"] {
   color-scheme: light;

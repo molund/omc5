@@ -359,6 +359,38 @@
     return null;
   }
   // a plain click goes back in history; a cmd-, ctrl-, shift- or middle-click follows the link
+  // on a phone, a tapped photo opens full screen, with its update's other photos a swipe either side, in the order they
+  // show (stopping at the first and last, no wrapping round); a tap closes it, and so does Back, as opening it adds a
+  // history entry. On a computer, a photo still links to the image itself
+  let viewer = $state(null);
+  function openViewer(e) {
+    if (!matchMedia("(max-width: 760px)").matches) return;
+    e.preventDefault();
+    const imgs = [...e.currentTarget.closest("article").querySelectorAll(".update-photo")];
+    viewer = {
+      photos: imgs.map((img) => ({ src: img.getAttribute("src"), alt: img.alt })),
+      index: imgs.indexOf(e.currentTarget.querySelector("img")),
+    };
+    history.pushState({ viewer: true }, "");
+  }
+  const closeViewer = () => history.back();
+  // the viewer's strip opens at the tapped photo
+  const startAt = (el, index) => {
+    el.scrollLeft = index * el.clientWidth;
+  };
+  // the page under the viewer doesn't scroll while it's open; Back closes it
+  $effect(() => {
+    if (!viewer) return;
+    const root = document.documentElement,
+      was = root.style.overflow;
+    root.style.overflow = "hidden";
+    const close = () => (viewer = null);
+    addEventListener("popstate", close);
+    return () => {
+      root.style.overflow = was;
+      removeEventListener("popstate", close);
+    };
+  });
   function goBack(e) {
     if (!cameFrom || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -598,6 +630,7 @@
       onclick={(e) => {
         track("photo_open", { slug: slugOf(e) });
         read(slugOf(e));
+        openViewer(e);
       }}
       ><img
         class="update-photo block h-auto w-full"
@@ -777,6 +810,23 @@
       {linkTip.url}
     </div>{/if}
 </main>
+<!-- the phone photo viewer (see openViewer): the update's photos side by side, one screen each, snapping into place -->
+{#if viewer}
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+  <div
+    class="photo-viewer fixed inset-0 flex"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Photos"
+    onclick={closeViewer}
+  >
+    <div class="photo-strip flex w-full" use:startAt={viewer.index}>
+      {#each viewer.photos as p}<div class="photo-slide flex items-center justify-center">
+          <img class="photo-full" src={p.src} alt={p.alt} />
+        </div>{/each}
+    </div>
+  </div>
+{/if}
 
 <style>
   @reference "../src/app.css";
@@ -951,5 +1001,21 @@
   /* an update's photo, with rounded corners */
   .update-photo {
     @apply rounded-md;
+  }
+  /* the phone photo viewer: on black, over everything */
+  .photo-viewer {
+    @apply z-50 bg-(--photo-shade);
+  }
+  /* its photos in a row that swipes sideways a whole photo at a time, without a scroll bar */
+  .photo-strip {
+    @apply snap-x snap-mandatory overflow-x-auto overscroll-contain;
+    scrollbar-width: none;
+  }
+  /* each photo a screen wide, centred and fitted whole */
+  .photo-slide {
+    @apply h-full w-full flex-none snap-center;
+  }
+  .photo-full {
+    @apply max-h-full max-w-full object-contain;
   }
 </style>
