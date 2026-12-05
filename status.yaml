@@ -8,7 +8,7 @@ hung: false
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "The Surrey Sprinter has hung its final segment—the second gantry to finish."
+card-text: "The Clayton Clipper is 2/3 of the way across Highway 15, but the Surrey Sprinter steals the headlines today."
 card-text-until: 2026-12-05
 card-text-from: the-surrey-sprinter-hangs-its-final-segment
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
