@@ -820,6 +820,17 @@
     aria-label="Photos"
     onclick={closeViewer}
   >
+    <!-- an X in the top right corner to close it (clear of the iPhone's notch); a tap anywhere else closes it too -->
+    <button
+      class="photo-close absolute right-3 top-[calc(var(--spacing)*3_+_env(safe-area-inset-top,0px))] flex"
+      type="button"
+      aria-label="Close"
+      title="Close"
+      onclick={(e) => {
+        e.stopPropagation();
+        closeViewer();
+      }}><Icon kind="close" /></button
+    >
     <div class="photo-strip flex w-full" use:startAt={viewer.index}>
       {#each viewer.photos as p}<div class="photo-slide flex items-center justify-center">
           <img class="photo-full" src={p.src} alt={p.alt} />
@@ -1014,6 +1025,10 @@
   /* each photo a screen wide, centred and fitted whole */
   .photo-slide {
     @apply h-full w-full flex-none snap-center;
+  }
+  /* the viewer's close button: a white X on a dark circle, over the photo */
+  .photo-close {
+    @apply z-10 rounded-full bg-(--map-shade)/70 p-2.5 text-(--on-map);
   }
   .photo-full {
     @apply max-h-full max-w-full object-contain;
