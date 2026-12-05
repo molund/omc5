@@ -5,6 +5,12 @@ updated: 2026-12-05T07:00-07:00
 span: 46
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
 hung: false
+# the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
+# own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
+# the card opens (none: the Trackside button)
+card-text: "The Surrey Sprinter has hung its final segment—the second gantry to finish."
+card-text-until: 2026-12-05
+card-text-from: the-surrey-sprinter-hangs-its-final-segment
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
 # Leash Log on every push
 spans-per-week: 3.97
@@ -26,6 +32,22 @@ spans-per-week: 3.97
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
+  - 2026-12-05T07:00-07:00: "The Surrey Sprinter hangs its final segment"
+    summary: "The Surrey Sprinter has hung its final segment—the second gantry to finish."
+    photo:
+      file: 2026-12-05-the-clipper-is-2-3-of-2.jpg
+      caption: "The Surrey Sprinter’s final segment is in place."
+    block:
+      - photo:
+          file: 2026-12-05-the-clipper-is-2-3-of-4.jpg
+          caption: "All the segments are hung, with nine of 12 glued."
+      - "Concrete girders now connect the Dave Barrett extension to the Expo Line."
+      - photo:
+          file: 2026-12-05-the-clipper-is-2-3-of.jpg
+          caption: "The Surrey Langley extension meets the 1994 Expo Line here."
+      - photo:
+          file: 2026-12-05-the-clipper-is-2-3-of-3.jpg
+          caption: "Barricades surround the joint between the two lines."
   - 2026-12-04T09:15-07:00: "Clayton Clipper construction update for Friday, Dec. 4, 2026"
     summary: "The Clayton Clipper is almost across span 46, the main span over Highway 15. Overnight work continued last night."
     photo:
