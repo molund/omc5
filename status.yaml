@@ -1,6 +1,6 @@
 # Clayton Clipper status. The site reads it (src/lib/status.js); running the deploy workflow by hand or through the API updates
 # it (see .github/workflows/deploy.yml). Times are BC time (UTC−7), rounded to the nearest quarter hour.
-updated: 2026-12-05T07:00-07:00
+updated: 2026-12-05T15:00-07:00
 # the span the gantry is working on (Clayton Clipper span numbers, 3-104)
 span: 46
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
@@ -8,7 +8,7 @@ hung: false
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "The Clayton Clipper is 2/3 of the way across Highway 15, but the Surrey Sprinter steals the headlines today."
+card-text: "Here’s the Clayton Clipper over Highway 15 today"
 card-text-until: 2026-12-05
 card-text-from: the-surrey-sprinter-hangs-its-final-segment
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
@@ -49,6 +49,12 @@ notes:
           file: 2026-12-05-the-surrey-sprinter-hangs-its-final.jpg
           caption: "I couldn’t get very close due to barricades, but here’s another angle of the joint connecting to the Expo Line."
       - "There are still two small sections of steel girders to be installed, which will connect the steel section to the concrete at both ends. There are [some better pics](https://skyscraperpage.com/forum/threads/surrey-langley-skytrain-expo-line-extension-u-c.265544/post-10673512) on the SkyScraperPage forum."
+    follow-up:
+      - 2026-12-05T15:00-07:00:
+          summary: "Here’s the Clayton Clipper over Highway 15 today"
+          photo:
+            file: 2026-12-05-photo.jpg
+            caption: "The Clayton Clipper over Highway 15"
   - 2026-12-04T09:15-07:00: "Clayton Clipper construction update for Friday, Dec. 4, 2026"
     summary: "The Clayton Clipper is almost across span 46, the main span over Highway 15. Overnight work continued last night."
     photo:
