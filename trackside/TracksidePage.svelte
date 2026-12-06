@@ -1105,9 +1105,10 @@
   .update-photo {
     @apply rounded-md;
   }
-  /* the phone photo viewer: on black, over everything */
+  /* the phone photo viewer: on black, over everything; the pointer cursor makes Safari on the iPhone send it taps (its
+     click handler is on the page's root, as Svelte delegates clicks, and Safari skips elements it doesn't think clickable) */
   .photo-viewer {
-    @apply z-50 bg-(--photo-shade);
+    @apply z-50 cursor-pointer bg-(--photo-shade);
   }
   /* its photos in a row that swipes sideways a whole photo at a time, without a scroll bar */
   .photo-strip {
