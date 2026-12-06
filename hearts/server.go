@@ -48,7 +48,6 @@ type config struct {
 	relayURL      string
 	origins       []string
 	trusted       []netip.Prefix // proxies whose X-Forwarded-For is believed
-	publicViews   bool           // views go to every reader, not only to a browser that asks for them
 }
 
 type server struct {
@@ -329,15 +328,13 @@ func bind(slug, client string) string {
 	return hex.EncodeToString(h[:8])
 }
 
-// handleCounts: {"slugs": [...], "client": "<id>", "views": true} → {"hearts": [n, ...], "hearted": [i, ...], "views":
-// [n, ...]}. hearts and views are in the order of slugs; hearted lists the positions (in slugs) of the ones this browser
-// has hearted. views is there only when they're public, or the request asks for them ("views": true, which only Mike's
-// browsers send until they're public).
+// handleCounts: {"slugs": [...], "client": "<id>"} → {"hearts": [n, ...], "hearted": [i, ...], "views": [n, ...]}.
+// hearts and views (each update's unique viewers) are in the order of slugs; hearted lists the positions (in slugs) of
+// the ones this browser has hearted.
 func (s *server) handleCounts(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Slugs  []string `json:"slugs"`
 		Client string   `json:"client"`
-		Views  bool     `json:"views"`
 	}
 	if readJSON(r, &in) != nil || len(in.Slugs) > maxSlugsPerPage {
 		fail(w, http.StatusBadRequest, "Bad request")
@@ -366,21 +363,17 @@ func (s *server) handleCounts(w http.ResponseWriter, r *http.Request) {
 			hearted = append(hearted, i)
 		}
 	}
-	out := map[string]any{"hearts": hearts, "hearted": hearted}
-	if s.cfg.publicViews || in.Views {
-		byslug, err := s.store.views(valid)
-		if err != nil {
-			log.Printf("views: %v", err)
-			fail(w, http.StatusInternalServerError, "Hearts are unavailable")
-			return
-		}
-		views := make([]int, len(in.Slugs))
-		for i, v := range in.Slugs {
-			views[i] = byslug[v]
-		}
-		out["views"] = views
+	byslug, err = s.store.views(valid)
+	if err != nil {
+		log.Printf("views: %v", err)
+		fail(w, http.StatusInternalServerError, "Hearts are unavailable")
+		return
 	}
-	reply(w, http.StatusOK, out)
+	views := make([]int, len(in.Slugs))
+	for i, v := range in.Slugs {
+		views[i] = byslug[v]
+	}
+	reply(w, http.StatusOK, map[string]any{"hearts": hearts, "hearted": hearted, "views": views})
 }
 
 // handleSeen: {"slugs": [...], "client": "<id>"} → 204, nothing else. The updates this browser has read, once each. A

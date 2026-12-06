@@ -656,8 +656,7 @@
       >{#if heartNote[n.slug]}<span class="heart-note absolute top-full right-0" role="status">{heartNote[n.slug]}</span
         >{/if}
     </span>{/if}{/snippet}
-<!-- an update's readers: an eye and the count, once the service sends them (to every reader once views are public; until
-     then only to browsers that ask, hearts/README.md) and there's at least one -->
+<!-- an update's readers: an eye and the count, once the service sends them and there's at least one -->
 <!-- an update's comments: a full-width button on its own row above the actions, a link to the thread on the update's own
      page (on that page, a jump down to it); a quieter link on a read-only update; when comments are off, no button, and
      the bubble struck through in the actions row, which can't be pressed -->

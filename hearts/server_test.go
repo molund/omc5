@@ -267,9 +267,9 @@ func TestNetworks(t *testing.T) {
 	}
 }
 
-// views asks for the updates' views, as Mike's browsers do: nil if the answer leaves them out.
+// views gives the updates' views (unique viewers), as every reader gets them: nil if the answer leaves them out.
 func (h *harness) views(ip string, slugs ...string) any {
-	code, out := h.do("POST", "/counts", ip, map[string]any{"slugs": slugs, "client": client1, "views": true})
+	code, out := h.do("POST", "/counts", ip, map[string]any{"slugs": slugs, "client": client1})
 	if code != 200 {
 		h.t.Fatalf("counts: %d %v", code, out)
 	}
@@ -296,16 +296,6 @@ func TestViews(t *testing.T) {
 	}
 	if v := fmt.Sprint(h.views(home, "span-51")); v != "[6]" {
 		t.Errorf("views from one IP: %v", v)
-	}
-	// hidden from a reader who doesn't ask, until they're public
-	_, out := h.do("POST", "/counts", home, map[string]any{"slugs": []string{"span-50"}, "client": client1})
-	if _, ok := out["views"]; ok {
-		t.Errorf("views without asking: %v", out)
-	}
-	h.s.cfg.publicViews = true
-	_, out = h.do("POST", "/counts", home, map[string]any{"slugs": []string{"span-50"}, "client": client1})
-	if fmt.Sprint(out["views"]) != "[2]" {
-		t.Errorf("public views: %v", out)
 	}
 	if code, _ := h.do("POST", "/seen", home, map[string]any{"slugs": []string{"span-50"}, "client": "short"}); code != 400 {
 		t.Errorf("bad client: %d", code)
@@ -365,9 +355,6 @@ func TestPayloads(t *testing.T) {
 	rb, _ := json.Marshal(body(client1, true, h.solved("span-50", client1, home)))
 	code, b = call("POST", "/span-50", string(rb))
 	show("POST /span-50", string(rb), code, b)
-	req = `{"slugs":["span-51","span-50"],"client":"` + client1 + `","views":true}`
-	code, b = call("POST", "/counts", req)
-	show("POST /counts (with views)", req, code, b)
 	req = `{"slugs":["span-51","span-50"],"client":"` + client1 + `"}`
 	code, b = call("POST", "/seen", req)
 	show("POST /seen", req, code, b)

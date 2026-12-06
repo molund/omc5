@@ -26,7 +26,6 @@ func main() {
 		datacenterURL: env("DATACENTER_URL", "https://raw.githubusercontent.com/X4BNet/lists_vpn/main/output/datacenter/ipv4.txt"),
 		relayURL:      env("RELAY_URL", "https://mask-api.icloud.com/egress-ip-ranges.csv"),
 		origins:       strings.Split(env("ALLOW_ORIGINS", "https://clayton-clipper.olund.ca,http://localhost:5173"), ","),
-		publicViews:   env("PUBLIC_VIEWS", "false") == "true",
 	}
 	if len(cfg.hmacKey) < 32 {
 		log.Fatal("HEARTS_HMAC_KEY must be set, at least 32 characters (openssl rand -hex 32)")

@@ -33,31 +33,14 @@ export const automated = () => typeof navigator !== "undefined" && navigator.web
 const post = (path, body) => fetch(`${HEARTS}${path}`, { method: "POST", body: JSON.stringify(body) });
 
 /**
- * Whether this browser asks for the views while they're hidden: set by hand in the console, on Mike's own browsers
- * (`localStorage.setItem("hearts-views", "true")`), or, where there's no console (his phone), by opening any page of the
- * site once with ?views=true in the address (?views=false takes it back). Kept in localStorage either way.
- * @returns {boolean}
- */
-function wantsViews() {
-  try {
-    const asked = new URLSearchParams(location.search).get("views");
-    if (asked === "true") localStorage.setItem("hearts-views", "true");
-    else if (asked === "false") localStorage.removeItem("hearts-views");
-    return localStorage.getItem("hearts-views") === "true";
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The hearts on a page of updates, in one request, and the views when the service sends them.
+ * The hearts on a page of updates, in one request, and the views (unique viewers).
  * @param {string[]} slugs The updates' slugs (at most 50).
  * @returns {Promise<{ counts: Record<string, number>, mine: Record<string, boolean>,
  *   views: Record<string, number> | null } | null>} Each update's hearts, the ones this browser has hearted, and each
- *   update's views (null while they're hidden from this browser); null if the service can't be reached.
+ *   update's views (null if the answer has none); null if the service can't be reached.
  */
 export function fetchHearts(slugs) {
-  return post("/counts", { slugs, client: clientId(), ...(wantsViews() && { views: true }) })
+  return post("/counts", { slugs, client: clientId() })
     .then((r) => (r.ok ? r.json() : null))
     .then((r) =>
       r
