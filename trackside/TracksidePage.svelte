@@ -915,7 +915,8 @@
     >
     <div class="photo-strip flex w-full" use:startAt={viewer.index} use:zoomable>
       {#each viewer.photos as p}<div class="photo-slide flex items-center justify-center">
-          <img class="photo-full" src={p.src} alt={p.alt} />
+          <!-- a tap on the photo opens the image itself, as it did before the viewer -->
+          <a class="contents" href={p.src}><img class="photo-full" src={p.src} alt={p.alt} /></a>
         </div>{/each}
     </div>
   </div>
