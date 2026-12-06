@@ -360,7 +360,7 @@
   }
   // a plain click goes back in history; a cmd-, ctrl-, shift- or middle-click follows the link
   // on a phone, a tapped photo opens full screen, with its update's other photos a swipe either side, in the order they
-  // show (stopping at the first and last, no wrapping round); a tap closes it, and so does Back, as opening it adds a
+  // show (stopping at the first and last, no wrapping round); its X closes it, and so does Back, as opening it adds a
   // history entry. On a computer, a photo still links to the image itself
   let viewer = $state(null);
   function openViewer(e) {
@@ -904,24 +904,14 @@
 </main>
 <!-- the phone photo viewer (see openViewer): the update's photos side by side, one screen each, snapping into place -->
 {#if viewer}
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-  <div
-    class="photo-viewer fixed inset-0 flex"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Photos"
-    onclick={closeViewer}
-  >
-    <!-- an X in the top right corner to close it (clear of the iPhone's notch); a tap anywhere else closes it too -->
+  <div class="photo-viewer fixed inset-0 flex" role="dialog" aria-modal="true" aria-label="Photos">
+    <!-- an X in the top right corner to close it (clear of the iPhone's notch), the only way to close it besides Back -->
     <button
       class="photo-close absolute right-3 top-[calc(var(--spacing)*3_+_env(safe-area-inset-top,0px))] flex"
       type="button"
       aria-label="Close"
       title="Close"
-      onclick={(e) => {
-        e.stopPropagation();
-        closeViewer();
-      }}><Icon kind="close" /></button
+      onclick={closeViewer}><Icon kind="close" /></button
     >
     <div class="photo-strip flex w-full" use:startAt={viewer.index} use:zoomable>
       {#each viewer.photos as p}<div class="photo-slide flex items-center justify-center">
@@ -1105,10 +1095,9 @@
   .update-photo {
     @apply rounded-md;
   }
-  /* the phone photo viewer: on black, over everything; the pointer cursor makes Safari on the iPhone send it taps (its
-     click handler is on the page's root, as Svelte delegates clicks, and Safari skips elements it doesn't think clickable) */
+  /* the phone photo viewer: on black, over everything */
   .photo-viewer {
-    @apply z-50 cursor-pointer bg-(--photo-shade);
+    @apply z-50 bg-(--photo-shade);
   }
   /* its photos in a row that swipes sideways a whole photo at a time, without a scroll bar */
   .photo-strip {
