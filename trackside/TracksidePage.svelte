@@ -378,6 +378,98 @@
   const startAt = (el, index) => {
     el.scrollLeft = index * el.clientWidth;
   };
+  // pinch to zoom a photo in the viewer (the page itself doesn't zoom, see .photo-strip); a zoomed photo pans with one
+  // finger, and a swipe that starts with it already at its edge goes on to the next photo, which shows at its normal
+  // size: a photo's zoom is undone as soon as it's swiped away
+  function zoomable(strip) {
+    let z = null, // the zoomed photo: its img, scale and offset from the centre of its slide
+      pinch = null,
+      pan = null;
+    const here = () => Math.round(strip.scrollLeft / strip.clientWidth);
+    const apply = () => (z.img.style.transform = `translate(${z.x}px, ${z.y}px) scale(${z.scale})`);
+    const reset = () => {
+      if (z) z.img.style.transform = "";
+      z = null;
+    };
+    // how far a zoomed photo can move each way and still fill its slide
+    const reach = () => ({
+      x: Math.max(0, (z.img.offsetWidth * z.scale - strip.clientWidth) / 2),
+      y: Math.max(0, (z.img.offsetHeight * z.scale - strip.clientHeight) / 2),
+    });
+    const hold = () => {
+      const r = reach();
+      z.x = Math.min(r.x, Math.max(-r.x, z.x));
+      z.y = Math.min(r.y, Math.max(-r.y, z.y));
+    };
+    // a touch point from the centre of the screen, and two fingers' spread and midpoint
+    const fromCentre = (x, y) => ({ x: x - strip.clientWidth / 2, y: y - strip.clientHeight / 2 });
+    const spread = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const middle = (t) => fromCentre((t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+
+    function start(e) {
+      const t = e.touches;
+      if (t.length === 2) {
+        e.preventDefault();
+        const img = strip.children[here()]?.querySelector("img");
+        if (!img) return;
+        if (z?.img !== img) reset();
+        z ??= { img, scale: 1, x: 0, y: 0 };
+        pinch = { spread: spread(t), mid: middle(t), scale: z.scale, x: z.x, y: z.y };
+        pan = null;
+      } else if (t.length === 1 && z) pan = { x0: t[0].clientX, y0: t[0].clientY, x: z.x, y: z.y, mine: null };
+    }
+    function move(e) {
+      const t = e.touches;
+      if (pinch && t.length === 2) {
+        e.preventDefault();
+        const scale = Math.min(4, Math.max(1, (pinch.scale * spread(t)) / pinch.spread)),
+          m = middle(t),
+          k = scale / pinch.scale;
+        // the point under the fingers stays under them
+        Object.assign(z, { scale, x: m.x - (pinch.mid.x - pinch.x) * k, y: m.y - (pinch.mid.y - pinch.y) * k });
+        hold();
+        apply();
+      } else if (pan && t.length === 1) {
+        const dx = t[0].clientX - pan.x0,
+          dy = t[0].clientY - pan.y0;
+        // the first move decides: a sideways swipe with the photo already at that edge moves to the next photo
+        if (pan.mine === null) {
+          const r = reach();
+          pan.mine = !(Math.abs(dx) > Math.abs(dy) && (dx < 0 ? z.x <= -r.x + 1 : z.x >= r.x - 1));
+        }
+        if (!pan.mine) return;
+        e.preventDefault();
+        Object.assign(z, { x: pan.x + dx, y: pan.y + dy });
+        hold();
+        apply();
+      }
+    }
+    function end(e) {
+      if (e.touches.length < 2) pinch = null;
+      if (!e.touches.length) pan = null;
+      if (z && z.scale <= 1.01) reset();
+    }
+    // swiped to another photo: the one left behind goes back to its normal size
+    const scrolled = () => z && strip.children[here()] !== z.img.parentElement && reset();
+    // Safari's own pinch, which would zoom the whole page
+    const noGesture = (e) => e.preventDefault();
+    strip.addEventListener("touchstart", start, { passive: false });
+    strip.addEventListener("touchmove", move, { passive: false });
+    strip.addEventListener("touchend", end);
+    strip.addEventListener("touchcancel", end);
+    strip.addEventListener("scroll", scrolled, { passive: true });
+    strip.addEventListener("gesturestart", noGesture);
+    return {
+      destroy() {
+        strip.removeEventListener("touchstart", start);
+        strip.removeEventListener("touchmove", move);
+        strip.removeEventListener("touchend", end);
+        strip.removeEventListener("touchcancel", end);
+        strip.removeEventListener("scroll", scrolled);
+        strip.removeEventListener("gesturestart", noGesture);
+      },
+    };
+  }
   // the page under the viewer doesn't scroll while it's open; Back closes it
   $effect(() => {
     if (!viewer) return;
@@ -831,7 +923,7 @@
         closeViewer();
       }}><Icon kind="close" /></button
     >
-    <div class="photo-strip flex w-full" use:startAt={viewer.index}>
+    <div class="photo-strip flex w-full" use:startAt={viewer.index} use:zoomable>
       {#each viewer.photos as p}<div class="photo-slide flex items-center justify-center">
           <img class="photo-full" src={p.src} alt={p.alt} />
         </div>{/each}
@@ -1021,10 +1113,12 @@
   .photo-strip {
     @apply snap-x snap-mandatory overflow-x-auto overscroll-contain;
     scrollbar-width: none;
+    /* sideways swipes only: no pinching the whole page, as each photo zooms on its own (zoomable) */
+    touch-action: pan-x;
   }
-  /* each photo a screen wide, centred and fitted whole */
+  /* each photo a screen wide, centred and fitted whole, and kept to its own screen when zoomed */
   .photo-slide {
-    @apply h-full w-full flex-none snap-center;
+    @apply h-full w-full flex-none snap-center overflow-hidden;
   }
   /* the viewer's close button: a white X on a dark circle, over the photo */
   .photo-close {
