@@ -28,6 +28,7 @@ spans-per-week: 3.97
 notes:
   - 2026-12-05T07:00-07:00: "The Surrey Sprinter hangs its final segment"
     summary: "The Surrey Sprinter has hung its final segment—the second gantry to finish."
+    featured: true
     photo:
       file: 2026-12-05-the-clipper-is-2-3-of-2.jpg
       caption: "The Surrey Sprinter’s final segment is in place."
