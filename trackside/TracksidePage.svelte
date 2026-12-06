@@ -361,12 +361,14 @@
   // a plain click goes back in history; a cmd-, ctrl-, shift- or middle-click follows the link
   // on a phone, a tapped photo opens full screen, with its update's other photos a swipe either side, in the order they
   // show (stopping at the first and last, no wrapping round); its X closes it, and so does Back, as opening it adds a
-  // history entry. On a computer, a photo still links to the image itself
+  // history entry. On a computer, or in an update with only one photo, a photo still links to the image itself
   let viewer = $state(null);
   function openViewer(e) {
     if (!matchMedia("(max-width: 760px)").matches) return;
-    e.preventDefault();
     const imgs = [...e.currentTarget.closest("article").querySelectorAll(".update-photo")];
+    // an update with just one photo skips the viewer: the tap opens the image itself
+    if (imgs.length < 2) return;
+    e.preventDefault();
     viewer = {
       photos: imgs.map((img) => ({ src: img.getAttribute("src"), alt: img.alt })),
       index: imgs.indexOf(e.currentTarget.querySelector("img")),
