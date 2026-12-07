@@ -8,7 +8,7 @@ hung: false
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "There was no work last night, but the lights are on tonight. It’s normal for them to take Saturday evenings off when they’re running a night shift."
+card-text: "There was no work last night, but the lights are on tonight."
 card-text-until: 2026-12-06
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
 # Leash Log on every push
