@@ -246,6 +246,10 @@ entries:
   - 2026-10-23T16:30-07:00:
       span: 33
       stage: glued
+  - 2026-10-20T12:00-07:00:
+      span: 33
+      stage: arrived at span
+      note: "Estimated: not seen. Two shifts were working, so a guess at Oct. 20."
   - 2026-10-15T17:15-07:00:
       span: 32
       stage: arrived at span
