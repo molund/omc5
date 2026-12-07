@@ -249,7 +249,7 @@
   }
   .span-number,
   .span-number-girder {
-    @apply text-[length:calc(var(--text-xs)*0.75)] font-bold;
+    @apply text-[9px] font-bold;
     text-anchor: middle;
   }
   .span-number {
