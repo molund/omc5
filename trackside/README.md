@@ -168,7 +168,7 @@ service (`hearts/`, see its README) on the comment server, at https://comments.o
 `VelocityChart.svelte`, from `velocityData.js`, which reads the Leash Log's files when the site is built (the same data goes
 into the browser, so the built page and the browser draw the same chart):
 
-- **Window:** from the first entry in `gantry-cycles.yaml`, or 60 days before the latest step, whichever is later, to the
+- **Window:** from the first entry in `gantry-cycles.yaml`, or 6 weeks before the latest step, whichever is later, to the
   latest step. The Leash Log keeps 60 days of values in `calculated-chart-data`; the progress card's mini chart
   (`velocity.svg`) and `status.json` show the 96 hours up to the newest (`prerender.js`).
 - **Line:** the velocity at each step, from 0 up to the highest value's whole number plus two thirds of a step.

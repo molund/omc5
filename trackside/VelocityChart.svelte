@@ -1,6 +1,6 @@
 <script>
   // Trackside's velocity chart (beside the progress card on a computer, in the card's sheet on a phone): the Clayton Clipper's
-  // spans per week over the past 60 days, or since the Leash Log began, whichever is shorter (trackside/velocityData.js). Time
+  // spans per week over the past 6 weeks, or since the Leash Log began, whichever is shorter (trackside/velocityData.js). Time
   // runs along the bottom, a tick a day, the day under each Monday and the months under those; the span the gantry reached
   // when is along the top, each in a small circle, the double girder spans dark; the double girder crossings are shaded, and
   // brackets under the plot, labelled "Crossing prebuilt spans" and "Two shifts", mark them and when two shifts were working. Drawn at the size it's given, in px, so the type and

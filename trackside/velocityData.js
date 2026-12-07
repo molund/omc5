@@ -13,7 +13,7 @@ import { DOUBLE_GIRDER } from "../src/lib/doubleGirder.js";
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
 /** How far back the chart goes from the latest step, at most: it grows until it covers this, then slides. */
-export const WINDOW_DAYS = 60;
+export const WINDOW_DAYS = 42;
 // BC time is UTC−7 all year, as in the files' time stamps
 const BC = 7 * HOUR;
 
