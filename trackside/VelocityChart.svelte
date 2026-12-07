@@ -3,7 +3,7 @@
   // spans per week over the past 60 days, or since the Leash Log began, whichever is shorter (trackside/velocityData.js). Time
   // runs along the bottom, a tick a day, the day under each Monday and the months under those; the span the gantry reached
   // when is along the top, each in a small circle, the double girder spans dark; the double girder crossings are shaded, and
-  // a dark bar along the bottom marks when two shifts were working. Drawn at the size it's given, in px, so the type and
+  // brackets under the plot, labelled "Crossing double girders" and "Two shifts", mark them and when two shifts were working. Drawn at the size it's given, in px, so the type and
   // the marks keep their size whatever the box.
   import { chartData, axisDays, monthName } from "./velocityData.js";
   import { asOf } from "../src/lib/status.js";
@@ -14,13 +14,18 @@
   const data = chartData();
   const days = data ? axisDays(data.start, data.end) : [];
 
-  // room round the plot: the values on the left, the span circles on top, the night bar and the two rows of dates below
+  // room round the plot: the values on the left, the span circles on top, the brackets and the two rows of dates below (the
+  // brackets' second row, when there is one, adds ROW)
   const LEFT = 30,
     RIGHT = 12,
-    TOP = 24,
-    BOTTOM = 44;
-  // how far under the plot the dates start, clear of the night bar
-  const BAR = 7;
+    TOP = 24;
+  // how far under the plot the dates start, clear of one row of brackets
+  const BAR = 14;
+  // the brackets under the plot: the first row's line this far under it, each further row this much lower; the gap in one
+  // for its label, about the label's width at the size it's drawn (5.3 px a character, and room either side)
+  const BRACKET = 7;
+  const ROW = 11;
+  const gapFor = (label) => label.length * 5.3 + 6;
   // the top of the scale: the highest value's whole number, plus two thirds of a step of room above it
   const max = data ? Math.max(1, Math.ceil(Math.max(...data.points.map((p) => p.value)))) : 1;
   const top = max + 0.66;
@@ -29,8 +34,50 @@
   const x = $derived((t) =>
     data ? LEFT + ((+t - +data.start) / (+data.end - +data.start)) * Math.max(1, width - LEFT - RIGHT) : LEFT,
   );
-  const y = $derived((v) => TOP + (1 - v / top) * Math.max(1, height - TOP - BOTTOM));
-  const base = $derived(height - BOTTOM);
+  // the brackets under the plot (the two-shift stretches, then the double girder crossings), each placed in turn on the first
+  // row where it's clear of the ones already placed: its label in the gap in its middle where it fits, otherwise stacked on
+  // it a word at a time, centred on it (kept inside the chart): the first word above it, the second in the gap in its middle
+  // and the rest below ("Crossing", "double", "girders"), over three rows
+  const brackets = $derived.by(() => {
+    if (!data) return [];
+    const items = [
+      ...data.shifts.map((r) => ({ ...r, label: "Two shifts" })),
+      ...data.girders.map((g) => ({ ...g, label: "Crossing double girders" })),
+    ];
+    const placed = [];
+    const taken = [];
+    const clear = (parts) =>
+      parts.every((a) => taken.every((t) => t.row !== a.row || a.hi + 6 < t.lo || a.lo > t.hi + 6));
+    for (const b of items) {
+      const [x1, x2] = [x(b.from), x(b.to)];
+      const inside = x2 - x1 >= gapFor(b.label) + 16;
+      const [above, middle = "", ...rest] = b.label.split(" ");
+      const below = rest.join(" ");
+      const gap = inside ? gapFor(b.label) : gapFor(middle);
+      // the words' middle: over the bracket's, but not so near the chart's edges that the widest word runs off
+      const widest = Math.max(...[above, middle, below].map(gapFor));
+      const mid = inside ? (x1 + x2) / 2 : Math.min(Math.max((x1 + x2) / 2, widest / 2 + 2), width - 2 - widest / 2);
+      const word = (w, row) => ({ row, lo: mid - gapFor(w) / 2, hi: mid + gapFor(w) / 2 });
+      const parts = (r) =>
+        inside
+          ? [{ row: r, lo: x1, hi: x2 }]
+          : [word(above, r), { row: r + 1, lo: x1, hi: x2 }, ...(below ? [word(below, r + 2)] : [])];
+      let row = 0;
+      while (row < 3 && !clear(parts(row))) row++;
+      taken.push(...parts(row));
+      placed.push({ ...b, x1, x2, gap, mid, inside, above, middle, below, top: row, row: inside ? row : row + 1 });
+    }
+    return placed;
+  });
+  // the rows the brackets and their words take up
+  const rows = $derived(
+    brackets.length ? Math.max(...brackets.map((b) => b.row + (!b.inside && b.below ? 1 : 0))) + 1 : 1,
+  );
+  // under the plot: the brackets' rows and the two rows of dates
+  const bottom = $derived(51 + (rows - 1) * ROW);
+  const below = $derived(BAR + (rows - 1) * ROW);
+  const y = $derived((v) => TOP + (1 - v / top) * Math.max(1, height - TOP - bottom));
+  const base = $derived(height - bottom);
   // the month the chart starts in, at the left edge, unless a new month's name is about to start there anyway
   const firstMonth = $derived.by(() => {
     if (!data) return "";
@@ -59,6 +106,24 @@
   );
 </script>
 
+<!-- a stretch of time marked under the plot: a thin line with a cap at each end and its label in a gap in its middle, or
+     a word at a time above it, in that gap and below it (`brackets` places it) -->
+{#snippet bracket(b)}
+  {@const at = (row) => base + BRACKET + row * ROW}
+  {@const by = at(b.row)}
+  {@const text = b.inside ? b.label : b.middle}
+  <line class="bracket" x1={b.x1} x2={b.x1} y1={by - 3} y2={by + 3} />
+  <line class="bracket" x1={b.x2} x2={b.x2} y1={by - 3} y2={by + 3} />
+  <line class="bracket" x1={b.x1} x2={Math.max(b.x1, b.mid - b.gap / 2)} y1={by} y2={by} />
+  <line class="bracket" x1={Math.min(b.x2, b.mid + b.gap / 2)} x2={b.x2} y1={by} y2={by} />
+  <text class="bracket-label" x={b.mid} y={by + 3.5}>{text}</text>
+  {#if !b.inside}<text class="bracket-label" x={b.mid} y={at(b.top) + 3.5}>{b.above}</text>{#if b.below}<text
+        class="bracket-label"
+        x={b.mid}
+        y={at(b.row + 1) + 3.5}>{b.below}</text
+      >{/if}{/if}
+{/snippet}
+
 {#if data}
   <svg
     class="velocity-chart block"
@@ -72,19 +137,14 @@
       : `Spans per week from ${asOf(data.start).split(" on ")[1]} to ${asOf(data.end).split(" on ")[1]}: ${data.points[0].value.toFixed(2)} to ${data.points.at(-1).value.toFixed(2)}`}
   >
     {#if !axisOnly}
-      <!-- the double girder crossings, shaded and labelled: on one line inside where there's room, on two where there's
-           less, and just outside to the left, in two lines, where the stretch is too narrow for them -->
-      {#each data.girders as g}
-        {@const gx = x(g.from)}
-        {@const gw = Math.max(0, x(g.to) - gx)}
-        <rect class="girder-band" x={gx} y={TOP} width={gw} height={Math.max(0, base - TOP)} />
-        {#if gw >= 120}<text class="band-label" x={gx + 4} y={TOP + 12}>Crossing double girders</text>
-        {:else}<text class={["band-label", gw < 80 && "band-label-outside"]} y={TOP + 12}
-            ><tspan x={gw < 80 ? gx - 4 : gx + 4}>Crossing</tspan><tspan x={gw < 80 ? gx - 4 : gx + 4} dy="11"
-              >double girders</tspan
-            ></text
-          >{/if}
-      {/each}
+      <!-- the double girder crossings, shaded (labelled by their bracket under the plot) -->
+      {#each data.girders as g}<rect
+          class="girder-band"
+          x={x(g.from)}
+          y={TOP}
+          width={Math.max(0, x(g.to) - x(g.from))}
+          height={Math.max(0, base - TOP)}
+        />{/each}
       <!-- the grid: faint dotted rows at each whole value, and faint dotted columns down from each span's circle -->
       {#each levels.slice(1) as v}<line class="grid" x1={LEFT} x2={width - RIGHT} y1={y(v)} y2={y(v)} />{/each}
       {#each data.spans as s}<line class="grid" x1={x(s.time)} x2={x(s.time)} y1={y(top)} y2={base} />{/each}
@@ -108,19 +168,8 @@
             ><title>Span {s.span}, from {asOf(s.time)}</title></circle
           >{/if}
       {/each}
-      <!-- when two shifts were working: a dark bar along the bottom, with its key at the top left -->
-      {#each data.shifts as r}<rect
-          class="night-bar"
-          x={x(r.from)}
-          y={base + 1}
-          width={Math.max(0, x(r.to) - x(r.from))}
-          height="5"
-        />{/each}
-      {#if data.shifts.length}<rect class="night-bar" x={LEFT + 6} y={TOP + 5} width="12" height="5" /><text
-          class="key-label"
-          x={LEFT + 22}
-          y={TOP + 11}>Two shifts</text
-        >{/if}
+      <!-- when two shifts were working, and the double girder crossings: a bracket under the plot for each -->
+      {#each brackets as b}{@render bracket(b)}{/each}
       <!-- the dates: a tick a day, longer on Mondays, the day under each Monday, and each month's name at its 1st, with a
            short divider, in a row under the days; the first month at the left edge -->
       {#each days as d}
@@ -130,17 +179,17 @@
           class:monday={d.monday}
           x1={dx}
           x2={dx}
-          y1={base + BAR}
-          y2={base + BAR + (d.monday ? 4 : 2)}
+          y1={base + below}
+          y2={base + below + (d.monday ? 4 : 2)}
         />
-        {#if d.monday}<text class="day-label" x={dx} y={base + BAR + 15}>{d.day}</text>{/if}
-        {#if d.month}<line class="month-divider" x1={dx} x2={dx} y1={base + BAR + 20} y2={base + BAR + 32} /><text
+        {#if d.monday}<text class="day-label" x={dx} y={base + below + 15}>{d.day}</text>{/if}
+        {#if d.month}<line class="month-divider" x1={dx} x2={dx} y1={base + below + 20} y2={base + below + 32} /><text
             class="month-label"
             x={dx + 4}
-            y={base + BAR + 30}>{d.month}</text
+            y={base + below + 30}>{d.month}</text
           >{/if}
       {/each}
-      {#if firstMonth}<text class="month-label" x={LEFT} y={base + BAR + 30}>{firstMonth}</text>{/if}
+      {#if firstMonth}<text class="month-label" x={LEFT} y={base + below + 30}>{firstMonth}</text>{/if}
     {/if}
     <!-- the values up the side -->
     {#each levels as v}<text class="value-label" x={LEFT - 7} y={y(v) + 4}>{v}</text>{/each}
@@ -155,12 +204,10 @@
     @apply fill-(--mute) text-[length:calc(var(--text-xs)*0.875)];
     text-anchor: end;
   }
-  .band-label,
-  .key-label {
+  /* a bracket's label under the plot ("Two shifts"), in the gap in its line, or a word at a time over, in and under it */
+  .bracket-label {
     @apply fill-(--mute) text-[length:calc(var(--text-xs)*0.8)];
-  }
-  .band-label-outside {
-    text-anchor: end;
+    text-anchor: middle;
   }
   .day-label {
     @apply fill-(--mute) text-[length:calc(var(--text-xs)*0.875)];
@@ -211,8 +258,8 @@
   .span-number-girder {
     @apply fill-(--girder-ink);
   }
-  .night-bar {
-    @apply fill-(--ink) opacity-75;
+  .bracket {
+    @apply stroke-(--mute);
   }
   .day-tick {
     @apply stroke-(--mute) opacity-45;
