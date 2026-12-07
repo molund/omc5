@@ -175,9 +175,9 @@ into the browser, so the built page and the browser draw the same chart):
 - **Spans:** each span's first step, as a number in a circle along the top, the double girder spans (`DOUBLE_GIRDER` in
   `src/lib/doubleGirder.js`) dark; where the circles would overlap, the extras are small dots, and the latest span always
   has its number. The double girder crossings are shaded.
-- **Brackets under the plot:** "Crossing double girders" for each double girder crossing, and "Two shifts" for every
+- **Brackets under the plot:** "Crossing prebuilt spans" for each double girder crossing, and "Two shifts" for every
   stretch that `shift-schedule.yaml`'s `night-shift-off` and `day-shift-off` don't take out. A label goes in a gap in its
   bracket where it fits, otherwise a word at a time, centred on it: the first word above it, the second in the gap and the
-  rest below ("Crossing", "double", "girders"). A bracket that would run into another drops a row, and the dates move down to
+  rest below ("Crossing", "prebuilt", "spans"). A bracket that would run into another drops a row, and the dates move down to
   make room. Stretches that overlap in time aren't handled yet.
 - **Dates:** a tick a day, the day under each Monday, and the month's name under its 1st.

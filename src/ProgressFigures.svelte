@@ -31,12 +31,12 @@
   const TIPS = $derived({
     span: "<strong>The span the Clayton Clipper is currently working on.</strong> Its colour changes on the map once all the segments are hung.",
     ahead:
-      "<strong>Built ahead by mobile cranes.</strong> Parallel guideways count as one position. Single guideways do not count.",
+      "<strong>Prebuilt by mobile cranes.</strong> Parallel guideways count as one position. Single guideways do not count.",
     total: "<strong>Route total.</strong> Parallel guideways count as one position.",
     percent:
       gantry.ahead == null
         ? `<strong>${gantry.span} ÷ ${gantry.total}.</strong>`
-        : `<strong>${gantry.span} ÷ ${gantry.total}.</strong> Excludes the ${gantry.ahead} built ahead.`,
+        : `<strong>${gantry.span} ÷ ${gantry.total}.</strong> Excludes the ${gantry.ahead} prebuilt.`,
     pace: "<strong>Approximate.</strong> Based on 2-3 site visits per day during the 168 hours preceding the last check-in. A statutory holiday extends the week by the hours without gantry work, up to 24. Significant figures are for entertainment purposes only.",
   });
   let tip = $state(null);
