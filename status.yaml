@@ -288,7 +288,6 @@ notes:
   - 2026-11-11T08:45-07:00: "Clayton Clipper construction update for Wednesday, Nov. 11, 2026"
     summary: "The night shift finished hanging span 40 last night."
     comments: off
-    featured: true
     block:
       - "All is quiet on the job site this morning, with no visible construction activity underway at the time of the visit. With today being Remembrance Day, the crews are likely taking the day off in observance of the holiday. I'll check in later to see whether any night shift activity is underway or if the entire site remains shut down for the full 24 hours."
       - "Future velocity calculations will account for statutory holidays by extending the 168-hour week window by the hours without gantry work, up to 24, ensuring that scheduled holidays do not unfairly penalize crew velocity."
@@ -382,7 +381,6 @@ notes:
   - 2026-10-31T15:15-07:00: "Surrey Sprinter hangs its first span past Green Timbers"
     summary: "Reporting from the bike at the other end of the line: the Surrey Sprinter has hung all the segments for its first span after leaving Green Timbers Station."
     comments: off
-    featured: true
     photo:
       file: 2026-10-31-sprinter-green-timbers.jpg
       caption: "The Surrey Sprinter over 140 St and Fraser Highway, with its first span past Green Timbers Station hung below it."
@@ -396,7 +394,6 @@ notes:
   - 2026-10-31T14:00-07:00: "Clayton Clipper completes span 36; tulip at 70/71 built"
     summary: "Check-in from the bike: all the segments are hung and span 36 is marked as complete. Now pedalling west of 176 St to see what the rest of the line is up to."
     comments: off
-    featured: true
     block:
       - "The long-missing tulip where spans 70 and 71 meet, by the golf course, has finally been built. It was the last of the driven foundations. From 71/72 on, they switched to bored foundations."
       - photo:
@@ -443,7 +440,6 @@ notes:
   - 2026-10-15T17:15-07:00: "Clayton Clipper crosses span 31's double precast girders"
     summary: "After being stuck in the same place for over a month, the Clayton Clipper finally made it across the double precast girders at span 31."
     comments: off
-    featured: true
     photo:
       file: 2026-10-15-clipper-crosses-span-31.jpg
       caption: "The Clayton Clipper, finally on the move again: across span 31 and ready to start lifting segments for span 32."
