@@ -19,6 +19,7 @@
   import { track } from "./lib/track.js";
   import Icon from "./Icon.svelte";
   import SharePopover from "./SharePopover.svelte";
+  import ProgressFigures from "./ProgressFigures.svelte";
 
   // "today" or "yesterday" on the card (Trackside keeps full dates)
   const when = asOf(status.updated, true);
@@ -52,37 +53,9 @@
     fetchFrozen().then((f) => (commentCount = f[newest.slug]?.count ?? 0));
   else if (newest && current && newest.comments === "on")
     fetchRemarkCounts([threadUrl(newest.slug)]).then((c) => (commentCount = c[threadUrl(newest.slug)] ?? 0));
-  // the velocity the Leash Log writes, how far the gantry got in the last week, and its chart, drawn when the site is
-  // built (trackside/prerender.js); a new address for each update, so a browser doesn't show an old one, and none shown
-  // when there isn't one (too few values yet, or `npm run dev`, which doesn't draw it)
-  const pace = status.spansPerWeek;
-  const CHART = `${import.meta.env.BASE_URL}velocity.svg?v=${+status.updated}`;
-  let chart = $state(true);
 
-  // what each number counts, shown when it is hovered or clicked with a mouse, tapped (tap again to hide) or pressed with
-  // Enter/Space
-  const TIPS = $derived({
-    span: "<strong>The span the Clayton Clipper is currently working on.</strong> Its colour changes on the map once all the segments are hung.",
-    ahead:
-      "<strong>Built ahead by mobile cranes.</strong> Parallel guideways count as one position. Single guideways do not count.",
-    total: "<strong>Route total.</strong> Parallel guideways count as one position.",
-    percent: ui.gantry
-      ? `<strong>${ui.gantry.span} \u00f7 ${ui.gantry.total}.</strong> Excludes the ${ui.gantry.ahead} built ahead.`
-      : "",
-    pace: "<strong>Approximate.</strong> Based on 2-3 site visits per day during the 168 hours preceding the last check-in. A statutory holiday extends the week by the hours without gantry work, up to 24. Significant figures are for entertainment purposes only.",
-  });
-  let tip = $state(null);
-  // a click with a mouse shows the tip (hovering already has); a tap or a key shows it, or hides it if it's showing. Only
-  // a tip shown this way goes to Google Analytics, not one shown by hovering
-  function clickTip(e, k) {
-    const show = e.pointerType === "mouse" || tip !== k;
-    tip = show ? k : null;
-    if (show) track("show_tip", { tip: k });
-  }
-  // a tap anywhere else, or Escape, closes the tip
+  // on a phone, a touch anywhere off the card closes it (ProgressFigures closes its own tips)
   function outside(e) {
-    if (!e.target.closest("[data-num]")) tip = null;
-    // on a phone a touch anywhere off the card closes it
     if (ui.phone && card && !card.contains(e.target) && !ui.cardHidden) {
       ui.cardHidden = true;
       track("progress_card", { action: "hide", source: "outside" });
@@ -115,51 +88,14 @@
     if (!ui.gantryPlaying) sharing = false;
   });
   function close() {
-    tip = null;
     ui.cardHidden = true;
     track("progress_card", { action: "hide", source: "button" });
     // back to the button that reopens it, once it's drawn
     tick().then(() => showButton?.focus());
   }
-  // Escape closes the tip
-  function keydown(e) {
-    if (e.key === "Escape") tip = null;
-  }
-
-  function stripHtml(html) {
-    return html.replace(/<[^>]*>/g, "");
-  }
 </script>
 
-<svelte:window onpointerdown={outside} onkeydown={keydown} />
-
-{#snippet num(k, value, big, bar = false)}
-  <!-- the numbers are buttons, with room to tap, that look like plain figures with a dotted underline hinting at the tip;
-       the ::after is an invisible extension of the tap area over the brackets and signs, so even the "8" is a comfortable
-       target while the figure stays tight -->
-  <button
-    data-num
-    class={[
-      "relative cursor-help rounded-sm border-0 px-0.75 py-0.5 after:absolute after:-inset-x-1.75 after:inset-y-0 after:content-['']",
-      bar
-        ? "map-number tip-dots min-h-6 text-[length:calc(var(--text-sm)*1.12)] leading-5 font-bold text-black"
-        : "min-h-9 font-semibold text-(--ink) underline decoration-(--mute) decoration-dotted underline-offset-4",
-      !bar && (big ? "text-3xl" : "[font-size:inherit]"),
-      bar ? "bg-transparent hover:bg-transparent" : tip === k ? "bg-(--bg)" : "bg-transparent hover:bg-(--bg)",
-    ]}
-    aria-describedby={tip === k ? "progress-tip" : undefined}
-    aria-label="{value}: {stripHtml(TIPS[k])}"
-    onclick={(e) => clickTip(e, k)}
-    onpointerenter={(e) => e.pointerType === "mouse" && (tip = k)}
-    onpointerleave={(e) => e.pointerType === "mouse" && tip === k && (tip = null)}
-    onblur={() => tip === k && (tip = null)}
-    ><!-- on the bar, the type is 12% bigger than text-sm in text-sm's line height, so the button (and its dots) keep their
-         place; a bigger font sinks in a line box of the same height by half its extra ascent less descent, about 0.35 of
-         the extra size, so the figure is lifted by that: its bottom stays where it was and it grows at the top --><span
-      class={bar && "relative bottom-[calc(var(--text-sm)*0.12*0.35)]"}>{value}</span
-    ></button
-  >
-{/snippet}
+<svelte:window onpointerdown={outside} />
 
 <!-- while the gantry animates, in every view: Share, then −1 (back a span), Pause and +1 (on a span) together, then a ✕
      in the top-right corner, with gaps between the three; the progress card, drawn after them, opens over them. Pause
@@ -242,88 +178,22 @@
     }}><Icon kind="info" /></button
   >
 {:else if ui.gantry}
-  {@const { ahead, total } = ui.gantry}
-  {@const span = ui.gantry.span}
-  {@const percent = (span / total) * 100}
   <div
     bind:this={card}
     out:genie
     class="absolute top-3 right-3 z-5 w-60 max-w-[calc(100%_-_var(--spacing)*6)] rounded-lg border border-(--line) bg-(--panel) px-3.5 pt-3 pb-3.5 text-(--ink) shadow-card"
   >
-    <!-- the title: the Clayton Clipper logo with "Progress" beside it, small and spaced out, as in Trackside's header -->
-    <div class="eyebrow flex items-center gap-1.25 pr-6 text-xs">
-      <img
-        class="h-7.5 w-auto logo"
-        src="{import.meta.env.BASE_URL}images/logo.png"
-        alt="Clayton Clipper"
-        width="625"
-        height="351"
-      /><span>Progress</span>
-    </div>
     <button
       class="absolute top-1.5 right-1.5 border-transparent bg-transparent p-1 text-(--mute) hover:text-(--ink)"
       title="Hide the progress card"
       aria-label="Hide the progress card"
       onclick={close}><Icon kind="close" /></button
     >
-    <!-- "36 (+8) / 105 spans": the spans done, the spans ahead built by cranes, and the total (non-breaking spaces, which the
-         flex row keeps) -->
-    <div class="mt-0.5 mb-2 flex flex-wrap items-baseline text-base text-(--mute)">
-      {@render num("span", span, true)}&nbsp;(+{@render num("ahead", ahead)})&nbsp;/&nbsp;{@render num(
-        "total",
-        total,
-      )}&nbsp;spans
-    </div>
-    <!-- floats over the progress bar (no top: it sits where it would have started, just under the figure), in the card's
-         colours reversed so it stands out from the card in light and dark mode; the spans per week's floats under its own
-         line, below -->
-    {#snippet tipBox(offset)}<div
-        class={[
-          "absolute inset-x-2 z-1 rounded-md bg-(--ink) px-2.25 py-1.75 text-xs leading-snug text-(--panel) shadow-tip",
-          offset,
-        ]}
-        id="progress-tip"
-        role="tooltip"
-      >
-        {@html TIPS[tip]}
-      </div>{/snippet}
-    {#if tip && tip !== "pace"}{@render tipBox(tip === "percent" ? "mt-7" : "-mt-0.5")}{/if}
-    <div class="relative h-6 overflow-hidden rounded-md bg-(--line)">
-      <div
-        class="absolute inset-0"
-        role="progressbar"
-        aria-label="Clayton Clipper progress"
-        aria-valuemin="0"
-        aria-valuemax={total}
-        aria-valuenow={span}
-      >
-        <div
-          class="h-full rounded-md"
-          style:width="{percent}%"
-          style:background={!layers.purpleSpans && layers.guideway ? CONCRETE_COLOUR : PROGRESS_COLOUR}
-        ></div>
-      </div>
-      <div
-        class="absolute inset-y-0 left-0 flex min-w-12 max-w-full items-center justify-center"
-        style:width="{percent}%"
-      >
-        {@render num("percent", `${Math.round(percent)}%`, false, true)}
-      </div>
-    </div>
-    <!-- "〰 2.83 spans/wk velocity": the chart green going up, red going down, grey flat (src/lib/velocityChart.js); the
-         figure has its tip, like the ones above -->
-    {#if pace}<div class="mt-1 flex flex-wrap items-center text-sm text-(--mute)">
-        {#if chart}<img
-            class="mr-1.5 h-4 w-12"
-            src={CHART}
-            alt="Velocity trend"
-            width="48"
-            height="16"
-            onerror={() => (chart = false)}
-          />{/if}{@render num("pace", pace)}&nbsp;spans/wk velocity
-      </div>
-      {#if tip === "pace"}{@render tipBox("-mt-1")}{/if}{/if}
-    {#if when}<div class="mt-2 text-xs text-(--mute)">As of {when}</div>{/if}
+    <ProgressFigures
+      gantry={ui.gantry}
+      barColour={!layers.purpleSpans && layers.guideway ? CONCRETE_COLOUR : PROGRESS_COLOUR}
+      {when}
+    />
     {#if note}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class={["card-note mt-2", newest && "cursor-pointer"]} onclick={openComments}>
         {#each inline(note) as p}{#if p.href}<a class="text-(--link)" href={noteLink(p.href)}

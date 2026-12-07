@@ -5,6 +5,9 @@ updated: 2026-12-06T19:30-07:00
 span: 46
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
 hung: false
+# the spans past the gantry already built by mobile cranes, the progress card's "(+4)" on Trackside (the map counts its own
+# from the drawing), written by the Leash Log
+ahead: 4
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)

@@ -13,6 +13,10 @@ the real text, and then Svelte takes over in the browser for the comments and co
 
 - `/trackside/` — the featured updates: the newest 10, always, then every older one with `featured: true` in
   `status.yaml`, newest first, all in the built page; then an "Every update, page by page" button to `/trackside/page/2/`.
+  Above them, the map's progress card (`ProgressRow.svelte`): its figures (`src/ProgressFigures.svelte`, shared with the
+  map) and the card's text, with no buttons. On a computer the velocity chart (`VelocityChart.svelte`) is beside it, as tall
+  as the card; on a phone the card is alone, and its mini chart opens the velocity chart in a sheet that scrolls sideways,
+  opening at the newest end. Only `/trackside/` has them.
 - `/trackside/page/1/`, `/trackside/page/2/` and so on — every update, featured or not, 10 a page, newest first, with
   numbered page links.
 - On both, a long update is cut off at 32rem with a fade and a Read more link to its own page; one that would hide less
@@ -40,12 +44,15 @@ text, `updated` is later than every note, and the card shows no text and a Track
 
 ## Files
 
-| File                   | What it does                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------ |
-| `index.html`           | The HTML shell. Vite builds `/trackside/` from it, so where it sits sets the address.      |
-| `main.js`              | The browser entry. Takes over the built page, or draws it from scratch in `npm run dev`.   |
-| `TracksidePage.svelte` | The page itself: the list pages, the head tags, the pager and the comments.                |
-| `prerender.js`         | The build step: writes every page, the sitemap, the comment-thread text and `status.json`. |
+| File                   | What it does                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------- |
+| `index.html`           | The HTML shell. Vite builds `/trackside/` from it, so where it sits sets the address.        |
+| `main.js`              | The browser entry. Takes over the built page, or draws it from scratch in `npm run dev`.     |
+| `TracksidePage.svelte` | The page itself: the list pages, the head tags, the pager and the comments.                  |
+| `prerender.js`         | The build step: writes every page, the sitemap, the comment-thread text and `status.json`.   |
+| `ProgressRow.svelte`   | The top of `/trackside/`: the progress card, and the velocity chart beside it or in a sheet. |
+| `VelocityChart.svelte` | The velocity chart, drawn to the size of its box.                                            |
+| `velocityData.js`      | The chart's data, read from `gantry-cycles.yaml` and `shift-schedule.yaml` at build time.    |
 
 Shared with the map, in `src/`:
 
@@ -96,7 +103,8 @@ Each update is a note: its time stamp and its title on one line, then indented u
 - Summaries, paragraphs and captions can have links, `[text](https://…)` (or an address on this site, `/about/` or
   `?post=…`), and bold, `**text**` or `__text__`; `src/lib/inline.js` reads them. No other markdown: anything else shows
   as typed. Link previews and image descriptions get the plain text, and the comment threads get the links in full.
-- Notes to self aren't here: they're in `gantry-cycles.yaml`, the Leash Log's file, which the site doesn't read. (The reader
+- Notes to self aren't here: they're in `gantry-cycles.yaml`, the Leash Log's file, which the site reads only for the velocity
+  chart. (The reader
   still skips a `note-to-self:` line, so an old one would never be shown.)
 - `follow-up:` — later, time-stamped additions, shown as a list under the update. Each has its own
   `summary:`, `photo:` and `block:`, like the update. The card shows only the newest follow-up's
@@ -154,3 +162,19 @@ service (`hearts/`, see its README) on the comment server, at https://comments.o
 - `PAGE_SIZE` (10 updates a page) is set in both `TracksidePage.svelte` and `prerender.js`.
   Change both together, or the pager and the built pages won't agree.
 - `SITE`, the site's address, is in `src/lib/comments.js`.
+
+## The velocity chart
+
+`VelocityChart.svelte`, from `velocityData.js`, which reads the Leash Log's files when the site is built (the same data goes
+into the browser, so the built page and the browser draw the same chart):
+
+- **Window:** from the first entry in `gantry-cycles.yaml`, or 60 days before the latest step, whichever is later, to the
+  latest step. The Leash Log keeps 60 days of values in `calculated-chart-data`; the progress card's mini chart
+  (`velocity.svg`) and `status.json` show the 96 hours up to the newest (`prerender.js`).
+- **Line:** the velocity at each step, from 0 up to the highest value's whole number plus two thirds of a step.
+- **Spans:** each span's first step, as a number in a circle along the top, the double girder spans (`DOUBLE_GIRDER` in
+  `src/lib/doubleGirder.js`) dark; where the circles would overlap, the extras are small dots, and the latest span always
+  has its number. The double girder crossings are shaded and labelled "Crossing double girders".
+- **Two shifts:** a dark bar along the bottom for every stretch that `shift-schedule.yaml`'s `night-shift-off` and
+  `day-shift-off` don't take out.
+- **Dates:** a tick a day, the day under each Monday, and the month's name under its 1st.

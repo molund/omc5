@@ -11,6 +11,7 @@
   import { track } from "../src/lib/track.js";
   import { blogPosting, blogPage, ldScript, isoBC, published, modified } from "../src/lib/seo.js";
   import Icon from "../src/Icon.svelte";
+  import ProgressRow from "./ProgressRow.svelte";
   import SIZES from "virtual:photo-sizes";
 
   let { view = { featured: true } } = $props();
@@ -764,6 +765,8 @@
   </header>
   <!-- on an update's own page, a way back to where the reader came from: the map, or the updates (also for a reader from
        elsewhere) -->
+  <!-- on the featured updates (/trackside/), the progress card, with the velocity chart beside it on a computer -->
+  {#if featured && !single}<ProgressRow />{/if}
   {#if single}<p class="back-row mt-4 mb-0">
       <a class="back-link" href={cameFrom === "map" ? MAP : TRACKSIDE} onclick={goBack}
         >‹ {cameFrom === "map" ? "Map" : "All updates"}</a

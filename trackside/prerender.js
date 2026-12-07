@@ -160,8 +160,12 @@ writeFileSync("dist/trackside/feed.json", JSON.stringify(jsonFeed(), null, 2) + 
 console.log("wrote the Atom feed and the JSON Feed");
 
 // dist/velocity.svg, the progress card's velocity chart, from the velocity the Leash Log keeps in gantry-cycles.yaml (the only part
-// of gantry-cycles.yaml the site reads); with too little to draw, there's no file, and the card shows no chart
-const points = velocityPoints(readFileSync("gantry-cycles.yaml", "utf8"));
+// of gantry-cycles.yaml the site reads); with too little to draw, there's no file, and the card shows no chart. The Leash Log keeps
+// 60 days of values for Trackside's velocity chart (trackside/velocityData.js); the card's chart, and status.json, show the
+// 96 hours up to the newest
+const MINI_HOURS = 96;
+const allPoints = velocityPoints(readFileSync("gantry-cycles.yaml", "utf8"));
+const points = allPoints.filter((p) => +p.time >= +allPoints.at(-1)?.time - MINI_HOURS * 3600 * 1000);
 const chart = velocityChart(points);
 if (chart) writeFileSync("dist/velocity.svg", chart);
 console.log(chart ? "drew the velocity chart" : "no velocity chart: too few values in gantry-cycles.yaml");

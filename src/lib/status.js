@@ -79,6 +79,7 @@ import { anchor } from "./comments.js";
  * @property {Date|null} updated When status.yaml was last updated.
  * @property {number|null} span The span the Clayton Clipper's gantry is on.
  * @property {boolean} complete Whether that span is complete.
+ * @property {number|null} ahead The spans past the gantry built by mobile cranes (`ahead:`), for Trackside's card, or null.
  * @property {string|null} spansPerWeek The Clayton Clipper's velocity, as the Leash Log writes it ("2.83"): how far it got
  *   in the last week, in spans.
  * @property {string} cardText The progress card's text (`card-text:`), or "".
@@ -326,6 +327,8 @@ function parse(src) {
     span: out.span ? +out.span : null,
     // `hung:` in status.yaml (`complete:` before Nov. 6, 2026, still read)
     complete: (out.hung ?? out.complete) === "true",
+    // the spans ahead built by cranes, as the Leash Log writes them; the map counts its own from the drawing
+    ahead: out.ahead != null && out.ahead !== "" ? +out.ahead : null,
     // the velocity the Leash Log writes on every push (a copy of gantry-cycles.yaml's, whose earlier values the chart is drawn
     // from), as written, or null (`spans_per_week`, on Nov. 7, 2026, still read)
     spansPerWeek: out["spans-per-week"] ?? out.spans_per_week ?? null,
