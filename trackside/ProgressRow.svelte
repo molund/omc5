@@ -60,7 +60,13 @@
         </div>
       </div>{/if}
     <div class="progress-card relative w-60 shrink-0 phone:w-full">
-      <ProgressFigures {gantry} barColour={PROGRESS_COLOUR} {when} onchart={phone && hasChart ? openSheet : null} />
+      <ProgressFigures
+        {gantry}
+        barColour={PROGRESS_COLOUR}
+        {when}
+        onchart={phone && hasChart ? openSheet : null}
+        title={false}
+      />
       {#if note}<p class="card-note">
           {#each inline(note) as p}{#if p.href}<a class="note-link" href={p.href}
                 >{#if p.bold}<strong>{p.text}</strong>{:else}{p.text}{/if}</a

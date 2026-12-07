@@ -11,11 +11,12 @@
    *   barColour: string,
    *   when?: string,
    *   onchart?: (() => void) | null,
+   *   title?: boolean,
    * }}
    * `when`: "today", "yesterday" or a date, for "As of"; none, no line. `onchart`: makes the mini chart a button that calls it
-   * (Trackside's, on a phone, opens the full chart).
+   * (Trackside's, on a phone, opens the full chart). `title`: false leaves out the logo and "Progress" (Trackside's).
    */
-  let { gantry, barColour, when = "", onchart = null } = $props();
+  let { gantry, barColour, when = "", onchart = null, title = true } = $props();
 
   // the velocity the Leash Log writes, how far the gantry got in the last week, and its chart, drawn when the site is
   // built (trackside/prerender.js); a new address for each update, so a browser doesn't show an old one, and none shown
@@ -95,15 +96,15 @@
   </div>{/snippet}
 
 <!-- the title: the Clayton Clipper logo with "Progress" beside it, small and spaced out, as in Trackside's header -->
-<div class="eyebrow card-title flex items-center gap-1.25">
-  <img
-    class="card-logo logo"
-    src="{import.meta.env.BASE_URL}images/logo.png"
-    alt="Clayton Clipper"
-    width="625"
-    height="351"
-  /><span>Progress</span>
-</div>
+{#if title}<div class="eyebrow card-title flex items-center gap-1.25">
+    <img
+      class="card-logo logo"
+      src="{import.meta.env.BASE_URL}images/logo.png"
+      alt="Clayton Clipper"
+      width="625"
+      height="351"
+    /><span>Progress</span>
+  </div>{/if}
 <!-- "36 (+8) / 105 spans": the spans done, the spans ahead built by cranes, and the total (non-breaking spaces, which the
      flex row keeps); without a count of the spans ahead, no "(+8)" -->
 <div class="figures flex flex-wrap items-baseline">
