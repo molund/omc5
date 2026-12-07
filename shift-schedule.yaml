@@ -1,6 +1,7 @@
 # The Clayton Clipper's work schedule, written by hand. The Leash Log (molund/omc5-admin) reads it for the velocity and never
-# writes it; the site doesn't read it. Before every deploy, molund/omc5-admin's scripts/check-shutdowns.mjs checks it: any
-# mistake, warnings included, fails the run. The rules are in that repo's docs/velocity-calculation.md.
+# writes it; the site reads only the nights off and days off, for Trackside's velocity chart. Before every deploy,
+# molund/omc5-admin's scripts/check-shutdowns.mjs checks it: any mistake, warnings included, fails the run. The rules are in
+# that repo's docs/velocity-calculation.md.
 #
 # irregular-shutdowns: stretches with no gantry work that the weekly shutdown doesn't cover, added by hand. Each one has:
 #   label: what to call it
@@ -47,4 +48,20 @@ irregular-shutdowns:
 #   - start: 2026-11-16
 #     end: 2026-12-04
 night-shift-off:
+  # before the overnight work in the Oct. 13, 2026 construction update ("October 18 to mid-November"), from the first entry
+  # in gantry-cycles.yaml
+  - start: 2026-10-15
+    end: 2026-10-17
   - start: 2026-11-16
+    end: 2026-11-30
+
+# day-shift-off: stretches of days with no day shift, added by hand. The night shift still works. Each one has:
+#   start: the first day off, a date (2026-12-01): the day shift from 7 a.m. that day
+#   end: the last day off, a date; leave it out while the day shift is still off
+# The shift clock leaves those days' day shifts out. The lost days count against the pace.
+# Example (take out the "# "):
+#   - start: 2026-12-01
+#     end: 2026-12-04
+day-shift-off:
+  # the Highway 15 crossing, worked only at night, from the first night over it (Dec. 1, 2026, status.yaml)
+  - start: 2026-12-01
