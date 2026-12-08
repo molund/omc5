@@ -17,14 +17,18 @@
   const hasChart = !!chartData();
 
   // "As of today" and the card's text depend on the reader's clock, so the built page has neither and they're filled in
-  // here: the text as the map's card shows it (`card-text:` until the end of its `card-text-until:` day, BC time)
+  // here: the text as the map's card shows it (`card-text:` until the end of its `card-text-until:` day, BC time), left out
+  // when it's the same as the summary of the first update under the card
   let when = $state("");
   let note = $state("");
   // on a phone the mini chart is a button that opens the sheet; the built page has the plain chart
   let phone = $state(false);
   onMount(() => {
     when = asOf(status.updated, true);
-    note = status.cardText && status.cardTextUntil >= dayOf(new Date()) ? status.cardText : "";
+    note =
+      status.cardText && status.cardTextUntil >= dayOf(new Date()) && status.cardText !== status.history[0]?.summary
+        ? status.cardText
+        : "";
     const mq = matchMedia("(max-width: 760px)");
     phone = mq.matches;
     const change = () => (phone = mq.matches);
