@@ -274,31 +274,21 @@
     }
   }
   // ?embed (trackside/index.html): the page in the Leash Log's preview, where a tap on a link that would leave the page
-  // shows its address in a tip by it instead of going there; the next tap, or a scroll, puts the tip away. A link that's
-  // handled already (the permalink, which copies) and a jump down this page (the comments link) work as usual
-  let linkTip = $state(null); // { url, top } or { url, bottom }, in px from the window's edge
+  // opens it in a new window instead: the phone's web view hands that to the default browser, and the web's iframe opens
+  // a new tab, so the preview stays put. A link that's handled already (the permalink, which copies) and a jump down
+  // this page (the comments link) work as usual
   function embedClick(e) {
     const a = e.target.closest?.("a[href]");
-    if (e.defaultPrevented || !a) return (linkTip = null);
+    if (e.defaultPrevented || !a) return;
     const to = new URL(a.href, location.href);
-    if (to.origin === location.origin && to.pathname === location.pathname && to.hash) return (linkTip = null);
-    e.preventDefault();
-    const r = a.getBoundingClientRect();
-    // under the link, or over it when it's near the bottom of the window
-    linkTip =
-      r.bottom < innerHeight - 96
-        ? { url: to.href, top: r.bottom + 6 }
-        : { url: to.href, bottom: innerHeight - r.top + 6 };
+    if (to.origin === location.origin && to.pathname === location.pathname && to.hash) return;
+    a.target = "_blank";
+    a.rel = "noopener";
   }
   onMount(() => {
     if (!document.documentElement.classList.contains("embedded")) return;
-    const away = () => (linkTip = null);
     document.addEventListener("click", embedClick);
-    addEventListener("scroll", away, { passive: true });
-    return () => {
-      document.removeEventListener("click", embedClick);
-      removeEventListener("scroll", away);
-    };
+    return () => document.removeEventListener("click", embedClick);
   });
   onMount(() => {
     if (single) cameFrom = whereFrom();
@@ -896,15 +886,6 @@
     >
       Permalink copied
     </div>{/if}
-  <!-- ?embed: a tapped link's address, instead of going there (embedClick) -->
-  {#if linkTip}<div
-      class="link-tip fixed inset-x-4"
-      style={linkTip.top != null ? `top: ${linkTip.top}px` : `bottom: ${linkTip.bottom}px`}
-      role="status"
-      aria-live="polite"
-    >
-      {linkTip.url}
-    </div>{/if}
 </main>
 <!-- the phone photo viewer (see openViewer): the update's photos side by side, one screen each, snapping into place -->
 {#if viewer}
@@ -954,10 +935,6 @@
   /* ?embed: the preview is narrow, so the page's sides take a third of their usual space */
   :global(html.embedded) .page-column {
     @apply px-1.5;
-  }
-  /* ?embed: a tapped link's address, in a dark tip by it; a long one wraps anywhere rather than running off the side */
-  .link-tip {
-    @apply z-20 rounded-md bg-(--ink) px-3 py-2 text-sm break-all text-(--panel) shadow-card;
   }
   /* an update's heading: its title */
   .update-heading {
