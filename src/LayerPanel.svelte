@@ -263,11 +263,13 @@
           zoomed("fit");
         }}><Icon kind="fit" /></button
       >
+      <!-- scrolls the map back to the middle of the view, keeping the zoom; off at Fit (already framed) and while the gantry
+           animation plays, which moves the map itself -->
       <button
         class="{ICON_BUTTON} {DISABLED}"
         title="Center without zooming"
         aria-label="Center without zooming"
-        disabled={isFit()}
+        disabled={isFit() || ui.gantryPlaying}
         onclick={() => {
           centreView();
           zoomed("centre");
