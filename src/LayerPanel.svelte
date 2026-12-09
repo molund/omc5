@@ -48,6 +48,8 @@
     if (k === "stationLabels") return layers.sfmsfDrawing || layers.sfmsfAerial;
     // the Clayton Clipper's spans in purple: not in the two SFMSF views, which are about the facility
     if (k === "purpleSpans") return layers.sfmsfDrawing || layers.sfmsfAerial;
+    // the gantry: not in the two SFMSF views either, which it has moved on from
+    if (k === "gantry") return layers.sfmsfDrawing || layers.sfmsfAerial;
     return false;
   }
   function change(e, k) {
