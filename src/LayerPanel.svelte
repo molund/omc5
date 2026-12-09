@@ -263,15 +263,16 @@
           zoomed("fit");
         }}><Icon kind="fit" /></button
       >
-      <!-- scrolls the map back to the middle of the view, keeping the zoom; off at Fit (already framed) and while the gantry
-           animation plays, which moves the map itself -->
+      <!-- scrolls the map so span 53, the route's middle span, is in the middle (Progress, Horizontal and Vertical), or to the
+           middle of the view (the SFMSF views), keeping the zoom; off at Fit (already framed) and while the gantry animation
+           plays, which moves the map itself -->
       <button
         class="{ICON_BUTTON} {DISABLED}"
         title="Center without zooming"
         aria-label="Center without zooming"
         disabled={isFit() || ui.gantryPlaying}
         onclick={() => {
-          centreView();
+          centreView(true);
           zoomed("centre");
         }}><Icon kind="centre" /></button
       >

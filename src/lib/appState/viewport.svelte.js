@@ -179,14 +179,7 @@ function canvasProgress() {
   }
   // the last span, whole and with a little room, whatever the other rules left out (the aerial's edge included)
   // (it is an unfinished span, which Progress hides, so it is shown while it is measured)
-  const lastPieces = [...els.svg.querySelectorAll(`.guideway.cc[data-span="${PROGRESS_MIN_LAST_SPAN}"]`)];
-  const styles = lastPieces.map((el) => el.style.cssText);
-  lastPieces.forEach((el) => {
-    el.style.setProperty("display", "inline", "important");
-    el.style.setProperty("visibility", "visible", "important");
-  });
-  const last = drawingBounds(els.svg, 0, TURN_X, TURN_Y, `.guideway.cc[data-span="${PROGRESS_MIN_LAST_SPAN}"]`);
-  lastPieces.forEach((el, i) => (el.style.cssText = styles[i]));
+  const last = measureShown(`.guideway.cc[data-span="${PROGRESS_MIN_LAST_SPAN}"]`);
   if (last) {
     const pad = 0.25 * m;
     x = Math.min(x, last.left.x - pad);
@@ -195,6 +188,24 @@ function canvasProgress() {
     y1 = Math.max(y1, last.bottom.y + pad);
   }
   setView(FULL_VB, 0, `${x} ${y} ${x1 - x} ${y1 - y}`);
+}
+
+/**
+ * The extreme points of the shapes matching `selector`, upright, measured with them shown even where the view hides them
+ * (Progress hides the unfinished spans), then put back as they were.
+ * @param {string} selector
+ * @returns {ReturnType<typeof drawingBounds>}
+ */
+function measureShown(selector) {
+  const pieces = [...els.svg.querySelectorAll(selector)];
+  const styles = pieces.map((el) => el.style.cssText);
+  pieces.forEach((el) => {
+    el.style.setProperty("display", "inline", "important");
+    el.style.setProperty("visibility", "visible", "important");
+  });
+  const bounds = drawingBounds(els.svg, 0, TURN_X, TURN_Y, selector);
+  pieces.forEach((el, i) => (el.style.cssText = styles[i]));
+  return bounds;
 }
 
 /**
@@ -293,13 +304,26 @@ function turnedFullView(vertical = false) {
   setTurnedView(x, y, Math.max(...xs) - x, Math.max(...ys) - y, vertical);
 }
 
+// the views of the whole route, which the Center button centres on its middle span
+const ROUTE_VIEWS = ["progress", "horizontal", "vertical"];
 /**
- * Centres the view's Fit area without changing zoom; at Fit, preserves its top-aligned framing.
+ * Centres the view's Fit area without changing zoom; at Fit, preserves its top-aligned framing. `whole`, the Center
+ * button's, centres the middle of the Clayton Clipper's middle span instead (span 53 of 105), built or not, in the views of
+ * the whole route (ROUTE_VIEWS): the middle of the canvas or of the route's whole extent can be off the line (the route
+ * bends, and Progress's canvas is the whole aerial), in a field beside it. The SFMSF views, of one stretch, centre as before.
+ * @param {boolean} [whole=false]
  * @returns {void}
  */
-export function centreView() {
+export function centreView(whole = false) {
   const stage = els.stage;
-  if (fitBounds) {
+  if (whole && ROUTE_VIEWS.includes(ui.view)) {
+    const spans = [...els.svg.querySelectorAll(".guideway.cc[data-span]")].map((el) => +el.dataset.span);
+    const e =
+      spans.length &&
+      measureShown(`.guideway.cc[data-span="${Math.round((Math.min(...spans) + Math.max(...spans)) / 2)}"]`);
+    if (e) return centreOn((e.left.x + e.right.x) / 2, (e.top.y + e.bottom.y) / 2);
+  }
+  if (fitBounds && !whole) {
     const vb = els.svg.viewBox.baseVal;
     const box = els.svg.getBoundingClientRect();
     const frame = stage.getBoundingClientRect();
