@@ -2,7 +2,7 @@
 # it (see .github/workflows/deploy.yml). Times are BC time (UTC−7), rounded to the nearest quarter hour.
 # the Leash Log's format for this file (its README, "Format versions"); a build that writes an older one won't push
 format: 1
-updated: 2026-12-08T16:45-07:00
+updated: 2026-12-09T09:00-07:00
 # the span the gantry is working on (Clayton Clipper span numbers, 3-104)
 span: 47
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
@@ -13,9 +13,9 @@ ahead: 3
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "I expect the Clayton Clipper to finish moving across Highway 15 tonight. So far, everything appears to be on schedule."
-card-text-until: 2026-12-08
-card-text-from: construction-update-for-tuesday-dec-8-2026
+card-text: "The Clayton Clipper is fully over span 47 this morning, with its front support lowered to the ground."
+card-text-until: 2026-12-09
+card-text-from: construction-update-for-wednesday-dec-9-2026
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
 # Leash Log on every push
 spans-per-week: 3.00
@@ -37,6 +37,13 @@ spans-per-week: 3.00
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
+  - 2026-12-09T09:00-07:00: "Clayton Clipper construction update for Wednesday, Dec. 9, 2026"
+    summary: "The Clayton Clipper is fully over span 47 this morning, with its front support lowered to the ground."
+    photo:
+      file: 2026-12-09-photo.jpg
+      caption: "The short support is on the ground past span 47, but its long blue legs are still back at span 42."
+    block:
+      - "The main traffic lanes of Highway 15 under span 46 are cleared."
   - 2026-12-08T07:00-07:00: "Clayton Clipper construction update for Tuesday, Dec. 8, 2026"
     summary: "I expect the Clayton Clipper to finish moving across Highway 15 tonight. So far, everything appears to be on schedule."
     photo:
