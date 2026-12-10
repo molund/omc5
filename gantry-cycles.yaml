@@ -15,8 +15,9 @@ format: 1
 # the week up to the latest step reported (the weekly shutdown allowed for). calculated-chart-data is the figure at each
 # step of the past 60 days, newest first, the first being spans-per-week itself; the site's build draws it as Trackside's
 # velocity chart, and the last 96 hours of it as the progress card's. status.yaml has a copy of spans-per-week
-spans-per-week: 3.00
+spans-per-week: 2.20
 calculated-chart-data:
+  - 2026-12-10T07:00-07:00: 2.20
   - 2026-12-08T07:00-07:00: 3.00
   - 2026-12-05T07:00-07:00: 3.97
   - 2026-12-03T07:30-07:00: 3.20
@@ -72,8 +73,8 @@ calculated-chart-data:
   - 2026-10-26T20:00-07:00: 1.30
   - 2026-10-23T16:30-07:00: 1.23
 entries:
-  - 2026-12-09T09:00-07:00:
-      span: 47
+  - 2026-12-10T07:00-07:00:
+      span: 48
       stage: arrived at span
   - 2026-12-08T07:00-07:00:
       span: 47
