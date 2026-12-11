@@ -13,9 +13,9 @@ ahead: 3
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "The Clayton Clipper has arrived at span 48, and its crossing over Highway 15 is finished."
-card-text-until: 2026-12-10
-card-text-from: construction-update-for-thursday-dec-10-2026
+card-text: "One year ago, on Dec. 11, 2025, the Clayton Clipper’s rear support fell onto the guideway."
+card-text-until: 2026-12-11
+card-text-from: surrey-langley-skytrain-gantry-failure-a-mystery-one-year-later
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
 # Leash Log on every push
 spans-per-week: 2.20
@@ -37,6 +37,26 @@ spans-per-week: 2.20
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
+  - 2026-12-11: "Surrey Langley SkyTrain gantry failure: a mystery one year later"
+    summary: "A year ago, on Dec. 11, 2025, I parked my car in the cul-de-sac across from the Clayton Clipper and filmed it on my dashcam making only its second move, from span 2 to span 3. A few hours later, its rear lifting jacks gave way and the rear support fell over onto the guideway."
+    post: true
+    photo:
+      file: 2025-12-11-clayton-clipper-rear-support-on-the-guideway.jpg
+      caption: "The Clayton Clipper’s fallen rear support on the evening of Dec. 11, 2025, before a mobile crane was brought in to finish moving the front support onto the next tulip."
+    block:
+      - "Everyone blames mechanical failure, but from the start I’ve suspected it was a bit more nuanced than that."
+      - "The first clue is in [my video](https://youtu.be/b8jHZ6KyqoE?t=33). The front of the gantry can be steered by sliding its wheel assemblies sideways along the rear supports. That day it was pointed slightly wrong, and the support hanging off the front collided with a large tree at Ben’s Farm & Garden Centre, breaking the top off the tree. A few feet to the gantry’s left, it would have missed the tree completely."
+      - "That tree had been there all along. Moves like this are planned years ahead by surveyors and engineers, and nobody plans a route through a tree. So in my opinion, the move was already off script, hours before anything broke."
+      - "The second clue is at the back. You can see it in [my animation](https://clayton-clipper.olund.ca/play/?span=2), which replays the gantry’s old moves: on this one, the rear lifting jacks end up well out of square. I wasn’t there when they gave way, and I don’t know how much realignment was done with the wheel assemblies, but when I looked up from the sidewalk across Fraser Highway afterward, nothing looked square. The jacks are built to lift the rear support and carry it as ballast. On this move they seem to be lifting and twisting at the same time. I think that combination is what ripped the hydraulic cylinders right out of the lifting jacks."
+      - photo:
+          file: 2026-12-11-clayton-clipper-rear-lifting-jacks-move-to-span-3.jpg
+          caption: "The move to span 3, as drawn in my animation. The arrow points to the rear lifting jacks."
+      - "Going off script isn’t unusual. As a software developer, I’m off script most days. What gets you through is knowing your tools inside out, and nobody knew this machine yet. It had one move behind it. Inexperience came with the job."
+      - "The Clayton Clipper sat for two months afterward. TI Corp. cited replacement parts for the delay and never released a cause. Meanwhile, the Surrey Sprinter, the same lattice design with the same style of jacks, kept working."
+      - "When the Clayton Clipper came back, nobody was going off script. For months, I’m pretty sure the crew left the rear lifting jacks completely out of it. For each move, they used one of the next span’s concrete segments as ballast, then built it into the guideway. That no doubt added steps to every move, but I think going from ad hoc to completely scripted slowed things down even more. The jacks didn’t come back until the move to span 32 in October."
+      - "The other three gantries are well ahead. The Fleetwood Flyer built about 3.4 km and finished in mid-October. The Surrey Sprinter built about 3.1 km and just finished. The Langley Launcher has built about 3.4 km, with about 31 spans to go."
+      - "The Clayton Clipper has covered about 1.8 km since that day, and only 1.9 km in total. It was the last of the four to start, and after the repair it took another seven months to get back up to full speed. That leaves it in last place."
+      - "If you’ve ever been at the finish line of an Ironman, you know the feeling. We’re cheering for the 17-hour finisher, the one who crosses the line just before midnight."
   - 2026-12-10T07:00-07:00: "Clayton Clipper construction update for Thursday, Dec. 10, 2026"
     summary: "The Clayton Clipper has arrived at span 48, and its crossing over Highway 15 is finished."
     photo:
