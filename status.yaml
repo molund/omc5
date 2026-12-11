@@ -59,6 +59,7 @@ notes:
       - "If you’ve ever been at the finish line of an Ironman, you know the feeling. We’re cheering for the 17-hour finisher, the one who crosses the line just before midnight."
   - 2026-12-10T07:00-07:00: "Clayton Clipper construction update for Thursday, Dec. 10, 2026"
     summary: "The Clayton Clipper has arrived at span 48, and its crossing over Highway 15 is finished."
+    featured: true
     photo:
       file: 2026-12-10-the-clayton-clipper-over-span-48.jpg
       caption: "The Clayton Clipper over span 48 before sunrise this morning."
@@ -142,6 +143,7 @@ notes:
           caption: "The gantry has a little farther to go to get across span 46, the main span over Highway 15."
   - 2026-12-03T07:30-07:00: "The Clayton Clipper crosses the first steel-girder span at Highway 15"
     summary: "The Clayton Clipper made it across the first of three spans with steel girders Wednesday night."
+    featured: true
     block:
       - "So far, it’s only crossed a right turn lane. But the next move will be over Highway 15."
       - photo:
