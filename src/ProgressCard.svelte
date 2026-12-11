@@ -33,10 +33,10 @@
   const current = !!newest;
   // a link in the note: an address on this site that's only `?…` was written for Trackside, so it goes there from the map
   const noteLink = (href) => (href.startsWith("?") ? `${import.meta.env.BASE_URL}trackside/${href}` : href);
-  // the Comments button opens the newest update's own page on Trackside at its comments (#comments), and shows its
-  // comment count; it's there only once the update has comments, as counted by the comment server (Remark42) or, for
-  // read-only comments, the site's copy of them (`comments:` in status.yaml). Until then, or with its comments off, the
-  // card has the Trackside button instead, to /trackside/, and the note goes to the update's own page
+  // the Comments button shows the newest update's comment count and, like the Trackside button, always goes to
+  // /trackside/, never to the update's own page; it's there only once the update has comments, as counted by the comment
+  // server (Remark42) or, for read-only comments, the site's copy of them (`comments:` in status.yaml). Until then, or with
+  // its comments off, the card has the Trackside button instead. A tap on the note goes to the update's own page
   const TRACKSIDE = `${import.meta.env.BASE_URL}trackside/`;
   const commentsOff = newest?.comments === "off";
   const COMMENTS = newest ? `${TRACKSIDE}${newest.slug}/${commentsOff ? "" : "#comments"}` : TRACKSIDE;
@@ -210,7 +210,7 @@
     {:else}
       <a
         class="btn mt-2.5 flex min-h-8 gap-1.5 border-(--line) bg-(--panel) px-2.5 text-sm font-normal text-(--ink) hover:bg-(--bg)"
-        href={COMMENTS}
+        href={TRACKSIDE}
         onclick={() => track("open_comments", { where: "card_button", slug: newest.slug })}
         ><Icon kind="comment" /><span>Comments{commentCount ? ` (${commentCount})` : ""}</span></a
       >
