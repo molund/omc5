@@ -18,7 +18,8 @@ the real text, and then Svelte takes over in the browser for the comments and co
   as the card; on a phone the card is alone, and its mini chart opens the velocity chart in a sheet that scrolls sideways,
   opening at the newest end. Only `/trackside/` has them.
 - `/trackside/page/1/`, `/trackside/page/2/` and so on — every update, featured or not, 10 a page, newest first, with
-  numbered page links.
+  numbered page links. They're `noindex, follow` and left out of `sitemap.xml`: search engines follow their links to each
+  update's own page but don't list the pages themselves.
 - On both, a long update is cut off at 32rem with a fade and a Read more link to its own page; one that would hide less
   than 6rem more shows whole (measured in the browser, so the built pages start with every update cut off). The first
   update on `/trackside/` is never cut off. Each
@@ -75,7 +76,7 @@ Shared with the map, in `src/`:
 3. `node dist-ssr/prerender.js` — renders `TracksidePage.svelte` for every list page and every update's own page,
    using the built `dist/trackside/index.html` as the template. It writes:
    - `dist/trackside/…/index.html` — the pages
-   - `dist/sitemap.xml` — every page on the site, with when it last changed
+   - `dist/sitemap.xml` — every page on the site except the pages of updates, with when it last changed
 
 The pages are laid out by Prettier so they're easy to read, with its strict whitespace setting.
 That setting matters: Svelte has to match the built HTML exactly when it takes over, and normal
