@@ -45,7 +45,7 @@
   // button itself
   function openComments(e) {
     if (!newest || e.target.closest("a") || getSelection()?.toString()) return;
-    track("open_comments", { where: "card_note", slug: newest.slug });
+    track("open_trackside", { where: "card_note", slug: newest.slug });
     if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(TRACKSIDE, "_blank");
     else location.href = TRACKSIDE;
   }
@@ -211,7 +211,7 @@
       <a
         class="btn mt-2.5 flex min-h-8 gap-1.5 border-(--line) bg-(--panel) px-2.5 text-sm font-normal text-(--ink) hover:bg-(--bg)"
         href={TRACKSIDE}
-        onclick={() => track("open_comments", { where: "card_button", slug: newest.slug })}
+        onclick={() => track("open_trackside", { where: "card_button", slug: newest.slug })}
         ><Icon kind="comment" /><span>Comments{commentCount ? ` (${commentCount})` : ""}</span></a
       >
     {/if}
