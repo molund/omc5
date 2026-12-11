@@ -36,18 +36,18 @@
   // the Comments button shows the newest update's comment count and, like the Trackside button, always goes to
   // /trackside/, never to the update's own page; it's there only once the update has comments, as counted by the comment
   // server (Remark42) or, for read-only comments, the site's copy of them (`comments:` in status.yaml). Until then, or with
-  // its comments off, the card has the Trackside button instead. A tap on the note goes to the update's own page
+  // its comments off, the card has the Trackside button instead
   const TRACKSIDE = `${import.meta.env.BASE_URL}trackside/`;
   const commentsOff = newest?.comments === "off";
-  const COMMENTS = newest ? `${TRACKSIDE}${newest.slug}/${commentsOff ? "" : "#comments"}` : TRACKSIDE;
   let commentCount = $state(0);
-  // a tap or click on the note goes where the Comments button goes (a cmd-, ctrl- or shift-click opens it in a new tab), but
-  // not from a link in the note or after selecting some of its text; keyboard users have the Comments button itself
+  // a tap or click on the note goes to /trackside/ too, like the Comments button (a cmd-, ctrl- or shift-click opens it
+  // in a new tab), but not from a link in the note or after selecting some of its text; keyboard users have the Comments
+  // button itself
   function openComments(e) {
     if (!newest || e.target.closest("a") || getSelection()?.toString()) return;
     track("open_comments", { where: "card_note", slug: newest.slug });
-    if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(COMMENTS, "_blank");
-    else location.href = COMMENTS;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(TRACKSIDE, "_blank");
+    else location.href = TRACKSIDE;
   }
   if (newest && current && newest.comments === "readonly")
     fetchFrozen().then((f) => (commentCount = f[newest.slug]?.count ?? 0));
