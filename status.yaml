@@ -2,7 +2,7 @@
 # it (see .github/workflows/deploy.yml). Times are BC time (UTC−7), rounded to the nearest quarter hour.
 # the Leash Log's format for this file (its README, "Format versions"); a build that writes an older one won't push
 format: 1
-updated: 2026-12-11T07:00-07:00
+updated: 2026-12-12T09:45-07:00
 # the span the gantry is working on (Clayton Clipper span numbers, 3-104)
 span: 48
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
@@ -13,12 +13,12 @@ ahead: 3
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "One year ago, on Dec. 11, 2025, the Clayton Clipper’s rear support fell onto the guideway."
-card-text-until: 2026-12-11
-card-text-from: surrey-langley-skytrain-gantry-failure-a-mystery-one-year-later
+card-text: "Last night’s shift glued nine of the 11 joints, but there’s no day shift again today, and as always on a Saturday, there won’t be a night shift either."
+card-text-until: 2026-12-12
+card-text-from: construction-update-for-saturday-dec-12-2026
 # the Clayton Clipper's velocity in spans per week, a copy of gantry-cycles.yaml's (where its earlier values are), written by the
 # Leash Log on every push
-spans-per-week: 1.34
+spans-per-week: 1.36
 # Notes, newest first: a time stamp and a title, then a summary, and optionally `photo` (file in
 # public/images/sorry-im-a-shitty-photographer/, caption), `block` (more paragraphs and photos) and `follow-up` (later
 # time-stamped entries with their own summary, photo and block, and no title). See the notes below for the shapes.
@@ -37,6 +37,13 @@ spans-per-week: 1.34
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
+  - 2026-12-12T09:45-07:00: "Clayton Clipper construction update for Saturday, Dec. 12, 2026"
+    summary: "Last night’s shift glued nine of the 11 joints, but there’s no day shift again today, and as always on a Saturday, there won’t be a night shift either."
+    photo:
+      file: 2026-12-12-last-nights-shift-glued-nine-of-2.jpg
+      caption: "A new green thing hangs under the joint."
+    block:
+      - "I wouldn’t be surprised if there’s zero progress between now and Monday morning. The crew probably needs some time to transition from night shift back to day shift with the Highway 15 crossing complete."
   - 2026-12-11: "Surrey Langley SkyTrain gantry failure: a mystery one year later"
     summary: "A year ago, on Dec. 11, 2025, I parked my car in the cul-de-sac across from the Clayton Clipper and filmed it on my dashcam making only its second move, from span 2 to span 3. A few hours later, its rear lifting jacks gave way and the rear support fell over onto the guideway."
     post: true
