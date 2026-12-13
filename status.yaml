@@ -2,7 +2,7 @@
 # it (see .github/workflows/deploy.yml). Times are BC time (UTC−7), rounded to the nearest quarter hour.
 # the Leash Log's format for this file (its README, "Format versions"); a build that writes an older one won't push
 format: 1
-updated: 2026-12-12T10:30-07:00
+updated: 2026-12-12T17:15-07:00
 # the span the gantry is working on (Clayton Clipper span numbers, 3-104)
 span: 48
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
@@ -47,6 +47,8 @@ notes:
     follow-up:
       - 2026-12-12T10:30-07:00:
           summary: "@FraserValleySouthern posted a [new YouTube video](https://youtu.be/L7rGHjWEQc0?si=Env0VJWmuSlARTdt) of the stretch between Green Timbers Station and the Expo Line yesterday."
+      - 2026-12-12T17:15-07:00:
+          summary: "@RainCityInfrastructure’s [new drone video](https://youtu.be/uJwNvw2I1m0?si=dDKyeBGtydxiZJUS) is posted now too, with some amazing footage."
   - 2026-12-11: "Surrey Langley SkyTrain gantry failure: a mystery one year later"
     summary: "A year ago, on Dec. 11, 2025, I parked my car in the cul-de-sac across from the Clayton Clipper and filmed it on my dashcam making only its second move, from span 2 to span 3. A few hours later, its rear lifting jacks gave way and the rear support fell over onto the guideway."
     post: true
