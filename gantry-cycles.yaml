@@ -327,3 +327,6 @@ entries:
   - 2026-10-15T17:15-07:00:
       span: 32
       stage: arrived at span
+  - 2026-08-15T12:00-07:00:
+      span: 29
+      stage: arrived at span
