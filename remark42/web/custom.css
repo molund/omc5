@@ -1,0 +1,185 @@
+/* Trackside's look for the comment box. Remark42 loads this file after its own styles, and its rules win over the
+   built-in ones, which sit in the remark42 cascade layer. The class names are the ones Remark42 documents for this:
+   https://remark42.com/docs/configuration/frontend/custom-styles/ */
+
+/* the site's link blues in the dark theme too, in place of Remark42's teal */
+.dark {
+  --primary-color: 168, 196, 234;
+  --primary-brighter-color: 132, 161, 197;
+}
+/* 1rem follows the iPhone's Text Size setting, as on the site; Remark42 sizes its text in px, so the main text sizes
+   are given here in rem */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+  }
+}
+body,
+.comment-info,
+.comment-form .comment-form-error {
+  font-size: 0.875rem;
+}
+.comment-form .comment-form-field,
+.comment-form .comment-form-preview,
+.input,
+.action-button {
+  font-size: 1rem;
+}
+.action-button_sm {
+  font-size: 0.875rem;
+}
+.action-button_xs {
+  font-size: 0.75rem;
+}
+/* the site's colours, light and dark (Trackside's app.css) */
+:root {
+  --ts-bg: #f6f5f2;
+  --ts-panel: #ffffff;
+  --ts-ink: #1f2933;
+  --ts-mute: #5b6670;
+  --ts-line: #cbd2d9;
+  --ts-link: #486d95;
+  --ts-accent: #6280a0;
+  --ts-accent-ink: #ffffff;
+  --ts-button-bg: #eff2f5;
+  --ts-button-line: #818b98;
+  --ts-button-ink: #1f2328;
+  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.dark {
+  --ts-bg: #14181c;
+  --ts-panel: #1d2329;
+  --ts-ink: #e6eaed;
+  --ts-mute: #a3adb5;
+  --ts-line: #39424b;
+  --ts-link: #a8c4ea;
+  --ts-accent: #84a1c5;
+  --ts-accent-ink: #0c1117;
+  --ts-button-bg: #212830;
+  --ts-button-line: #656c76;
+  --ts-button-ink: #f0f6fc;
+}
+/* text drawn at normal weight, like the site's (Remark42's thinner smoothing made it look light) */
+body {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+/* the comment box: the site's panel, a thin border and rounded corners, in place of the thick charcoal frame */
+.comment-form {
+  background: var(--ts-panel);
+  border: 1px solid var(--ts-line);
+  border-radius: 8px;
+  padding: 8px 10px 12px;
+}
+.comment-form .comment-form-control-panel,
+.comment-form .comment-form-preview-wrapper,
+.comment-form .comment-form-actions {
+  background: transparent;
+}
+/* the typing area and the preview: the page colour, with a border */
+.comment-form .comment-form-field,
+.comment-form .comment-form-preview {
+  background: var(--ts-bg);
+  color: var(--ts-ink);
+  border: 1px solid var(--ts-line);
+  border-radius: 6px;
+}
+.comment-form .comment-form-field::placeholder {
+  color: var(--ts-mute);
+}
+/* the toolbar: on the left, larger, evenly spaced, muted icons */
+.comment-form .comment-form-control-panel {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 30px;
+}
+.comment-form .markdown-toolbar,
+.comment-form .markdown-toolbar-group {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+}
+.comment-form .markdown-toolbar-item {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: var(--ts-mute);
+}
+.comment-form .markdown-toolbar-item:hover {
+  color: var(--ts-link);
+  background: var(--ts-button-bg);
+}
+/* no heading button (the toolbar's first), and no image button */
+.comment-form .markdown-toolbar-group:first-child > .markdown-toolbar-item:first-child,
+.comment-form label.markdown-toolbar-item {
+  display: none;
+}
+/* Preview, Send and the other buttons in the form: the site's buttons (outlined grey, and solid blue) */
+.comment-form .form-button:not(.form-button_link) {
+  height: auto;
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.comment-form .form-button_secondary {
+  background: var(--ts-button-bg);
+  color: var(--ts-button-ink);
+  border: 1px solid var(--ts-button-line);
+}
+.comment-form .form-button_secondary:hover {
+  box-shadow: none;
+  border-color: var(--ts-accent);
+}
+.comment-form .form-button_primary,
+.comment-form .form-button_primary:hover:disabled {
+  background: var(--ts-accent);
+  color: var(--ts-accent-ink);
+  border: 1px solid var(--ts-accent);
+}
+.comment-form .form-button_primary:hover {
+  background: var(--ts-link);
+  border-color: var(--ts-link);
+}
+/* "Markdown can be used" and "Follow this page by" under the box: muted */
+.comment-form .comment-form-rss {
+  color: var(--ts-mute);
+}
+/* comments: the site's text size, with less space around each */
+.comment {
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: 8px 0 4px;
+}
+.comment-info {
+  margin-bottom: 6px;
+}
+.comment_collapsed .comment-info {
+  margin-bottom: 0;
+}
+/* Sign In (shown when signed out): the same solid blue as Send, in place of white on the pale link blue */
+.auth-button,
+.auth-submit {
+  height: auto;
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  background: var(--ts-accent);
+  color: var(--ts-accent-ink);
+  border: 1px solid var(--ts-accent);
+}
+.auth-button:hover,
+.auth-submit:hover {
+  background: var(--ts-link);
+  border-color: var(--ts-link);
+}
+/* the line before its dropdown arrow, in the button's text colour */
+.auth-button > .action-button-suffix::before {
+  border-color: color-mix(in srgb, var(--ts-accent-ink) 30%, transparent);
+}
+/* the sign-in menu that opens under it: the site's panel, with a thin border */
+.auth-dropdown {
+  background: var(--ts-panel);
+  border: 1px solid var(--ts-line);
+}

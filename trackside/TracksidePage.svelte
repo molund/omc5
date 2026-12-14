@@ -524,8 +524,9 @@
     return rgb;
   }
   // Remark42's teal, in the site's link blues instead: its colour variables (custom-properties.css in Remark42), set on
-  // the comment frame's root through custom_properties. Links and the Send button use the numbered ones; the named
-  // ones (--primary-color and the like) only take in the light theme, since the dark theme sets its own on the body
+  // the comment frame's root through custom_properties. Remark42 v1.19 reads the named ones (--link-color and the like),
+  // in both themes; up to v1.18 links and the Send button used the numbered ones, and the named ones took only in the
+  // light theme, since the dark theme set its own on the body
   function remarkColours(el, theme) {
     const link = siteRGB(el, "--link", theme),
       button = siteRGB(el, "--link", "light"),
@@ -545,6 +546,12 @@
       "--primary-color": link,
       "--primary-brighter-color": hover,
       "--primary-darker-color": button,
+      "--link-color": link,
+      "--link-hover-color": hover,
+      "--verified-color": link,
+      "--ghost-color": `${hover}, 0.45`,
+      "--selection-color": `${hover}, 0.25`,
+      "--highlight-color": `${hover}, 0.1`,
     };
   }
   // load Remark42 into the element for an update's thread: the thread is the update's own page (threadUrl()). Remark42
@@ -566,7 +573,8 @@
       // oldest first, as giscus showed them, instead of Remark42's most recent activity first; a reader's own pick in the
       // sort menu still wins
       default_sort: "+time",
-      // the widget files' version, in the frame's address, so browsers fetch them again when it changes (comments.js)
+      // goes into the frame's address (comments.js); Remark42 v1.19 revalidates its widget files by ETag, so this needn't
+      // change with them
       v: REMARK42.v,
     };
     if (window.REMARK42?.createInstance) window.REMARK42.createInstance(window.remark_config);
