@@ -10,7 +10,7 @@ hung: true
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "There are now 16 segments lined up along the golf course on trailers: 12 for span 49 and four to go on the temporary support at span 50."
+card-text: "There are now 16 segments lined up along the golf course on trailers: 12 for span 49 and four to go on the temporary tower at span 50."
 card-text-until: 2026-12-16
 # the spans past the gantry already built by mobile cranes, the progress card's "(+4)" on Trackside (the map counts its own
 # from the drawing), written by the Leash Log
