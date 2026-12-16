@@ -1197,11 +1197,12 @@
           data-span="39"
           points="281.07,1358.80 303.27,1358.80 303.96,1480.20 281.76,1480.20"
         />
+        <!-- 2026-12-15: span 39 eastbound girder marked complete (was class="guideway unfinished span-39-girder" fill="#FFFFFF" stroke="#888780" stroke-width="0.825") -->
         <polygon
-          class="guideway unfinished span-39-girder"
-          fill="#FFFFFF"
-          stroke="#888780"
-          stroke-width="0.825"
+          class="guideway span-39-girder"
+          fill="#888780"
+          stroke="#5F5E5A"
+          stroke-width="1.5"
           points="306.57,1358.80 316.21,1358.80 316.90,1480.20 307.26,1480.20"
         />
         <polygon
