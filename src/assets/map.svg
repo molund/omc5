@@ -969,14 +969,9 @@
           stroke-width="1.5"
           points="315.32,771.45 324.97,771.45 326.43,893.45 316.78,893.45"
         />
-        <!-- Span 35 off-ramp, second span, including the part that merges into the 36 eastbound track (a guess until it is built) -->
-        <polygon
-          class="guideway ramp-current"
-          fill="#888780"
-          stroke="#5F5E5A"
-          stroke-width="1.5"
-          points="315.23,1014.30 314.82,1014.30 315.53,1075.43 317.28,1075.53 328.03,893.53 318.39,893.37 314.74,955.09"
-        />
+        <!-- 2026-12-17: removed the hidden span 35 off-ramp second span that forked mid-span 36 (the ramp-current reading):
+             class="guideway ramp-current" fill="#888780" stroke="#5F5E5A" stroke-width="1.5"
+             points="315.23,1014.30 314.82,1014.30 315.53,1075.43 317.28,1075.53 328.03,893.53 318.39,893.37 314.74,955.09" -->
         <!-- Alternate: the span 35 off-ramp forks from the eastbound track at the 36/37 hammer, aimed at a point past the cap's far edge by the cap's width (35.09) and cut off at the cap's far edge, so the tip is blunt; two girders, span 35 and span 36, meeting on the centre of the 35/36 bent, moved south-west so they sit clear of the eastbound girders there (a slight bend where they meet). Span 35 here; the span 36 eastbound girder is a typical one (beam caps take up the irregularities) -->
         <polygon
           class="guideway ramp-alt"
