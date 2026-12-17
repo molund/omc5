@@ -141,12 +141,8 @@
     .guideway.arrow-pending {
       display: none;
     }
-    /* Exit ramps (spans 35 and 39): two readings of where they fork from the eastbound track. This hides .ramp-current (forks
-       mid-span) and shows .ramp-alt (parallel to the eastbound girders, switching on the caps at the 36/37 and 37/38 hammers;
-       2026-11-22: was angled into the track); change .ramp-current to .ramp-alt to switch */
-    #map .ramp-current {
-      display: none !important;
-    }
+    /* 2026-12-17: removed the #map .ramp-current { display: none !important; } rule that hid the mid-span fork readings of
+       the span 35 and 39 exit ramps (both drawings removed; the ramps are drawn parallel, .ramp-alt) */
     /* Old New Westminster Southern Railway line: change display:inline to display:none to hide it */
     .railway {
       display: inline;
