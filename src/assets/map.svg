@@ -998,11 +998,12 @@
           points="316.50,1424.98 321.93,1480.67 331.53,1479.73 316.44,1324.93 316.17,1358.80 316.21,1358.80"
         />
         <!-- Alternate: the span 39 on-ramp forks from the eastbound track at the 37/38 hammer, aimed at a point past the cap's far edge by the cap's width (33.59) and cut off at the cap's far edge, so the tip is blunt; two girders, span 38 and span 39, meeting on the centre of the 38/39 bent, moved south-west so they sit clear of the eastbound girders there (a slight bend where they meet). Span 39 here; the span 38 eastbound girder is a typical one (beam caps take up the irregularities) -->
+        <!-- 2026-12-17: span 39 on-ramp girder marked complete (was class="guideway unfinished ramp-alt span-39-girder" fill="#FFFFFF" stroke="#888780" stroke-width="0.825") -->
         <polygon
-          class="guideway unfinished ramp-alt span-39-girder"
-          fill="#FFFFFF"
-          stroke="#888780"
-          stroke-width="0.825"
+          class="guideway ramp-alt span-39-girder"
+          fill="#888780"
+          stroke="#5F5E5A"
+          stroke-width="1.5"
           points="319.16,1358.80 328.80,1358.80 329.49,1480.20 319.85,1480.20"
         />
         <!-- 2026-11-22: the girder above redrawn parallel to the eastbound girder beside it, 12.59 across, like the built span 35
