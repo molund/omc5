@@ -37,6 +37,14 @@ spans-per-week: 1.12
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
+  - 2026-12-18: "The guideway now runs from the Expo Line to Bakerview"
+    summary: "The last steel girder between King George Station and Green Timbers Station was lifted into place on Thursday, Dec. 17. The new guideway now runs unbroken from the Expo Line all the way to Bakerview-166 Street Station."
+    post: true
+    photo:
+      file: 2026-12-17-the-last-steel-girder-between-king-george-and-green-timbers.jpg
+      caption: "The last steel girder between King George and Green Timbers is lifted onto the guideway. Photo: Paul Allen Keenleyside."
+    block:
+      - "Credit to Paul Allen Keenleyside, who shared the photo in a [comment on Facebook](https://www.facebook.com/share/p/18z5ETrpVE/)."
   - 2026-12-17T19:45-07:00: "Clayton Clipper construction update for Thursday, Dec. 17, 2026"
     summary: "The last precast concrete girder for the OMC5 section was installed last night."
     photo:
