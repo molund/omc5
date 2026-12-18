@@ -42,6 +42,10 @@ notes:
     photo:
       file: 2026-12-17-photo.jpg
       caption: "Span 39: SFMSF on-ramp girder, eastbound mainline girder, and Clayton Clipper-built span for the westbound mainline and storage track."
+    block:
+      - photo:
+          file: 2026-12-17-construction-update-for-thursday-dec-17.jpg
+          caption: "Beam caps will cover the gap between the two girders."
   - 2026-12-13T16:00-07:00: "Clayton Clipper construction update for Sunday, Dec. 13, 2026"
     summary: "The Clayton Clipper is parked at span 48, between Highway 15 and the Serpentine River, for the Sunday shutdown. Farther along, the orange temporary structure at span 50 is ready for the upcoming 16-segment extra-long span."
     photo:
