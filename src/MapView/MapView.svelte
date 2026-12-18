@@ -409,20 +409,6 @@
     showAerialPhotos(els.svg, basemapShown && basemap === "apple", ui.view === "sfmsfAerial");
     if (basemapShown) esriTiles.setBasemap(basemap);
   });
-  // Vertical turns the span numbers 90 degrees clockwise, each about its own point, on top of the turn map.svg gives it
-  // (the drawing's own turn is kept in data-turn, and put back in every other view)
-  $effect(() => {
-    const vertical = layers.vertical;
-    if (!ui.ready) return;
-    els.svg.querySelectorAll("text.ccnumber").forEach((t) => {
-      t.dataset.turn ??= t.getAttribute("transform") ?? "";
-      const turn = vertical
-        ? `${t.dataset.turn} rotate(90 ${t.getAttribute("x")} ${t.getAttribute("y")})`.trim()
-        : t.dataset.turn;
-      if (turn) t.setAttribute("transform", turn);
-      else t.removeAttribute("transform");
-    });
-  });
   // each Esri basemap has its own credit; one that is still being read doesn't replace a later pick's
   $effect(() => {
     if (!isEsri(basemap)) return;

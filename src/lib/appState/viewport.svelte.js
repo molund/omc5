@@ -58,14 +58,15 @@ const FLIP = 180;
 /**
  * Turns every label in the drawing back half a turn about its own middle (on), so it reads the right way up in a view
  * turned by FLIP, or puts it back as map.svg draws it (off). The direction arrows (text.guideway) keep the turn: they point
- * the way the trains go. Each label's own transform is kept in data-base; its middle is its x (or half its length past
- * it, for one not anchored in the middle), a little above its baseline.
+ * the way the trains go, and so do the span numbers (text.ccnumber), which read down the route in Vertical, centred on the
+ * guideway. Each label's own transform is kept in data-base; its middle is its x (or half its length past it, for one not
+ * anchored in the middle), a little above its baseline.
  * @param {boolean} on Whether the drawing is flipped.
  * @returns {void}
  */
 function uprightLabels(on) {
   if (!els.svg) return;
-  for (const t of els.svg.querySelectorAll("text:not(.guideway)")) {
+  for (const t of els.svg.querySelectorAll("text:not(.guideway):not(.ccnumber)")) {
     if (t.closest("#clayton-clipper")) continue;
     if (!("base" in t.dataset)) t.dataset.base = t.getAttribute("transform") ?? "";
     const base = t.dataset.base;
