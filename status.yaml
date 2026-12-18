@@ -2,7 +2,7 @@
 # it (see .github/workflows/deploy.yml). Times are BC time (UTC−7), rounded to the nearest quarter hour.
 # the Leash Log's format for this file (its README, "Format versions"); a build that writes an older one won't push
 format: 1
-updated: 2026-12-17T19:45-07:00
+updated: 2026-12-17T22:00-07:00
 # the span the gantry is working on (Clayton Clipper span numbers, 3-104)
 span: 49
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
@@ -48,6 +48,9 @@ notes:
           file: 2026-12-17-the-last-steel-girder-another-angle.jpg
           caption: "Another angle of the last steel girder going in, with the steel girders stretching down the street behind it. Photo: Paul Allen Keenleyside."
       - "Credit to Paul Allen Keenleyside, who shared the photos as [comments on Facebook](https://www.facebook.com/share/p/18z5ETrpVE/)."
+    follow-up:
+      - 2026-12-17T22:00-07:00:
+          summary: "There are [more pictures](https://skyscraperpage.com/forum/threads/surrey-langley-skytrain-expo-line-extension-u-c.265544/post-10678552) on SkyScraperPage."
   - 2026-12-17T19:45-07:00: "Clayton Clipper construction update for Thursday, Dec. 17, 2026"
     summary: "The last precast concrete girder for the OMC5 section was installed last night."
     photo:
