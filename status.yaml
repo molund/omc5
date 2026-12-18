@@ -10,7 +10,7 @@ hung: true
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "Segment gluing has begun at span 49. Also the last concrete girder for OMC5 was installed at span 39 last night."
+card-text: "Segment gluing has begun at span 49. Also the last concrete girder for the OMC5 section was installed at span 39 last night."
 card-text-until: 2026-12-17
 # the spans past the gantry already built by mobile cranes, the progress card's "(+4)" on Trackside (the map counts its own
 # from the drawing), written by the Leash Log
