@@ -7,6 +7,7 @@
     layers,
     ui,
     setSwitch,
+    toggleLayer,
     setBasemap,
     showAll,
     reset,
@@ -53,7 +54,7 @@
     return false;
   }
   function change(e, k) {
-    setSwitch(k, e.currentTarget.checked);
+    toggleLayer(k, e.currentTarget.checked);
     // the mode logic can put the switch straight back (e.g. unticking Full), so match the box to the state
     e.currentTarget.checked = layers[k];
     track("toggle_layer", { layer: k, on: layers[k], view: ui.view });

@@ -2,9 +2,10 @@
 const SAVED = "panel";
 
 /**
- * The panel's settings (the layer switches, the basemap and view picked, whether Reset has something to do and whether Layers is
- * folded out) as they were saved, so they survive reloading the page; a new tab starts afresh.
- * @type {{ layers?: Record<string, boolean>, basemap?: string, view?: string, changed?: boolean, layersOpen?: boolean, drawingSnap?: Record<string, boolean>|null }|null}
+ * The panel's settings (the layer switches, the basemap and view picked, whether Reset has something to do, whether Layers is
+ * folded out, and the switches and basemap changed by hand, which every view picked keeps) as they were saved, so they
+ * survive reloading the page; a new tab starts afresh.
+ * @type {{ layers?: Record<string, boolean>, basemap?: string, view?: string, changed?: boolean, layersOpen?: boolean, drawingSnap?: Record<string, boolean>|null, manual?: Record<string, boolean>, manualBasemap?: string|null }|null}
  * null when nothing was saved or storage is blocked.
  */
 export const saved = (() => {

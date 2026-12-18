@@ -37,6 +37,19 @@ const startSnap = () => (defaults.sfmsfDrawing ? { ...fullAerialDefaults } : nul
 let drawingSnap = saved ? (saved.drawingSnap ?? null) : startSnap();
 
 /**
+ * The layer switches changed by hand this session (the layer boxes and Show all; never the views), put back on top of every
+ * view picked, so a view keeps them; Reset forgets them.
+ * @type {Record<string, boolean>}
+ */
+let manual = $state(Object.fromEntries(Object.entries(saved?.manual ?? {}).filter(([k]) => k in layers)));
+/**
+ * The basemap picked from the dropdown this session, which every view picked starts on; null until one is picked, and after
+ * Reset.
+ * @type {string|null}
+ */
+let manualBasemap = $state(saved?.manualBasemap ?? null);
+
+/**
  * Drawing mode's switches: everything on but the aerial photo and the other views.
  * @returns {Record<string, boolean>}
  */
@@ -116,8 +129,8 @@ export function setSwitch(k, on) {
     ui.view = k;
     ui.span = null;
     ui.animateFrom = null;
-    // every view starts on its own basemap (basemapFor); each aerial view's dropdown can change it
-    ui.basemap = basemapFor(k);
+    // every view starts on its own basemap (basemapFor), or the one picked from the dropdown this session
+    ui.basemap = manualBasemap ?? basemapFor(k);
     // the progress card opens every time Progress is picked, even if it was closed before; no other view opens it
     ui.cardHidden = k !== "progress";
   }
@@ -181,6 +194,31 @@ export function setSwitch(k, on) {
       layers.roads = false;
     }
   }
+  if (on && VIEWS.includes(k)) keepManual(k);
+}
+
+/**
+ * Puts the switches changed by hand this session back on top of the view just picked; Reset has something to do when they,
+ * or the basemap picked, differ from the view's own.
+ * @param {string} view The View group key just picked.
+ * @returns {void}
+ */
+function keepManual(view) {
+  const differs = Object.entries(manual).some(([key, on]) => layers[key] !== on);
+  Object.assign(layers, manual);
+  if (differs || ui.basemap !== basemapFor(view)) ui.changed = true;
+}
+
+/**
+ * A layer box was ticked or unticked by hand: as setSwitch, and the switch is remembered, so every view picked afterwards
+ * keeps it (until Reset).
+ * @param {string} k The switch's key.
+ * @param {boolean} on Whether it is now on.
+ * @returns {void}
+ */
+export function toggleLayer(k, on) {
+  setSwitch(k, on);
+  if (!VIEWS.includes(k)) manual[k] = layers[k];
 }
 
 /**
@@ -190,6 +228,7 @@ export function setSwitch(k, on) {
  */
 export function setBasemap(basemap) {
   ui.basemap = basemap;
+  manualBasemap = basemap;
   ui.changed = true;
   track("select_basemap", { basemap, view: ui.view });
 }
@@ -361,9 +400,9 @@ export function showAll() {
       k !== "horizontal" &&
       k !== "vertical"
     )
-      layers[k] = true;
+      layers[k] = manual[k] = true;
   });
-  layers.greenbelt = false;
+  layers.greenbelt = manual.greenbelt = false;
   ui.changed = true;
 }
 
@@ -386,6 +425,9 @@ function viewSwitches(view) {
 export function reset() {
   track("layers_action", { action: "reset", view: ui.view });
   beforeAnimation = null;
+  // the switches and basemap changed by hand are forgotten too, so the next view picked starts as its own
+  manual = {};
+  manualBasemap = null;
   Object.assign(layers, viewSwitches(ui.view));
   ui.basemap = basemapFor(ui.view);
   ui.changed = false;
@@ -399,4 +441,6 @@ autosave(() => ({
   changed: ui.changed,
   layersOpen: ui.layersOpen,
   drawingSnap,
+  manual: $state.snapshot(manual),
+  manualBasemap,
 }));
