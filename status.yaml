@@ -2,11 +2,17 @@
 # it (see .github/workflows/deploy.yml). Times are BC time (UTC−7), rounded to the nearest quarter hour.
 # the Leash Log's format for this file (its README, "Format versions"); a build that writes an older one won't push
 format: 1
-updated: 2026-12-19T08:00-07:00
+updated: 2026-12-19T11:30-07:00
 # the span the gantry is working on (Clayton Clipper span numbers, 3-104)
 span: 49
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
 hung: true
+# the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
+# own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
+# the card opens (none: the Trackside button)
+card-text: "All four segments are perched atop the temporary tower at span 50, and it looks like they’re already glued together."
+card-text-until: 2026-12-19
+card-text-from: construction-update-for-saturday-dec-19-2026
 # the spans past the gantry already built by mobile cranes, the progress card's "(+4)" on Trackside (the map counts its own
 # from the drawing), written by the Leash Log
 ahead: 3
@@ -31,6 +37,16 @@ spans-per-week: 1.23
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
+  - 2026-12-19T11:30-07:00: "Clayton Clipper construction update for Saturday, Dec. 19, 2026"
+    summary: "All four segments are perched atop the temporary tower at span 50, and it looks like they’re already glued together."
+    photo:
+      file: 2026-12-19-photo.jpg
+      caption: "Four segments sit atop the temporary tower at span 50."
+    block:
+      - photo:
+          file: 2026-12-19-span-49-is-fully-glued-and.jpg
+          caption: "Span 29 had a very similar setup, with the Clayton Clipper ending up supported by the temporary tower."
+      - "Span 49 is fully glued, and post-tensioning is underway."
   - 2026-12-17: "The guideway now runs from the Expo Line to Bakerview"
     summary: "The last steel girder between King George Station and Green Timbers Station was lifted into place on Thursday, Dec. 17. The new guideway now runs unbroken from the Expo Line all the way to Bakerview-166 Street Station."
     post: true
