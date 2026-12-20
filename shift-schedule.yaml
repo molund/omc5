@@ -48,8 +48,8 @@ irregular-shutdowns:
 #   - start: 2026-11-16
 #     end: 2026-12-04
 night-shift-off:
-  # before the overnight work in the Oct. 13, 2026 construction update ("October 18 to mid-November"), from the first entry
-  # in gantry-cycles.yaml
+  # before the overnight work in the Oct. 13, 2026 construction update ("October 18 to mid-November"); the start is just the
+  # Unix epoch (Jan. 1, 1970), with no significance of its own
   - start: 1970-01-01
     end: 2026-10-17
   - start: 2026-11-16
