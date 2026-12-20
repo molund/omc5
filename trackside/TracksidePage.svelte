@@ -586,8 +586,8 @@
   <meta name="description" content={description} />
   <link rel="canonical" href={url} />
   <!-- the pages of updates (/trackside/page/N/) stay out of search results, but their links are still followed, so search
-       engines find every update's own page through them -->
-  {#if !single && !featured}<meta name="robots" content="noindex, follow" />{/if}
+       engines find every update's own page through them. On the others, search engines may show the photos as large previews -->
+  <meta name="robots" content={single || featured ? "max-image-preview:large" : "noindex, follow"} />
   <!-- every update as a feed, for feed readers and AI tools -->
   <link rel="alternate" type="application/atom+xml" title="Trackside" href="{TRACKSIDE}feed.xml" />
   <link rel="alternate" type="application/feed+json" title="Trackside" href="{TRACKSIDE}feed.json" />
