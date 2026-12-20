@@ -10,7 +10,7 @@ hung: true
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "All four segments are perched atop the temporary tower at span 50, and it looks like they’re already glued together."
+card-text: "Span 50 has a head start: four of its 16 segments are already sitting on the temporary tower, and it looks like they’re glued together."
 card-text-until: 2026-12-19
 card-text-from: construction-update-for-saturday-dec-19-2026
 # the spans past the gantry already built by mobile cranes, the progress card's "(+4)" on Trackside (the map counts its own
@@ -38,21 +38,19 @@ spans-per-week: 1.23
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
   - 2026-12-19T11:30-07:00: "Clayton Clipper construction update for Saturday, Dec. 19, 2026"
-    summary: "All four segments are perched atop the temporary tower at span 50, and it looks like they’re already glued together."
+    summary: "Span 50 has a head start: four of its 16 segments are already sitting on the temporary tower, and it looks like they’re glued together."
     photo:
       file: 2026-12-19-photo.jpg
-      caption: "Four segments sit atop the temporary tower at span 50."
+      caption: "The Clayton Clipper can only hang 12 segments at a time, so these four went up first. The front of the gantry should rest on them while it hangs the other 12."
     block:
-      - "Back in November, I wrote about [the curious case of Clayton Clipper span 50](https://clayton-clipper.olund.ca/trackside/the-curious-case-of-clipper-span-50/), which looked noticeably longer than its neighbours. I didn’t know how many segments it would have then, but now I can say confidently that it’s 16."
-      - "The Clayton Clipper can only hang 12 at a time, so span 50 needs a head start: these four segments went onto the tower first, and the gantry will hang the other 12."
-      - "The tower has a second job. When the Clayton Clipper moves up from span 49, the front of the gantry should rest on these four segments while it hangs the rest."
-      - "We’ve seen this once before, at span 29, which also had 16 segments. There, the gap between the two groups of segments was filled with cast-in-place concrete. That has to happen before post-tensioning can start."
-      - "Span 29 turned into about a one-month delay, but I don’t think the extra length was the problem. The Clayton Clipper was waiting for the caps to be installed over the double precast concrete girders at span 31. The Langley Launcher’s recent long span over the Langley Bypass only added a couple of days."
-      - "This time, the next double girders are the steel ones starting at span 52, which cross the Serpentine River and the Pacific Highway power substation. They’ve been ready for months. I’m not expecting another month-long wait."
+      - "In November, I wrote about [the curious case of Clayton Clipper span 50](https://clayton-clipper.olund.ca/trackside/the-curious-case-of-clipper-span-50/). Now I can say confidently that it’s 16 segments, the same as span 29."
+      - "Span 29 came with a one-month delay, but I don’t think the extra length was the problem. The Langley Launcher’s recent long span over the Langley Bypass only added a couple of days."
+      - "The holdup was at span 31. To build span 30, the gantry had to place a support on the double girders there, and they weren’t ready. Mobile cranes had to place the caps, then crews tied them in with rebar and concrete, which had to cure."
       - photo:
           file: 2026-12-19-span-49-is-fully-glued-and.jpg
-          caption: "Looking back at span 29: the wooden forms mark the gap where the concrete was cast in place."
-      - "Span 49 is fully glued, and post-tensioning is underway. Once that’s done and the hangers are down, span 50 is next."
+          caption: "Looking back at span 29’s tower: the wooden forms mark the gap between the two groups of segments. It had to be filled with concrete before post-tensioning could start."
+      - "By coincidence, span 51 also needs a support on double girders: the steel ones at span 52. Those have been ready for months, so I’m not expecting a repeat."
+      - "Meanwhile, span 49 is fully glued and being post-tensioned. Span 50 is next."
   - 2026-12-17: "The guideway now runs from the Expo Line to Bakerview"
     summary: "The last steel girder between King George Station and Green Timbers Station was lifted into place on Thursday, Dec. 17. The new guideway now runs unbroken from the Expo Line all the way to Bakerview-166 Street Station."
     post: true
