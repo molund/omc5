@@ -99,7 +99,7 @@ Each update is a note: its time stamp and its title on one line, then indented u
   once an update has been linked to, add its current slug as `slug:` before changing the title.
 - `summary:` — the update's main text, in a sentence or two. The progress card shows it on its own, and Trackside
   leads with it.
-- `photo:` — a photo and its caption, shown under the summary.
+- `photo:` — a photo and its caption (optional), shown under the summary.
 - `block:` — more paragraphs and photos, after the summary.
 - Summaries, paragraphs and captions can have links, `[text](https://…)` (or an address on this site, `/about/` or
   `?post=…`), and bold, `**text**` or `__text__`; `src/lib/inline.js` reads them. No other markdown: anything else shows

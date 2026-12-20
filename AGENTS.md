@@ -124,6 +124,11 @@ Svelte 5 + Vite site, deployed to GitHub Pages (https://clayton-clipper.olund.ca
   Say which step happened instead: "all the segments for span 38 are hung", "span 38 is post-tensioned", "the hangers
   are down". `status.yaml`'s `hung:` and the map's drawing are only about the segments; the progress card counts the
   span the gantry is on.
+- Say each thing once: keep the whole post concise, and never restate in a caption what the body (the summary and
+  paragraphs) says, or in the body what a caption says.
+- Captions: a caption accompanies the body as an extension of the story, with a detail the body doesn't have. Captions have
+  nothing to do with accessibility, so don't describe what anyone can see in the photo. They're optional: with nothing to
+  add, leave it empty (`caption: ""`), and the photo gets `alt=""`, so screen readers skip it.
 - Titles: sentence case for everything, posts included ("The curious case of Clayton Clipper span 50").
 - Gantries: the full name first, with "the" whenever the name is the gantry itself, in titles too ("the Clayton Clipper is post-tensioning", "The Surrey Sprinter hangs its first span"); no "the" when the name describes another noun ("Clayton Clipper span 50", "Clayton Clipper construction update"). Then "the Sprinter" or "the gantry". Never "the Clipper": to shorten "Clayton Clipper", say "the gantry".
 - Segments: always "segments", never "rocks".
