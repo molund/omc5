@@ -33,7 +33,7 @@ export function updateHtml(n) {
       })
       .join("");
   const photo = (p) =>
-    `<figure><img src="${escape(new URL(p.src, SITE).href)}" alt="${escape(plainText(p.caption) || "Photo for this update")}" />` +
+    `<figure><img src="${escape(new URL(p.src, SITE).href)}" alt="${escape(plainText(p.caption ?? ""))}" />` +
     (p.caption ? `<figcaption>${text(p.caption)}</figcaption>` : "") +
     "</figure>";
   const blocks = (list) => list.map((m) => (m.photo ? photo(m.photo) : `<p>${text(m.text)}</p>`)).join("");

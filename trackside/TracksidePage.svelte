@@ -709,11 +709,15 @@
   </ul>{/snippet}
 {#snippet photo(p, plan)}
   <!-- its width and height (read from the file when the site is built) only give its shape, so the page doesn't jump as
-       it loads; the CSS still fits it to the column. The main photo on an update's own page loads first, the rest lazily -->
+       it loads; the CSS still fits it to the column. The main photo on an update's own page loads first, the rest lazily.
+       One with no caption has an empty alt, and its link is hidden with it, so screen readers skip the photo instead of
+       reading out the link's address -->
   {@const size = SIZES[p.src.split("/").pop()]}
   <figure class="mx-0 mt-2.5 mb-0">
     <a
       href={p.src}
+      aria-hidden={p.caption ? undefined : "true"}
+      tabindex={p.caption ? undefined : -1}
       onclick={(e) => {
         track("photo_open", { slug: slugOf(e) });
         read(slugOf(e));
@@ -722,7 +726,7 @@
       ><img
         class="update-photo block h-auto w-full"
         src={p.src}
-        alt={plainText(p.caption) || "Photo for this update"}
+        alt={plainText(p.caption ?? "")}
         width={size?.[0]}
         height={size?.[1]}
         loading={single && p === image ? "eager" : "lazy"}
@@ -904,7 +908,9 @@
     <div class="photo-strip flex w-full" use:startAt={viewer.index} use:zoomable>
       {#each viewer.photos as p}<div class="photo-slide flex items-center justify-center">
           <!-- a tap on the photo opens the image itself, as it did before the viewer -->
-          <a class="contents" href={p.src}><img class="photo-full" src={p.src} alt={p.alt} /></a>
+          <a class="contents" href={p.src} aria-hidden={p.alt ? undefined : "true"} tabindex={p.alt ? undefined : -1}
+            ><img class="photo-full" src={p.src} alt={p.alt} /></a
+          >
         </div>{/each}
     </div>
   </div>

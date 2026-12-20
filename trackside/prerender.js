@@ -114,7 +114,7 @@ function updateMarkdown(n) {
       .join("");
   const parts = [md(n.summary)];
   const photo = (p, parts) => {
-    parts.push(`![${plainText(p.caption) || "Photo for this update"}](${new URL(p.src, SITE).href})`);
+    parts.push(`![${plainText(p.caption ?? "")}](${new URL(p.src, SITE).href})`);
     if (p.caption) parts.push(`_${md(p.caption)}_`);
   };
   const blocks = (list, parts) => list.forEach((m) => (m.photo ? photo(m.photo, parts) : parts.push(md(m.text))));
