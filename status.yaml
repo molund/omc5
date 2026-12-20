@@ -32,7 +32,7 @@ spans-per-week: 1.23
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
   - 2026-12-20: "Reports of the Surrey Sprinter being crushed and recycled"
-    summary: "I’ve seen some reports on Facebook that the Surrey Sprinter is being crushed and recycled instead of disassembled."
+    summary: "I’ve seen some [reports on Facebook](https://www.facebook.com/share/p/1AWkwEcTBw/) that the Surrey Sprinter is being crushed and recycled instead of disassembled."
     post: true
     photo:
       file: 2026-12-20-photo.jpg
