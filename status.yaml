@@ -43,10 +43,16 @@ notes:
       file: 2026-12-19-photo.jpg
       caption: "Four segments sit atop the temporary tower at span 50."
     block:
+      - "Back in November, I wrote about [the curious case of Clayton Clipper span 50](https://clayton-clipper.olund.ca/trackside/the-curious-case-of-clipper-span-50/), which looked noticeably longer than its neighbours. I didn’t know how many segments it would have then, but now I can say confidently that it’s 16."
+      - "The Clayton Clipper can only hang 12 at a time, so span 50 needs a head start: these four segments went onto the tower first, and the gantry will hang the other 12."
+      - "The tower has a second job. When the Clayton Clipper moves up from span 49, the front of the gantry should rest on these four segments while it hangs the rest."
+      - "We’ve seen this once before, at span 29, which also had 16 segments. There, the gap between the two groups of segments was filled with cast-in-place concrete. That has to happen before post-tensioning can start."
+      - "Span 29 turned into about a one-month delay, but I don’t think the extra length was the problem. The Clayton Clipper was waiting for the caps to be installed over the double precast concrete girders at span 31. The Langley Launcher’s recent long span over the Langley Bypass only added a couple of days."
+      - "This time, the next double girders are the steel ones starting at span 52, which cross the Serpentine River and the Pacific Highway power substation. They’ve been ready for months. I’m not expecting another month-long wait."
       - photo:
           file: 2026-12-19-span-49-is-fully-glued-and.jpg
-          caption: "Span 29 had a very similar setup, with the Clayton Clipper ending up supported by the temporary tower. The gap was cast in place."
-      - "Span 49 is fully glued, and post-tensioning is underway."
+          caption: "Looking back at span 29: the wooden forms mark the gap where the concrete was cast in place."
+      - "Span 49 is fully glued, and post-tensioning is underway. Once that’s done and the hangers are down, span 50 is next."
   - 2026-12-17: "The guideway now runs from the Expo Line to Bakerview"
     summary: "The last steel girder between King George Station and Green Timbers Station was lifted into place on Thursday, Dec. 17. The new guideway now runs unbroken from the Expo Line all the way to Bakerview-166 Street Station."
     post: true
