@@ -58,6 +58,10 @@
         clip-path: inset(50%);
         white-space: nowrap;
       }
+      /* not drawn at all, so Safari doesn't take them for an article and offer Reader on the map */
+      .js #app > section > p {
+        display: none;
+      }
     </style>
   </head>
   <body>
