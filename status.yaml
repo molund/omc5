@@ -10,7 +10,7 @@ hung: true
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "Twas the day before Christmas at OMC5, Not a hard hat was stirring, not one truck in the drive. The whole site lay silent, as still as could be, With nobody here except Piper and me."
+card-text: "Twas the day before Christmas at OMC5, Not a hard hat was stirring, not a crane looked alive. The whole site lay silent, as still as could be, With nobody here except Piper and me."
 card-text-until: 2026-12-24
 # the spans past the gantry already built by mobile cranes, the progress card's "(+4)" on Trackside (the map counts its own
 # from the drawing), written by the Leash Log
