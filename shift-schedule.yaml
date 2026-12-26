@@ -30,6 +30,14 @@
 #     start: 2026-11-15T13:00-07:00
 #     hours: 3
 irregular-shutdowns:
+  - label: Boxing Day
+    type: holiday
+    start: 2026-12-26T06:00-07:00
+    hours: 24
+  - label: Christmas Day
+    type: holiday
+    start: 2026-12-25T06:00-07:00
+    hours: 24
   - label: Lightning
     type: weather
     start: 2026-11-15T20:00-07:00
