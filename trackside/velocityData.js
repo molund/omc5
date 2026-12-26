@@ -3,7 +3,7 @@
 // - the velocity at each step: gantry-cycles.yaml's `calculated-chart-data` (lib/velocityChart.js reads it)
 // - the span the gantry was on at each step: gantry-cycles.yaml's entries, for the span numbers along the top and the double
 //   girder stretches
-// - when two shifts were running: every night that shift-schedule.yaml's `night-shift-off` doesn't take out
+// - when two shifts were running: all the time that shift-schedule.yaml's `no-second-shift` doesn't take out
 // Plain JS, no Svelte.
 import cycles from "../gantry-cycles.yaml?raw";
 import schedule from "../shift-schedule.yaml?raw";
@@ -51,27 +51,35 @@ export function spanStarts(all) {
 }
 
 /**
- * The stretches with one shift working, from shift-schedule.yaml: its nights off (`night-shift-off`) and days off
- * (`day-shift-off`), each "  - start: 2026-11-16" and maybe "    end: 2026-11-30", the first and last night or day off, dates
- * in BC time. Each is given as the time the two-shift bar stops, 6 a.m. on its first date (the end of the last night shift
- * before it), to the time it starts again: the first night shift after a stretch of nights off, 8 p.m. the day after its
- * end, or the first day shift after a stretch of days off, 7 a.m. the day after its end. An open one has no end.
+ * The stretches with one shift working, from shift-schedule.yaml's `no-second-shift`: each "  - working: day" (or night) with
+ * "    start: 2026-11-16" and maybe "    end: 2026-11-30", the first and last day without the other shift, dates in BC time, in any
+ * order. The two lists it replaced are read too: `night-shift-off` (the day shift working) and `day-shift-off` (the night
+ * shift working). Each is given as the time the two-shift bar stops, 6 a.m. on its first date (the end of the last night shift
+ * before it), to the time it starts again: the first night shift after a stretch of days only, 8 p.m. the day after its end, or
+ * the first day shift after a stretch of nights only, 7 a.m. the day after its end. An open one has no end.
  * @param {string} text
  * @returns {{ from: Date, to: Date|null }[]}
  */
 export function oneShift(text) {
-  const out = [];
+  const listed = { "no-second-shift": null, "night-shift-off": "day", "day-shift-off": "night" };
+  const items = [];
   let section = null;
   for (const line of String(text ?? "").split("\n")) {
     const key = line.match(/^([a-z][a-z-]*):/);
     if (key) section = key[1];
-    if (section !== "night-shift-off" && section !== "day-shift-off") continue;
-    const start = line.match(/^\s+-\s+start:\s*(\d{4}-\d{2}-\d{2})\s*$/);
-    if (start)
-      out.push({ from: new Date(`${start[1]}T06:00-07:00`), to: null, back: section === "night-shift-off" ? 20 : 7 });
-    const end = line.match(/^\s+end:\s*(\d{4}-\d{2}-\d{2})\s*$/);
-    if (end && out.length) out.at(-1).to = new Date(+new Date(`${end[1]}T00:00-07:00`) + DAY + out.at(-1).back * HOUR);
+    if (!(section in listed)) continue;
+    const field = line.match(/^\s+(-\s+)?(working|start|end):\s*([^\s#]+)\s*(#.*)?$/);
+    if (!field) continue;
+    if (field[1]) items.push({ working: listed[section] });
+    if (items.length) items.at(-1)[field[2]] = field[3];
   }
+  const back = { day: 20, night: 7 };
+  const out = items
+    .filter((s) => s.working in back)
+    .map(({ working, start, end }) => ({
+      from: new Date(`${start}T06:00-07:00`),
+      to: end ? new Date(+new Date(`${end}T00:00-07:00`) + DAY + back[working] * HOUR) : null,
+    }));
   return out
     .filter((s) => !isNaN(s.from) && (!s.to || !isNaN(s.to)))
     .map(({ from, to }) => ({ from, to }))
