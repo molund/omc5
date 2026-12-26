@@ -54,8 +54,8 @@ Svelte 5 + Vite site, deployed to GitHub Pages (https://clayton-clipper.olund.ca
   time stamp, which the desk turns into the velocity. The site reads only its velocity (`calculated-chart-data`) and the
   span of each step, for Trackside's velocity chart (`trackside/velocityData.js`). Keep a note's or follow-up's time stamp in
   step with it when one changes.
-- `shift-schedule.yaml` — the work schedule, written by hand: irregular shutdowns and nights off, for the Leash Log's velocity.
-  Trackside's velocity chart reads its nights off and days off: two shifts are running at every other time.
+- `shift-schedule.yaml` — the work schedule, written by hand: irregular shutdowns and stretches with no second shift, for the Leash Log's velocity.
+  Trackside's velocity chart reads its `no-second-shift`: two shifts are running at every other time.
 - `status.yaml` — gantry span / hung / spans ahead (`ahead:`, Trackside's card; the map counts its own) / time-stamped notes (all on Trackside; the progress card shows the newest update's latest text). Site news
   only: update this file, don't change the drawing unless asked. Follow-ups get no title.
   Titles (the value after a note's time stamp; it leads a post and is the source of the update's `?post=` slug on Trackside; see the format in `status.yaml`):
