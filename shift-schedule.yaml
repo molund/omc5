@@ -62,6 +62,10 @@ night-shift-off:
     end: 2026-10-17
   - start: 2026-11-16
     end: 2026-11-30
+  # days only after the Highway 15 crossing, until two shifts a day are back on Wednesday, Jan. 6, 2027 (Dec. 23, 2026,
+  # status.yaml)
+  - start: 2026-12-13
+    end: 2027-01-05
 
 # day-shift-off: stretches of days with no day shift, added by hand. The night shift still works. Each one has:
 #   start: the first day off, a date (2026-12-01): the day shift from 7 a.m. that day
@@ -73,3 +77,4 @@ night-shift-off:
 day-shift-off:
   # the Highway 15 crossing, worked only at night, from the first night over it (Dec. 1, 2026, status.yaml)
   - start: 2026-12-01
+    end: 2026-12-13
