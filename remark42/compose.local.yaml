@@ -1,8 +1,8 @@
 # The comment server on this computer, as on the VM (compose.yaml) but with no secrets, for trying out changes to
-# remark.css and the hearts service before they go up:
+# custom.css and the hearts service before they go up:
 #   docker compose -f remark42/compose.local.yaml up --build
 # (or right-click this file in VS Code: Compose Up). Then:
-#   http://localhost:8042/web/      Remark42's demo page, with our remark.css; sign in with "Dev"
+#   http://localhost:8042/web/      Remark42's demo page, with our custom.css; sign in with "Dev"
 #   http://localhost:8042/hearts/   the hearts service, built from ../hearts; `npm run dev` uses it in place of the VM's
 # Remark42 signs in through its dev login instead of Google, GitHub and email, and sends no email.
 services:
@@ -38,8 +38,8 @@ services:
     volumes:
       # local comments, kept between runs in a Docker volume (docker compose ... down -v starts over)
       - data:/srv/var
-      # our remark.css in place of the image's; edit it and reload the page
-      - ./web/remark.css:/srv/web/remark.css
+      # our custom.css, which Remark42 loads after its own styles; edit it and reload the page
+      - ./web/custom.css:/srv/web/custom.css
     networks: [web]
 
   hearts:
