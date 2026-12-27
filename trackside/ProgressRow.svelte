@@ -1,5 +1,6 @@
 <script>
-  // The top of /trackside/: the card's text as the news, in a card of its own over everything, while there is one; the map's
+  // The top of /trackside/: the card's text as the news, in a card of its own over everything, while there is one (on a
+  // phone it's in the progress card, under the figures, as on the map); the map's
   // progress card (ProgressFigures.svelte, with no buttons), and on a
   // computer the velocity chart (VelocityChart.svelte) beside it, as tall as the card. On a phone the card is on its own,
   // and its mini chart opens the velocity chart in a sheet from the bottom, scrolled to the newest end. The cards for the span
@@ -65,7 +66,7 @@
 
 {#if status.span}
   <div class="top-cards mt-5">
-    {#if note}<section class="news-card" aria-label="The latest">
+    {#if note && !phone}<section class="news-card" aria-label="The latest">
         <p class="news-time">{when}</p>
         <p class="news-headline">{@render rich(news.lead)}</p>
         {#if news.rest}<p class="news-rest">{@render rich(news.rest)}</p>{/if}
@@ -82,10 +83,11 @@
         <ProgressFigures
           {gantry}
           barColour={PROGRESS_COLOUR}
-          when={note ? "" : when}
+          when={note && !phone ? "" : when}
           onchart={phone && hasChart ? openSheet : null}
           title={false}
         />
+        {#if note && phone}<p class="card-note">{@render rich(note)}</p>{/if}
       </div>
     </section>
     <SpanProgress />
@@ -148,6 +150,10 @@
   }
   .velocity-subtitle {
     @apply m-0 mt-0.5 mb-1 text-sm text-(--mute);
+  }
+  /* the card's text on a phone, under the figures, as on the map's card */
+  .card-note {
+    @apply m-0 mt-2 text-sm;
   }
   /* the card's text, the news, across the page over the other cards: when, in gold as over an update, then what, big */
   .news-card {
