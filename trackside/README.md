@@ -17,8 +17,8 @@ the real text, and then Svelte takes over in the browser for the comments and co
   map) and the card's text, with no buttons. On a computer the velocity chart (`VelocityChart.svelte`) is beside it, as tall
   as the card; on a phone the card is alone, and its mini chart opens the velocity chart in a sheet that scrolls sideways,
   opening at the newest end. Under them, or under the chart in the sheet, are the cards for the span and the stage the gantry is
-  at (`SpanProgress.svelte`). From 1024px wide (`lg:`) the page is wider than the updates, and the cards are one row, with the
-  progress card over the chart, so the first update starts higher up. Only `/trackside/` has them.
+  at (`SpanProgress.svelte`). From 1024px wide (`lg:`) the page has two columns: the
+  progress card, the chart and the updates on the left, and the span's and the stage's cards on the right. Only `/trackside/` has them.
 - `/trackside/page/1/`, `/trackside/page/2/` and so on — every update, featured or not, 10 a page, newest first, with
   numbered page links. They're `noindex, follow` and left out of `sitemap.xml`: search engines follow their links to each
   update's own page but don't list the pages themselves.

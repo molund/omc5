@@ -46,7 +46,7 @@
 {/snippet}
 
 {#snippet stageCard()}
-  <section class={["span-card", !sheet && "w-60 shrink-0"]} class:in-sheet={sheet}>
+  <section class={["span-card stage-card", !sheet && "w-60 shrink-0"]} class:in-sheet={sheet}>
     <h2 class="card-label">This stage</h2>
     <p class="card-title">{p.stage.name}</p>
     <p class="card-text">{p.stage.text}{@render watch(p.stage)}</p>
@@ -78,12 +78,16 @@
 <style>
   @reference "../src/app.css";
 
-  /* on a wide screen they're columns of the row with the progress card (ProgressRow.svelte), as wide as those are */
+  /* on a wide screen they're in the page's right column (TracksidePage.svelte): the span's beside the progress card and the chart,
+     and the stage's beside the updates, however many there are */
   .cards {
     @apply lg:contents;
   }
   .cards .span-card {
-    @apply lg:w-auto;
+    @apply lg:mt-5 lg:w-auto;
+  }
+  .cards .stage-card {
+    @apply lg:col-start-2 lg:row-start-3 lg:row-end-[span_30] lg:self-start;
   }
   .span-card {
     @apply rounded-lg border border-(--line) bg-(--panel) px-3.5 pt-3 pb-3.5 text-(--ink) shadow-card;

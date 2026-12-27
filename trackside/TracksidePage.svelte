@@ -919,14 +919,14 @@
 <style>
   @reference "../src/app.css";
 
-  /* with the progress cards at the top (/trackside/), a wide screen gives them and the bar more of its width; the updates keep
-     theirs, in the middle, as long lines are hard to read */
+  /* with the progress cards at the top (/trackside/), a wide screen has two columns: the updates on the left, under the progress
+     card and the velocity chart, and the span's and the stage's cards on the right (ProgressRow.svelte, SpanProgress.svelte) */
   .page-column.wide {
-    @apply lg:max-w-7xl;
+    @apply lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_23.5rem] lg:gap-x-4 xl:grid-cols-[minmax(0,1fr)_26rem];
   }
-  .wide > .update-card,
+  .wide > .page-header,
   .wide > .page-footer {
-    @apply mx-auto max-w-160;
+    @apply lg:col-span-full;
   }
   /* an update, raised on its own card so one update doesn't run into the next */
   .update-card {

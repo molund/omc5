@@ -117,13 +117,13 @@
 <style>
   @reference "../src/app.css";
 
-  /* on a wide screen the cards are one row, so the first update starts higher up: the progress card over the velocity chart,
-     then the span's and the stage's (SpanProgress.svelte) */
+  /* on a wide screen the cards go in the page's two columns (TracksidePage.svelte), in the first row under its bar: the progress
+     card over the velocity chart on the left, and the span's on the right */
   .top-cards {
-    @apply lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(23.5rem,1.35fr)_minmax(15rem,1fr)] lg:gap-4;
+    @apply lg:contents;
   }
   .figures {
-    @apply lg:flex-col-reverse;
+    @apply lg:mt-5 lg:flex-col-reverse;
   }
   .figures .progress-card {
     @apply lg:w-full;
