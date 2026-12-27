@@ -1,6 +1,7 @@
 <script>
   import { BASEMAPS, LAYERS, spanNumbersAvailable } from "./lib/layerSwitches.js";
   import Icon from "./Icon.svelte";
+  import Wordmark from "./Wordmark.svelte";
   import { status } from "./lib/status.js";
   import { fly, slide } from "svelte/transition";
   import {
@@ -75,20 +76,10 @@
     <!-- the panel's contents, with the footer links below them pushed to the bottom when the panel is taller -->
     <div>
       <div class="mb-2 flex items-center justify-between gap-2">
-        <!-- the site's name, "Clayton Clipper Tracker": the logo has the first two words and the rest is text. An h2, since
-           the page's one h1 is the hidden text in index.html -->
+        <!-- the site's name, "Clayton Clipper Tracker" (Wordmark.svelte). An h2, since the page's one h1 is the
+           hidden text in index.html -->
         <h2 class="flex min-w-0 items-center gap-2.5">
-          <img
-            class="h-9 w-auto logo"
-            src="{import.meta.env.BASE_URL}images/logo.png"
-            alt="Clayton Clipper"
-            width="625"
-            height="351"
-          />
-          <span class="menu-title">
-            <span class="page-header-title menu-title-word">Tracker</span>
-            <span class="menu-title-line">Surrey Langley SkyTrain</span>
-          </span>
+          <Wordmark />
         </h2>
         <button
           title={ui.phone ? "Close the menu" : "Hide the layer panel"}
@@ -290,21 +281,6 @@
 <style>
   @reference "./app.css";
 
-  /* the words beside the logo, one above the other, level with the logo's own two lines of lettering; the grey line wraps
-     where the panel is too narrow for it (computers, small phones, large text) */
-  .menu-title {
-    @apply mt-2 flex min-w-0 flex-col;
-  }
-  /* the gold word and the grey line under it grow with the logo: half px, half rem (see .page-header-title in app.css) */
-  .menu-title-word {
-    font-size: calc(8.5px + 0.53125rem);
-    line-height: 1.2;
-  }
-  .menu-title-line {
-    @apply font-medium text-(--mute);
-    font-size: calc(5.75px + 0.359375rem);
-    line-height: 1.3;
-  }
   /* Map and Trackside at the top of the panel: full-width rows with an icon, the current one filled like a picked view */
   .panel-nav-link {
     @apply flex items-center gap-2.5 rounded-md px-2 py-2.5 text-base font-semibold text-(--ink) no-underline hover:bg-(--bg);

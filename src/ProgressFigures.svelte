@@ -1,9 +1,10 @@
 <script>
-  // The progress card's figures, shared by the map's card (ProgressCard.svelte) and Trackside's: the logo with "Progress"
-  // beside it, "36 (+8) / 105 spans", the progress bar, the velocity with its mini chart, and "As of". Each number has its
-  // tip, shown when it's hovered or clicked with a mouse, tapped (tap again to hide) or pressed with Enter/Space.
+  // The progress card's figures, shared by the map's card (ProgressCard.svelte) and Trackside's: the site's name
+  // (Wordmark.svelte), "36 (+8) / 105 spans", the progress bar, the velocity with its mini chart, and "As of".
+  // Each number has its tip, shown when it's hovered or clicked with a mouse, tapped (tap again to hide) or pressed with Enter/Space.
   import { status } from "./lib/status.js";
   import { track } from "./lib/track.js";
+  import Wordmark from "./Wordmark.svelte";
 
   /**
    * @type {{
@@ -14,7 +15,7 @@
    *   title?: boolean,
    * }}
    * `when`: "today", "yesterday" or a date, for "As of"; none, no line. `onchart`: makes the mini chart a button that calls it
-   * (Trackside's, on a phone, opens the full chart). `title`: false leaves out the logo and "Progress" (Trackside's).
+   * (Trackside's, on a phone, opens the full chart). `title`: false leaves out the site's name (Trackside's).
    */
   let { gantry, barColour, when = "", onchart = null, title = true } = $props();
 
@@ -95,16 +96,8 @@
     {@html TIPS[tip]}
   </div>{/snippet}
 
-<!-- the title: the Clayton Clipper logo with "Progress" beside it, small and spaced out, as in Trackside's header -->
-{#if title}<div class="eyebrow card-title flex items-center gap-1.25">
-    <img
-      class="card-logo logo"
-      src="{import.meta.env.BASE_URL}images/logo.png"
-      alt="Clayton Clipper"
-      width="625"
-      height="351"
-    /><span>Progress</span>
-  </div>{/if}
+<!-- the title: the site's name, as in the map's menu; the grey line runs under the map card's close button -->
+{#if title}<div class="flex items-center gap-1.5"><Wordmark /></div>{/if}
 <!-- "36 (+8) / 105 spans": the spans done, the spans ahead built by cranes, and the total (non-breaking spaces, which the
      flex row keeps); without a count of the spans ahead, no "(+8)" -->
 <div class="figures flex flex-wrap items-baseline">
@@ -157,13 +150,6 @@
 <style>
   @reference "./app.css";
 
-  /* the card's title row: room on the right for the map card's close button */
-  .card-title {
-    @apply pr-6 text-xs;
-  }
-  .card-logo {
-    @apply h-7.5 w-auto;
-  }
   /* "36 (+8) / 105 spans" */
   .figures {
     @apply mt-0.5 mb-2 text-base text-(--mute);
