@@ -52,7 +52,7 @@
     await tick();
     scroller.scrollLeft = scroller.scrollWidth;
   }
-  const SHEET_WIDTH = 760,
+  const SHEET_WIDTH = 1080,
     SHEET_HEIGHT = 250;
 </script>
 
@@ -61,7 +61,7 @@
     <section class="figures flex items-stretch gap-4" aria-label="Progress">
       {#if hasChart}<div class="velocity-card flex flex-1 flex-col phone:hidden">
           <h2 class="velocity-title">Velocity</h2>
-          <p class="velocity-subtitle">Spans per week, past 6 weeks</p>
+          <p class="velocity-subtitle">Spans per week, past 60 days</p>
           <div class="relative min-h-40 flex-1" bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
             <div class="absolute inset-0"><VelocityChart width={boxWidth} height={boxHeight} /></div>
           </div>
@@ -95,7 +95,7 @@
       <div class="sheet-header flex items-start justify-between">
         <div>
           <h2 class="velocity-title">Velocity</h2>
-          <p class="velocity-subtitle">Spans per week, past 6 weeks</p>
+          <p class="velocity-subtitle">Spans per week, past 60 days</p>
         </div>
         <button class="sheet-close" aria-label="Close" title="Close" onclick={() => sheet.close()}
           ><Icon kind="close" /></button
