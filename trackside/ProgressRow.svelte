@@ -57,30 +57,32 @@
 </script>
 
 {#if status.span}
-  <section class="mt-5 flex items-stretch gap-4" aria-label="Progress">
-    {#if hasChart}<div class="velocity-card flex flex-1 flex-col phone:hidden">
-        <h2 class="velocity-title">Velocity</h2>
-        <p class="velocity-subtitle">Spans per week, past 6 weeks</p>
-        <div class="relative min-h-40 flex-1" bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
-          <div class="absolute inset-0"><VelocityChart width={boxWidth} height={boxHeight} /></div>
-        </div>
-      </div>{/if}
-    <div class="progress-card relative w-60 shrink-0 phone:w-full">
-      <ProgressFigures
-        {gantry}
-        barColour={PROGRESS_COLOUR}
-        {when}
-        onchart={phone && hasChart ? openSheet : null}
-        title={false}
-      />
-      {#if note}<p class="card-note">
-          {#each inline(note) as p}{#if p.href}<a class="note-link" href={p.href}
-                >{#if p.bold}<strong>{p.text}</strong>{:else}{p.text}{/if}</a
-              >{:else if p.bold}<strong>{p.text}</strong>{:else}{p.text}{/if}{/each}
-        </p>{/if}
-    </div>
-  </section>
-  <SpanProgress />
+  <div class="top-cards mt-5">
+    <section class="figures flex items-stretch gap-4" aria-label="Progress">
+      {#if hasChart}<div class="velocity-card flex flex-1 flex-col phone:hidden">
+          <h2 class="velocity-title">Velocity</h2>
+          <p class="velocity-subtitle">Spans per week, past 6 weeks</p>
+          <div class="relative min-h-40 flex-1" bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
+            <div class="absolute inset-0"><VelocityChart width={boxWidth} height={boxHeight} /></div>
+          </div>
+        </div>{/if}
+      <div class="progress-card relative w-60 shrink-0 phone:w-full">
+        <ProgressFigures
+          {gantry}
+          barColour={PROGRESS_COLOUR}
+          {when}
+          onchart={phone && hasChart ? openSheet : null}
+          title={false}
+        />
+        {#if note}<p class="card-note">
+            {#each inline(note) as p}{#if p.href}<a class="note-link" href={p.href}
+                  >{#if p.bold}<strong>{p.text}</strong>{:else}{p.text}{/if}</a
+                >{:else if p.bold}<strong>{p.text}</strong>{:else}{p.text}{/if}{/each}
+          </p>{/if}
+      </div>
+    </section>
+    <SpanProgress />
+  </div>
   {#if hasChart}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <dialog
@@ -115,6 +117,17 @@
 <style>
   @reference "../src/app.css";
 
+  /* on a wide screen the cards are one row, so the first update starts higher up: the progress card over the velocity chart,
+     then the span's and the stage's (SpanProgress.svelte) */
+  .top-cards {
+    @apply lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(23.5rem,1.35fr)_minmax(15rem,1fr)] lg:gap-4;
+  }
+  .figures {
+    @apply lg:flex-col-reverse;
+  }
+  .figures .progress-card {
+    @apply lg:w-full;
+  }
   /* the card, as on the map, and the chart's card beside it, alike */
   .progress-card,
   .velocity-card {

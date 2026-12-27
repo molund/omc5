@@ -69,7 +69,7 @@
     {@render stageCard()}
     {@render spanCard()}
   {:else}
-    <div class="mt-4 flex items-stretch gap-4 phone:hidden">
+    <div class="cards mt-4 flex gap-4 phone:hidden">
       {@render spanCard()}
       {@render stageCard()}
     </div>
@@ -79,6 +79,13 @@
 <style>
   @reference "../src/app.css";
 
+  /* on a wide screen they're columns of the row with the progress card (ProgressRow.svelte), as wide as those are */
+  .cards {
+    @apply lg:contents;
+  }
+  .cards .span-card {
+    @apply lg:w-auto;
+  }
   .span-card {
     @apply rounded-lg border border-(--line) bg-(--panel) px-3.5 pt-3 pb-3.5 text-(--ink) shadow-card;
   }

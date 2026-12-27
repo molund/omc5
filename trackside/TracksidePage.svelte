@@ -741,7 +741,7 @@
 
 <!-- laid out like a README on GitHub: a heading per update, the note, its photo, its follow-ups as a list with code-style
      times, then its comments -->
-<main class="page-column">
+<main class="page-column" class:wide={featured && !single}>
   <!-- a slim bar: the Clayton Clipper logo (to the map) and the page's name on the left, the site's two sections on the right,
        Trackside marked.
        It stays at the top of the screen while the updates scroll under it, clear of the iPhone's notch; its own top
@@ -919,6 +919,15 @@
 <style>
   @reference "../src/app.css";
 
+  /* with the progress cards at the top (/trackside/), a wide screen gives them and the bar more of its width; the updates keep
+     theirs, in the middle, as long lines are hard to read */
+  .page-column.wide {
+    @apply lg:max-w-7xl;
+  }
+  .wide > .update-card,
+  .wide > .page-footer {
+    @apply mx-auto max-w-160;
+  }
   /* an update, raised on its own card so one update doesn't run into the next */
   .update-card {
     @apply rounded-xl border border-(--line) bg-(--panel) p-4.5 shadow-card phone:px-3.5;
