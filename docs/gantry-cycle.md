@@ -58,6 +58,27 @@ least. Post-tensioning and moving the supports have only a start: no end is tagg
   cycle into stages, so a slow cycle can be traced to the stage that was slow (a night shift off during hanging, girders
   being installed before the gantry can move, and so on).
 
+## The stages in plain words
+
+The same nine check-ins, named for people who don't know how the gantry works. The Leash Log's tags name what can be seen from
+the ground; these say what's happening. They aren't used on the site yet.
+
+| Tag                       | Stage                        | What's happening                                                                                                                             |
+| ------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `arrived at span`         | **Ready to hang**            | The gantry is in position over the span.                                                                                                     |
+| `hanging started`         | **Hanging**                  | The segments are lifted from flatbed trucks by the trolley crane and hung from the gantry's trusses.                                         |
+| `hung`                    | **All segments hung**        | Every segment is up. This is often where a shift ends, with gluing next.                                                                     |
+| `gluing started`          | **Gluing**                   | Epoxy joins the segments together.                                                                                                           |
+| `glued`                   | **Glued**                    | The segments are joined, and the plastic that protected the road is gone. Often the end of a shift too, with post-tensioning next.           |
+| `post-tensioning started` | **Post-tensioning**          | Steel tendons are threaded through the segments and pulled tight.                                                                            |
+| `cables down`             | **Post-tensioning complete** | The tendons now hold the span up, so the cables from the trusses to the segment hangers can come down.                                       |
+| `hangers down`            | **Ready to move**            | The segment hangers are back on the ground, and the gantry is ready to start moving to the next span.                                        |
+| `supports started`        | **Moving to the next span**  | The gantry moves itself forward, with its supports and trusses taking turns. The normal move's animation explains it best: `/play/?span=49`. |
+
+- `hung` and `glued` are short in working time but seen often, because they tend to fall at the end of a shift: the gantry stays
+  there until the next one starts.
+- Spans with in-place casting (span 50 is one) have no `glued`.
+
 ## Open questions
 
 - **Which support is which.** The gantry has three supports, and the steps name them by where they are at the time
