@@ -1,5 +1,6 @@
 <script>
-  // The top of /trackside/: the map's progress card (ProgressFigures.svelte and the card's text, with no buttons), and on a
+  // The top of /trackside/: the card's text as the news, in a card of its own over everything, while there is one; the map's
+  // progress card (ProgressFigures.svelte, with no buttons), and on a
   // computer the velocity chart (VelocityChart.svelte) beside it, as tall as the card. On a phone the card is on its own,
   // and its mini chart opens the velocity chart in a sheet from the bottom, scrolled to the newest end. The cards for the span
   // and stage the gantry is at (SpanProgress.svelte) are under them, or under the chart in the sheet.
@@ -10,6 +11,7 @@
   import Icon from "../src/Icon.svelte";
   import { status, asOf, dayOf } from "../src/lib/status.js";
   import { inline } from "../src/lib/inline.js";
+  import { headline } from "./headline.js";
   import { track } from "../src/lib/track.js";
   import { PROGRESS_COLOUR } from "../src/lib/layerSwitches.js";
   import { TOTAL_SPANS } from "../src/lib/statusData.js";
@@ -23,6 +25,7 @@
   // when it's the same as the summary of the first update under the card
   let when = $state("");
   let note = $state("");
+  const news = $derived(headline(note));
   // on a phone the mini chart is a button that opens the sheet; the built page has the plain chart
   let phone = $state(false);
   onMount(() => {
@@ -56,8 +59,17 @@
     SHEET_HEIGHT = 250;
 </script>
 
+{#snippet rich(text)}{#each inline(text) as p}{#if p.href}<a class="note-link" href={p.href}
+        >{#if p.bold}<strong>{p.text}</strong>{:else}{p.text}{/if}</a
+      >{:else if p.bold}<strong>{p.text}</strong>{:else}{p.text}{/if}{/each}{/snippet}
+
 {#if status.span}
   <div class="top-cards mt-5">
+    {#if note}<section class="news-card" aria-label="The latest">
+        <p class="news-time">{when}</p>
+        <p class="news-headline">{@render rich(news.lead)}</p>
+        {#if news.rest}<p class="news-rest">{@render rich(news.rest)}</p>{/if}
+      </section>{/if}
     <section class="figures flex items-stretch gap-4" aria-label="Progress">
       {#if hasChart}<div class="velocity-card flex flex-1 flex-col phone:hidden">
           <h2 class="velocity-title">Velocity</h2>
@@ -70,15 +82,10 @@
         <ProgressFigures
           {gantry}
           barColour={PROGRESS_COLOUR}
-          {when}
+          when={note ? "" : when}
           onchart={phone && hasChart ? openSheet : null}
           title={false}
         />
-        {#if note}<p class="card-note">
-            {#each inline(note) as p}{#if p.href}<a class="note-link" href={p.href}
-                  >{#if p.bold}<strong>{p.text}</strong>{:else}{p.text}{/if}</a
-                >{:else if p.bold}<strong>{p.text}</strong>{:else}{p.text}{/if}{/each}
-          </p>{/if}
       </div>
     </section>
     <SpanProgress />
@@ -142,9 +149,18 @@
   .velocity-subtitle {
     @apply m-0 mt-0.5 mb-1 text-sm text-(--mute);
   }
-  /* the card's text, under the figures */
-  .card-note {
-    @apply m-0 mt-2 text-sm;
+  /* the card's text, the news, across the page over the other cards: when, in gold as over an update, then what, big */
+  .news-card {
+    @apply mb-4 rounded-lg border border-(--line) bg-(--panel) px-3.5 pt-3 pb-3.5 text-(--ink) shadow-card lg:col-span-full lg:mt-5 lg:mb-0;
+  }
+  .news-time {
+    @apply m-0 mb-0.5 text-sm font-bold tracking-wide text-(--date) uppercase;
+  }
+  .news-headline {
+    @apply m-0 text-xl leading-snug font-bold lg:text-2xl lg:leading-snug;
+  }
+  .news-rest {
+    @apply m-0 mt-1.5;
   }
   .note-link {
     @apply text-(--link);

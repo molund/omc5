@@ -89,6 +89,10 @@
   .cards .stage-card {
     @apply lg:col-start-2 lg:row-start-3 lg:row-end-[span_30] lg:self-start;
   }
+  /* a row further down when the news is over everything (ProgressRow.svelte) */
+  :global(.top-cards:has(.news-card)) .cards .stage-card {
+    @apply lg:row-start-4;
+  }
   .span-card {
     @apply rounded-lg border border-(--line) bg-(--panel) px-3.5 pt-3 pb-3.5 text-(--ink) shadow-card;
   }
