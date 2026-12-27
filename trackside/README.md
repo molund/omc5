@@ -175,7 +175,7 @@ site is built:
 
 - **Words:** the stages are named for people who don't know the gantry ("Ready to move" for `hangers down`), as in
   `docs/gantry-cycle.md`: change the two together. On a double girder span there are only two, the arrival and the move.
-- **Times** are each stage's first entry, so they say "first seen". A stage passed with no entry is "not seen", but `hung` and
+- **Times** are each stage's first entry, so they say "reached by": then or earlier. A stage passed with no entry is "not seen", but `hung` and
   `glued` are only listed when they were seen.
 - **An arrival nobody saw** is the Leash Log's estimate, `estimated-arrival:` in `gantry-cycles.yaml`, and says "about".
 
