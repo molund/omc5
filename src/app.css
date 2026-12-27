@@ -153,6 +153,15 @@ body::before {
      top padding takes the place of the page's space above it */
   .page-header {
     @apply sticky top-0 z-5 mt-[calc(var(--spacing)*-4_-_env(safe-area-inset-top,0px))] mb-1 flex flex-wrap items-center gap-x-1.25 gap-y-2 border-b border-(--line) bg-(--bg) pt-[calc(var(--spacing)*6.5_+_env(safe-area-inset-top,0px))] pb-2;
+    container: page-header / inline-size;
+  }
+  /* where the bar is narrow for the text size (an iPhone 16 Plus at 135% zoom), the words beside the logo and the links on
+     the right all shrink by the same share, so they stay on one line */
+  @container page-header (width < 19.5rem) {
+    .wordmark,
+    .page-header-nav {
+      --bar-text: 0.9;
+    }
   }
   /* the look of the map's span numbers (.ccnumber in map.svg), for text that sits on a colour: their condensed bold type, with a
      white halo round it; the colour and size are set where it's used */
@@ -194,12 +203,12 @@ body::before {
   .wordmark-word {
     @apply font-bold tracking-[0.2em] uppercase;
     color: #b8944a;
-    font-size: calc(8.5px + 0.53125rem);
+    font-size: calc((8.5px + 0.53125rem) * var(--bar-text, 1));
     line-height: 1.2;
   }
   .wordmark-line {
     @apply m-0 font-medium text-(--mute);
-    font-size: calc(5.75px + 0.359375rem);
+    font-size: calc((5.75px + 0.359375rem) * var(--bar-text, 1));
     line-height: 1.3;
   }
   /* the grey line when it's the name of the page or card: spaced-out capitals, like the gold word */
@@ -222,6 +231,7 @@ body::before {
      .panel-nav-link); the one you're in has a gold bar under it (the text stays in ink, as the word beside the logo already names it) */
   .site-nav-link {
     @apply border-b-2 border-transparent py-1.5 text-sm font-semibold text-(--ink) no-underline hover:border-(--line);
+    font-size: calc(var(--text-sm) * var(--bar-text, 1));
   }
   .site-nav-link[aria-current] {
     @apply border-(--date);
