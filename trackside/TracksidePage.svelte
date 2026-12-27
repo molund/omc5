@@ -752,9 +752,12 @@
     >
     <!-- the page's name (to the top of Trackside): its main heading, except on an update's own page, where the update's
          title is the main heading -->
-    <svelte:element this={single ? "p" : "h1"} class="wordmark"
-      ><a class="wordmark-word no-underline" href={TRACKSIDE}>Trackside</a></svelte:element
-    >
+    <div class="wordmark">
+      <svelte:element this={single ? "p" : "h1"} class="wordmark-word"
+        ><a class="text-inherit no-underline" href={TRACKSIDE}>Trackside</a></svelte:element
+      >
+      <span class="wordmark-line">Surrey Langley SkyTrain</span>
+    </div>
     <nav class="page-header-nav" aria-label="Sections">
       <a class="site-nav-link" href={MAP}>Map</a>
       <a class="site-nav-link" href={TRACKSIDE} aria-current={single ? "true" : "page"}>Updates</a>
