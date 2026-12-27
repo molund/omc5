@@ -50,7 +50,7 @@
     <h2 class="card-label">This stage</h2>
     <p class="card-title">{p.stage.name}</p>
     <p class="card-text">{p.stage.text}{@render watch(p.stage)}</p>
-    <p class="card-heading">Observed</p>
+    <p class="card-heading">First observed</p>
     <p class="card-value">{stamp(p.stage.time, true)}</p>
     <p class="card-detail">{now ? `${duration(p.stage.time, now)} ago` : "\u00a0"}</p>
     {#if p.next}
