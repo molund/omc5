@@ -84,6 +84,9 @@ calculated-chart-data:
   - 2026-10-29T06:45-07:00: 1.97
   - 2026-10-26T20:00-07:00: 1.30
   - 2026-10-23T16:30-07:00: 1.23
+# when the gantry arrived at the span it's on, estimated by the Leash Log as for the velocity, while no arrival is logged for it.
+# Trackside shows it as "about"
+estimated-arrival: { span: 49, time: 2026-12-17T11:00-07:00 }
 entries:
   - 2026-12-26T21:45-07:00:
       span: 49

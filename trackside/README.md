@@ -16,7 +16,8 @@ the real text, and then Svelte takes over in the browser for the comments and co
   Above them, the map's progress card (`ProgressRow.svelte`): its figures (`src/ProgressFigures.svelte`, shared with the
   map) and the card's text, with no buttons. On a computer the velocity chart (`VelocityChart.svelte`) is beside it, as tall
   as the card; on a phone the card is alone, and its mini chart opens the velocity chart in a sheet that scrolls sideways,
-  opening at the newest end. Only `/trackside/` has them.
+  opening at the newest end. Under them, or under the chart in the sheet, are the cards for the span and the stage the gantry is
+  at (`SpanProgress.svelte`). Only `/trackside/` has them.
 - `/trackside/page/1/`, `/trackside/page/2/` and so on — every update, featured or not, 10 a page, newest first, with
   numbered page links. They're `noindex, follow` and left out of `sitemap.xml`: search engines follow their links to each
   update's own page but don't list the pages themselves.
@@ -53,6 +54,8 @@ text, `updated` is later than every note, and the card shows no text and a Track
 | `prerender.js`         | The build step: writes every page, the sitemap, the comment-thread text and `status.json`.   |
 | `ProgressRow.svelte`   | The top of `/trackside/`: the progress card, and the velocity chart beside it or in a sheet. |
 | `VelocityChart.svelte` | The velocity chart, drawn to the size of its box.                                            |
+| `SpanProgress.svelte`  | The span and stage cards.                                                                    |
+| `spanProgress.js`      | What those say: the stages' names, and when each was first seen.                             |
 | `velocityData.js`      | The chart's data, read from `gantry-cycles.yaml` and `shift-schedule.yaml` at build time.    |
 
 Shared with the map, in `src/`:
@@ -163,6 +166,17 @@ service (`hearts/`, see its README) on the comment server, at https://comments.o
 - `PAGE_SIZE` (10 updates a page) is set in both `TracksidePage.svelte` and `prerender.js`.
   Change both together, or the pager and the built pages won't agree.
 - `SITE`, the site's address, is in `src/lib/comments.js`.
+
+## The span and stage cards
+
+`SpanProgress.svelte`, from `spanProgress.js`, which reads `gantry-cycles.yaml`'s entries for the span in `status.yaml` when the
+site is built:
+
+- **Words:** the stages are named for people who don't know the gantry ("Ready to move" for `hangers down`), as in
+  `docs/gantry-cycle.md`: change the two together. On a double girder span there are only two, the arrival and the move.
+- **Times** are each stage's first entry, so they say "first seen". A stage passed with no entry is "not seen", but `hung` and
+  `glued` are only listed when they were seen.
+- **An arrival nobody saw** is the Leash Log's estimate, `estimated-arrival:` in `gantry-cycles.yaml`, and says "about".
 
 ## The velocity chart
 

@@ -61,7 +61,7 @@ least. Post-tensioning and moving the supports have only a start: no end is tagg
 ## The stages in plain words
 
 The same nine check-ins, named for people who don't know how the gantry works. The Leash Log's tags name what can be seen from
-the ground; these say what's happening. They aren't used on the site yet.
+the ground; these say what's happening. Trackside's cards use them (`trackside/spanProgress.js`: change the two together).
 
 | Tag                       | Stage                        | What's happening                                                                                                                             |
 | ------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,10 +1,12 @@
 <script>
   // The top of /trackside/: the map's progress card (ProgressFigures.svelte and the card's text, with no buttons), and on a
   // computer the velocity chart (VelocityChart.svelte) beside it, as tall as the card. On a phone the card is on its own,
-  // and its mini chart opens the velocity chart in a sheet from the bottom, scrolled to the newest end.
+  // and its mini chart opens the velocity chart in a sheet from the bottom, scrolled to the newest end. The cards for the span
+  // and stage the gantry is at (SpanProgress.svelte) are under them, or under the chart in the sheet.
   import { onMount, tick } from "svelte";
   import ProgressFigures from "../src/ProgressFigures.svelte";
   import VelocityChart from "./VelocityChart.svelte";
+  import SpanProgress from "./SpanProgress.svelte";
   import Icon from "../src/Icon.svelte";
   import { status, asOf, dayOf } from "../src/lib/status.js";
   import { inline } from "../src/lib/inline.js";
@@ -78,6 +80,7 @@
         </p>{/if}
     </div>
   </section>
+  <SpanProgress />
   {#if hasChart}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <dialog
@@ -104,6 +107,7 @@
         <div class="sheet-chart shrink-0"><VelocityChart width={SHEET_WIDTH} height={SHEET_HEIGHT} /></div>
       </div>
       <p class="sheet-hint">← Scroll back for earlier weeks</p>
+      <SpanProgress sheet />
     </dialog>
   {/if}
 {/if}

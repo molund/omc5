@@ -18,10 +18,10 @@ export const WINDOW_DAYS = 42;
 const BC = 7 * HOUR;
 
 /**
- * Every step logged with a span, from gantry-cycles.yaml's entries ("  - 2026-10-15T17:15-07:00:" with "span: 32" indented
- * under it), oldest first.
+ * Every step logged with a span, and its stage, from gantry-cycles.yaml's entries ("  - 2026-10-15T17:15-07:00:" with "span: 32" and
+ * "stage: hung" indented under it), oldest first.
  * @param {string} text
- * @returns {{ span: number, time: Date }[]}
+ * @returns {{ span: number, time: Date, stage?: string }[]}
  */
 export function steps(text) {
   const out = [];
@@ -35,6 +35,8 @@ export function steps(text) {
     if (item) time = new Date(item[1]);
     const span = line.match(/^\s+span:\s*(\d+)/);
     if (span && time && !isNaN(time)) out.push({ span: +span[1], time });
+    const stage = line.match(/^\s+stage:\s*(.+?)\s*$/);
+    if (stage && out.at(-1)?.time === time) out.at(-1).stage = stage[1];
   }
   return out.sort((a, b) => a.time - b.time);
 }
