@@ -38,7 +38,8 @@
       </tbody>
     </table>
     <p class="small-print">
-      A stage may have started hours or days before I saw it.{p.arrival.how === "estimated"
+      Each time is when I first saw that stage. It started sometime after the one above it.{p.arrival.how ===
+      "estimated"
         ? " I didn’t see the gantry arrive, so that time is an estimate."
         : ""}
     </p>
