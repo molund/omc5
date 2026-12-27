@@ -202,6 +202,10 @@ body::before {
     font-size: calc(5.75px + 0.359375rem);
     line-height: 1.3;
   }
+  /* the grey line when it's the name of the page or card: spaced-out capitals, like the gold word */
+  .wordmark-name {
+    @apply tracking-[0.2em] uppercase;
+  }
   /* a heading over a group of switches or buttons in the layer panel */
   .group-label {
     @apply mt-3.5 mb-1 text-sm font-semibold text-(--mute);

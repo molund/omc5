@@ -754,7 +754,7 @@
          title is the main heading -->
     <div class="wordmark">
       <span class="wordmark-word">Tracker</span>
-      <svelte:element this={single ? "p" : "h1"} class="wordmark-line"
+      <svelte:element this={single ? "p" : "h1"} class="wordmark-line wordmark-name"
         ><a class="text-inherit no-underline" href={TRACKSIDE}>Trackside</a></svelte:element
       >
     </div>
