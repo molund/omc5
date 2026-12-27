@@ -114,7 +114,7 @@ export function spanProgress(span = status.span, text = cycles) {
   const next = shown.find((s) => s.i > at);
   const row = (s) => {
     if (seen.has(s.tag)) return { state: s.i === at ? "current" : "seen", when: stamp(seen.get(s.tag)) };
-    if (s.i === 0 && estimate) return { state: "seen", when: `about ${toTheHour(estimate)}` };
+    if (s.i === 0 && estimate) return { state: "seen", when: `est. ${toTheHour(estimate)}` };
     return s.i < at ? { state: "missed", when: "not seen" } : { state: "ahead", when: s === next ? "next" : "" };
   };
   const after = stagesOf(span + 1)[0];

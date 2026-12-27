@@ -29,7 +29,7 @@
     </p>
     <table class="stages mt-2 w-full" style:--progress={PROGRESS_COLOUR}>
       <thead>
-        <tr><th scope="col">Stage</th><th scope="col" class="when">Reached by</th></tr>
+        <tr><th scope="col">Stage</th><th scope="col" class="when">Observed</th></tr>
       </thead>
       <tbody>
         {#each p.rows as row}
@@ -38,8 +38,7 @@
       </tbody>
     </table>
     <p class="small-print">
-      Times are when I saw each stage. It was reached then or earlier, but after the one above it.{p.arrival.how ===
-      "estimated"
+      Each stage started at or before the time I observed it, but after the one above it.{p.arrival.how === "estimated"
         ? " I didn’t see the gantry arrive, so that time is an estimate."
         : ""}
     </p>
@@ -51,7 +50,7 @@
     <h2 class="card-label">This stage</h2>
     <p class="card-title">{p.stage.name}</p>
     <p class="card-text">{p.stage.text}{@render watch(p.stage)}</p>
-    <p class="card-heading">Reached by</p>
+    <p class="card-heading">Observed</p>
     <p class="card-value">{stamp(p.stage.time, true)}</p>
     <p class="card-detail">{now ? `${duration(p.stage.time, now)} ago` : "\u00a0"}</p>
     {#if p.next}
