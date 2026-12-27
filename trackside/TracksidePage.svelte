@@ -742,7 +742,7 @@
 <!-- laid out like a README on GitHub: a heading per update, the note, its photo, its follow-ups as a list with code-style
      times, then its comments -->
 <main class="page-column" class:wide={featured && !single}>
-  <!-- a slim bar: the Clayton Clipper logo (to the map), "Tracker" and the page's name on the left, the site's two sections on the right,
+  <!-- a slim bar: the Clayton Clipper logo (to the map) and the page's name on the left, the site's two sections on the right,
        Trackside marked.
        It stays at the top of the screen while the updates scroll under it, clear of the iPhone's notch; its own top
        padding takes the place of the page's space above it, so it sits where it did before scrolling -->
@@ -752,12 +752,9 @@
     >
     <!-- the page's name (to the top of Trackside): its main heading, except on an update's own page, where the update's
          title is the main heading -->
-    <div class="wordmark">
-      <span class="wordmark-word">Tracker</span>
-      <svelte:element this={single ? "p" : "h1"} class="wordmark-line wordmark-name"
-        ><a class="text-inherit no-underline" href={TRACKSIDE}>Trackside</a></svelte:element
-      >
-    </div>
+    <svelte:element this={single ? "p" : "h1"} class="wordmark"
+      ><a class="wordmark-word no-underline" href={TRACKSIDE}>Trackside</a></svelte:element
+    >
     <nav class="page-header-nav" aria-label="Sections">
       <a class="site-nav-link" href={MAP}>Map</a>
       <a class="site-nav-link" href={TRACKSIDE} aria-current={single ? "true" : "page"}>Updates</a>
