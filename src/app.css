@@ -184,10 +184,10 @@ body::before {
     color: #b8944a !important;
     font-size: calc(6px + 0.375rem);
   }
-  /* the words beside the logo: the gold "Tracker" that finishes the site's name and a grey line under it (the page's name,
-     or "Surrey Langley SkyTrain" on the map), level with the logo's own two lines of lettering; the grey line wraps where
-     the row is too narrow for it. Both grow with the logo (.logo), with the iPhone's Text Size at half the rate of the rest
-     of the site: half px and half rem (17px and 11.5px at 16px to the rem) */
+  /* the words beside the logo: the gold "Tracker" that finishes the site's name and a grey line under it (the page's or
+     card's name, or "Surrey Langley SkyTrain" in the map's menu), level with the logo's own two lines of lettering; the
+     grey line wraps where the row is too narrow for it. Both grow with the logo (.logo), with the iPhone's Text Size at
+     half the rate of the rest of the site: half px and half rem (17px and 11.5px at 16px to the rem) */
   .wordmark {
     @apply mt-2 flex min-w-0 flex-col;
   }

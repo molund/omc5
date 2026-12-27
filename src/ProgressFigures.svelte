@@ -96,8 +96,8 @@
     {@html TIPS[tip]}
   </div>{/snippet}
 
-<!-- the title: the site's name, as in the map's menu; the grey line runs under the map card's close button -->
-{#if title}<div class="flex items-center gap-1.5"><Wordmark /></div>{/if}
+<!-- the title: the site's name, as in the map's menu, with "Progress" under it -->
+{#if title}<div class="flex items-center gap-1.5"><Wordmark name="Progress" /></div>{/if}
 <!-- "36 (+8) / 105 spans": the spans done, the spans ahead built by cranes, and the total (non-breaking spaces, which the
      flex row keeps); without a count of the spans ahead, no "(+8)" -->
 <div class="figures flex flex-wrap items-baseline">
