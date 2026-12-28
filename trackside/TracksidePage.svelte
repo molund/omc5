@@ -232,10 +232,10 @@
   const singleTitle = $derived(single && (single.title || heading(single.time)));
   const title = $derived(
     single
-      ? `${singleTitle} · Clayton Clipper Tracker`
+      ? `${singleTitle} · Clayton Clipper Trackside`
       : featured
-        ? "Trackside · Clayton Clipper Tracker"
-        : `Trackside, page ${page} · Clayton Clipper Tracker`,
+        ? "Clayton Clipper Trackside"
+        : `Clayton Clipper Trackside, page ${page}`,
   );
   const description = $derived(
     single
@@ -592,9 +592,9 @@
   <link rel="alternate" type="application/atom+xml" title="Trackside" href="{TRACKSIDE}feed.xml" />
   <link rel="alternate" type="application/feed+json" title="Trackside" href="{TRACKSIDE}feed.json" />
   {#if single}<link rel="alternate" type="text/markdown" href="{TRACKSIDE}{single.slug}/index.md" />{/if}
-  <meta property="og:site_name" content="Clayton Clipper Tracker" />
+  <meta property="og:site_name" content="Clayton Clipper Trackside" />
   <meta property="og:type" content={single ? "article" : "website"} />
-  <meta property="og:title" content={single ? singleTitle : "Trackside"} />
+  <meta property="og:title" content={single ? singleTitle : "Clayton Clipper Trackside"} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={url} />
   {#if single}
