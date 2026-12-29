@@ -2,7 +2,7 @@
 # it (see .github/workflows/deploy.yml). Times are BC time (UTC−7), rounded to the nearest quarter hour.
 # the Leash Log's format for this file (its README, "Format versions"); a build that writes an older one won't push
 format: 1
-updated: 2026-12-29T10:45-07:00
+updated: 2026-12-29T11:00-07:00
 # the span the gantry is working on (Clayton Clipper span numbers, 3-104)
 span: 49
 # whether all that span's segments are hung. The map draws it hung; the progress card counts the span either way.
@@ -12,6 +12,7 @@ hung: true
 # the card opens (none: the Trackside button)
 card-text: "It looks like the gantry is idle for the holidays, based on the [DriveBC camera](https://www.drivebc.ca/cameras/95). I don’t expect any activity until Monday, Jan. 4."
 card-text-until: 2027-01-03
+card-text-from: construction-update-for-tuesday-dec-29-2026
 # the spans past the gantry already built by mobile cranes, the progress card's "(+4)" on Trackside (the map counts its own
 # from the drawing), written by the Leash Log
 ahead: 3
@@ -36,6 +37,11 @@ spans-per-week: 1.18
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
+  - 2026-12-29T11:00-07:00: "Clayton Clipper construction update for Tuesday, Dec. 29, 2026"
+    summary: "It looks like the gantry is idle for the holidays, based on the [DriveBC camera](https://www.drivebc.ca/cameras/95). I don’t expect any activity until Monday, Jan. 4."
+    photo:
+      file: 2026-12-29-clayton-clipper-idle-for-the-holidays.jpg
+      caption: "Highway 15 at Fraser Highway, looking northwest. Photo: DriveBC."
   - 2026-12-23T22:30-07:00: "Two shifts a day for the Clayton Clipper from Jan. 6"
     summary: "The Clayton Clipper is going back to two shifts a day in the new year. A [new traffic notice](https://surreylangleyskytrain.gov.bc.ca/app/uploads/sites/938/2026/12/SLS-20261223-Highway-15-Turn-Restrictions.pdf) lists overnight guideway work at Highway 15 from Jan. 6 to Jan. 30, except Sunday nights."
     block:
