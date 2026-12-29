@@ -10,8 +10,8 @@ hung: true
 # the progress card's text, written by the Leash Log (the summary of the update or addendum just posted, or a position's
 # own words): shown through the end of card-text-until (BC time); card-text-from is the slug of the update whose comments
 # the card opens (none: the Trackside button)
-card-text: "Another quiet day: there’s no activity on the gantry, based on the [DriveBC camera](https://www.drivebc.ca/images/95.jpg?t=1798560042)."
-card-text-until: 2026-12-29
+card-text: "It looks like the gantry is idle for the holidays, based on the [DriveBC camera](https://www.drivebc.ca/cameras/95). I don’t expect any activity until Monday, Jan. 4."
+card-text-until: 2027-01-03
 # the spans past the gantry already built by mobile cranes, the progress card's "(+4)" on Trackside (the map counts its own
 # from the drawing), written by the Leash Log
 ahead: 3
