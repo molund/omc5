@@ -88,7 +88,7 @@ calculated-chart-data:
 # Trackside shows it as "about"
 estimated-arrival: { span: 49, time: 2026-12-17T11:00-07:00 }
 entries:
-  - 2026-12-28T10:00-07:00:
+  - 2026-12-29T10:45-07:00:
       span: 49
       stage: hangers down
   - 2026-12-21T16:45-07:00:
