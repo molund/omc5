@@ -30,6 +30,10 @@
 #     start: 2026-11-15T13:00-07:00
 #     hours: 3
 irregular-shutdowns:
+  - label: New Year's Day
+    type: holiday
+    start: 2027-01-01T06:00-07:00
+    hours: 24
   - label: Boxing Day
     type: holiday
     start: 2026-12-26T06:00-07:00
