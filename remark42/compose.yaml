@@ -1,6 +1,8 @@
 # The comment server at https://comments.olund.ca, on the Google Cloud VM "remark42" (us-west1-b), in /srv/remark42:
 # Caddy (HTTPS, and the front door), Remark42 (the comments) and the hearts service (hearts/ in this repo), on one
-# network. Start or update it from that folder with `docker compose up -d`.
+# network. Start or update it from that folder with
+#   docker compose pull remark42 && bash patch-wording.sh && docker compose up -d
+# (patch-wording.sh puts Remark42's front end into web/, which a fresh copy of this folder lacks).
 services:
   caddy:
     image: caddy:2
@@ -32,7 +34,8 @@ services:
     volumes:
       # The comments, avatars, pictures and backups. Data, not config: not in the repo.
       - ./var:/srv/var
-      # The front end, with our own remark.css (the copy in this folder).
+      # The front end: the image's files with our wording, which patch-wording.sh copies here after each upgrade, and
+      # our own custom.css (the copy in this folder).
       - ./web:/srv/web
     networks: [web]
 

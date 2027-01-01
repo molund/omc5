@@ -16,9 +16,9 @@ export const anchor = (t) => t.toISOString().slice(0, 16).replace(/:/g, "-");
 
 /**
  * Remark42, the self-hosted comments (comments.olund.ca, on a Google Cloud e2-micro): its address and site ID (the
- * server's SITE), and v, the version of its widget files: it goes into the comment frame's address, so a new one makes
- * browsers fetch iframe.html again, which asks for remark.mjs and remark.css under the same v. Change it together with
- * VERSION in remark42/patch-wording.sh whenever the wording or remark.css changes, so browsers don't keep the old ones.
+ * server's SITE), and v, which goes into the comment frame's address. It needs no change when the wording or
+ * custom.css changes: Remark42 v1.19 serves its widget files with no-cache and an ETag of their content, so browsers
+ * fetch a changed one again by themselves.
  */
 export const REMARK42 = { host: "https://comments.olund.ca", site: "trackside", v: "20261203" };
 
