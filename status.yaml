@@ -37,16 +37,17 @@ spans-per-week: 1.18
 #   No other markdown: anything else shows as typed.
 # Notes to self, and the steps of the gantry's cycle seen at each time stamp, are in gantry-cycles.yaml, not here.
 notes:
-  - 2026-12-31: "SkyTrain guideway completion is still scheduled for July 2027"
-    summary: "Page 14 of the project’s [monthly status reports](https://surreylangleyskytrain.gov.bc.ca/monthly-status-reports/) has a Gantt chart of the whole schedule. In the latest one, for November 2026, guideway construction ends in July 2027, the same date as in the June 2024 report."
+  - 2026-12-31: "When will the Surrey Langley SkyTrain guideway be finished?"
+    slug: skytrain-guideway-completion-is-still-scheduled-for-july-2027
+    summary: "The Surrey Langley SkyTrain guideway is scheduled to be finished in July 2027, and the line is scheduled to open in the fourth quarter of 2029. Both dates are in the Gantt chart on page 14 of the November 2026 [monthly status report](https://surreylangleyskytrain.gov.bc.ca/monthly-status-reports/), and neither has changed since June 2024."
     post: true
     photo:
       file: 2026-12-31-skytrain-schedule-june-2024-vs-november-2026.jpg
       caption: "I combined the charts from the [June 2024](https://surreylangleyskytrain.gov.bc.ca/app/uploads/sites/938/2024/09/SLS_Monthly_Status_Report_June_2024.pdf) and [November 2026](https://surreylangleyskytrain.gov.bc.ca/app/uploads/sites/938/2026/12/SLS_Monthly-Status-Report_November_2026.pdf) reports. The gap in the last bar is where systemwide testing starts, in January 2028."
     block:
-      - "July 2027 looks like the original target, not a new forecast. It has stayed put while other dates in the chart moved: station design ended 10 months later than planned, and track and systems design is now 13 months behind. Station construction started eight months late, but it’s still supposed to end in December 2028."
+      - "July 2027 looks like the original target, not a new forecast. Other dates have moved: station design ended 10 months later than planned, and track and systems design is now 13 months behind. Stations and trackwork are both scheduled to end in December 2028. Systemwide testing runs from January 2028 to June 2029."
       - "For the guideway to be finished by the end of July 2027, the Clayton Clipper has to be done before that. Crews still have to install the walkways and railings after the gantry passes through, and then the gantry itself has to be taken down. I think it has to reach its last span, near Jysk and Rona, by the end of June at the latest."
-      - "The gantry has 57 spans left, so it needs to average at least 2.3 spans per week from Jan. 4. Its velocity is 1.18 now, with one shift a day, but it was over 2.6 in early November with two. That means two shifts for almost the entire way. The Langley Launcher has about 30 spans left and is expected to finish in the spring, so both gantries could finish around the same time."
+      - "As of Dec. 31, 2026, the Clayton Clipper has 57 spans left between Highway 15 and 166 St, so it needs to average at least 2.3 spans per week from Jan. 4. Its velocity is 1.18 now, with one shift a day, but it was over 2.6 in early November with two. That means two shifts for almost the entire way. The Langley Launcher has about 30 spans left and is expected to finish in the spring, so both gantries could finish around the same time."
       - "The December 2026 report should be out soon. I’ll be checking page 14 to see if July 2027 is still there."
   - 2026-12-29T11:00-07:00: "Clayton Clipper construction update for Tuesday, Dec. 29, 2026"
     summary: "It looks like the gantry is idle for the holidays, based on the [DriveBC camera](https://www.drivebc.ca/cameras/95). I don’t expect any activity until Monday, Jan. 4."
